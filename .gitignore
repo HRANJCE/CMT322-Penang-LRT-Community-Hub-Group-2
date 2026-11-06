@@ -1,0 +1,15 @@
+.idea/
+*.iml
+**/node_modules/
+**/target/
+**/dist/
+**/.vite/
+**/.env.local
+**/.env.*.local
+**/application.yml
+**/application-local.yml
+system/files/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+Extract .gitignore into D:\project322\ (the repository root).
+Open the Terminal in IntelliJ IDEA and ensure it shows D:\project322.
+Run these commands ONE AT A TIME:
+
+git status
+git remote add origin https://github.com/HRANJCE/CMT322-Penang-LRT-Community-Hub-Group-2.git
+git remote -v
+git branch -M main
+git add .
+git status
+
+IMPORTANT: Review the staged list. The database password file, system/springboot/src/main/resources/application.yml, must NOT be staged. Do not add node_modules, target, .idea or system/files.
+Then run:
+
+git commit -m "chore: initialize CMT322 project"
+git push -u origin main
+
+If the remote already exists and points to the wrong URL, use:
+git remote set-url origin https://github.com/HRANJCE/CMT322-Penang-LRT-Community-Hub-Group-2.git
+
+If Git asks for your name/email, configure them with 'git config --global user.name YOUR_NAME' and 'git config --global user.email YOUR_EMAIL'.
