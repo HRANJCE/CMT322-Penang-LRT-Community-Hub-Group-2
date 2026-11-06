@@ -3,6 +3,7 @@ import com.example.common.Result;
 import com.example.exception.CustomException;
 import com.example.mapper.ConstructionMapper;
 import com.example.mapper.FeedbackMapper;
+import com.example.mapper.FeedbackLocaleMapper;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,8 @@ import java.util.*;
 @RequestMapping("/lrt/feedback")
 public class FeedbackController {
  @Resource private FeedbackMapper mapper;
+ @Resource private FeedbackLocaleMapper localeMapper;
+ private String lang(HttpServletRequest req){String v=req.getHeader("X-Language");if(v==null)return "en";v=v.toLowerCase(Locale.ROOT);return v.startsWith("zh")?"zh":v.startsWith("ms")?"ms":"en";}
  @Resource private ConstructionMapper construction;
  private static final Set<String> CATEGORIES=Set.of("ROAD_ACCESS","PEDESTRIAN","NOISE","BUSINESS_ACCESS","SAFETY","OTHER");
  private static final Set<String> STATUSES=Set.of("SUBMITTED","UNDER_REVIEW","IN_PROGRESS","RESOLVED","CLOSED");
@@ -27,7 +30,7 @@ public class FeedbackController {
   Map<String,Object> row=new HashMap<>(); row.put("title",title);row.put("description",desc);row.put("location",location);row.put("category",category);
   row.put("constructionId",constructionId);row.put("userId",request.getAttribute("authenticatedId"));
   mapper.create(row);
-  int id=((Number)row.get("id")).intValue();mapper.log(id,null,"SUBMITTED","Feedback received","USER");
+  int id=((Number)row.get("id")).intValue();localeMapper.author(id,lang(request));mapper.log(id,null,"SUBMITTED","Feedback received","USER");localeMapper.history(localeMapper.lastId(),"en");
   return Result.success(Map.of("id",id));
  }
  @GetMapping("/mine") public Result mine(HttpServletRequest req) {
@@ -41,11 +44,11 @@ public class FeedbackController {
   if(!"ADMIN".equals(req.getAttribute("authenticatedRole")) && (!"USER".equals(req.getAttribute("authenticatedRole")) || ((Number)found.get("userId")).intValue() != (int)req.getAttribute("authenticatedId"))) throw new CustomException("403","Not your feedback");
   return Result.success(mapper.history(id));
  }
- @PutMapping("/admin/status/{id}") @Transactional public Result status(@PathVariable int id,@RequestBody Map<String,Object> body) {
+ @PutMapping("/admin/status/{id}") @Transactional public Result status(@PathVariable int id,@RequestBody Map<String,Object> body,HttpServletRequest req) {
   Map<String,Object> old=mapper.byId(id);if(old==null)throw new CustomException("404","Feedback not found");
   String status=str(body.get("status")),reply=str(body.get("reply"));
   if(!STATUSES.contains(status) || reply.length()>5000 || (reply.isBlank() && !status.equals("SUBMITTED"))) throw new CustomException("400","Select status and provide a response");
-  mapper.changeStatus(id,status,reply);mapper.log(id,String.valueOf(old.get("status")),status,reply,"ADMIN");return Result.success();
+  mapper.changeStatus(id,status,reply);localeMapper.reply(id,lang(req));mapper.log(id,String.valueOf(old.get("status")),status,reply,"ADMIN");localeMapper.history(localeMapper.lastId(),lang(req));return Result.success();
  }
  @GetMapping("/admin/stats") public Result stats(){return Result.success(Map.of("totalFeedback",mapper.total(),"pendingFeedback",mapper.pending()));}
  private static String str(Object val){return val==null?"":val.toString().trim();}

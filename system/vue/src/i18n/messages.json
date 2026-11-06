@@ -1,0 +1,1312 @@
+{
+  "Home": {
+    "en": "Home",
+    "zh": "首页",
+    "ms": "Laman utama"
+  },
+  "Construction Updates": {
+    "en": "Construction Updates",
+    "zh": "施工动态",
+    "ms": "Maklumat pembinaan"
+  },
+  "Construction updates": {
+    "en": "Construction updates",
+    "zh": "施工动态",
+    "ms": "Maklumat pembinaan"
+  },
+  "Construction notices": {
+    "en": "Construction notices",
+    "zh": "施工公告",
+    "ms": "Notis pembinaan"
+  },
+  "Submit Feedback": {
+    "en": "Submit Feedback",
+    "zh": "提交反馈",
+    "ms": "Hantar maklum balas"
+  },
+  "My Feedback": {
+    "en": "My Feedback",
+    "zh": "我的反馈",
+    "ms": "Maklum balas saya"
+  },
+  "Community Feedback": {
+    "en": "Community Feedback",
+    "zh": "社区反馈",
+    "ms": "Maklum balas komuniti"
+  },
+  "Feedback Cases": {
+    "en": "Feedback Cases",
+    "zh": "反馈工单",
+    "ms": "Kes maklum balas"
+  },
+  "Announcements": {
+    "en": "Announcements",
+    "zh": "公告",
+    "ms": "Pengumuman"
+  },
+  "Administrators": {
+    "en": "Administrators",
+    "zh": "管理员管理",
+    "ms": "Pengurusan pentadbir"
+  },
+  "Administrator": {
+    "en": "Administrator",
+    "zh": "管理员",
+    "ms": "Pentadbir"
+  },
+  "Admin": {
+    "en": "Admin",
+    "zh": "管理员",
+    "ms": "Pentadbir"
+  },
+  "Dashboard": {
+    "en": "Dashboard",
+    "zh": "数据概览",
+    "ms": "Papan pemuka"
+  },
+  "Public portal": {
+    "en": "Public portal",
+    "zh": "公众门户",
+    "ms": "Portal awam"
+  },
+  "Change Password": {
+    "en": "Change Password",
+    "zh": "修改密码",
+    "ms": "Tukar kata laluan"
+  },
+  "Log out": {
+    "en": "Log out",
+    "zh": "退出登录",
+    "ms": "Log keluar"
+  },
+  "Log in": {
+    "en": "Log in",
+    "zh": "登录",
+    "ms": "Log masuk"
+  },
+  "Sign up": {
+    "en": "Sign up",
+    "zh": "注册",
+    "ms": "Daftar"
+  },
+  "Sign in": {
+    "en": "Sign in",
+    "zh": "登录",
+    "ms": "Log masuk"
+  },
+  "Create an account": {
+    "en": "Create an account",
+    "zh": "创建账户",
+    "ms": "Cipta akaun"
+  },
+  "Create account": {
+    "en": "Create account",
+    "zh": "创建账户",
+    "ms": "Cipta akaun"
+  },
+  "LRT Community Hub": {
+    "en": "LRT Community Hub",
+    "zh": "轻快铁社区平台",
+    "ms": "Pusat Komuniti Rel Ringan"
+  },
+  "LRT Admin": {
+    "en": "LRT Admin",
+    "zh": "轻快铁后台管理",
+    "ms": "Pentadbiran Rel Ringan"
+  },
+  "Penang Mutiara Line": {
+    "en": "Penang Mutiara Line",
+    "zh": "槟城珍珠线轻快铁",
+    "ms": "Laluan Mutiara Pulau Pinang"
+  },
+  "PROJECT SIMULATION • PENANG MUTIARA LINE": {
+    "en": "PROJECT SIMULATION • PENANG MUTIARA LINE",
+    "zh": "教学模拟项目 · 槟城珍珠线轻快铁",
+    "ms": "SIMULASI PENGAJIAN · LALUAN MUTIARA PULAU PINANG"
+  },
+  "Community information & feedback": {
+    "en": "Community information & feedback",
+    "zh": "社区信息与反馈",
+    "ms": "Maklumat dan maklum balas komuniti"
+  },
+  "© 2026 LRT Community Hub · Academic demonstration": {
+    "en": "© 2026 LRT Community Hub · Academic demonstration",
+    "zh": "© 2026 轻快铁社区平台 · 教学演示",
+    "ms": "© 2026 Pusat Komuniti Rel Ringan · Simulasi pengajian"
+  },
+  "Not an official MRT Corp service. All sample roadworks are fictional.": {
+    "en": "Not an official MRT Corp service. All sample roadworks are fictional.",
+    "zh": "非官方服务，所有示例施工信息均为虚构。",
+    "ms": "Bukan perkhidmatan rasmi. Semua kerja jalan yang dipaparkan ialah rekaan."
+  },
+  "CONSTRUCTION COMMUNITY PORTAL": {
+    "en": "CONSTRUCTION COMMUNITY PORTAL",
+    "zh": "施工社区服务平台",
+    "ms": "PORTAL KOMUNITI PEMBINAAN"
+  },
+  "Stay informed.": {
+    "en": "Stay informed.",
+    "zh": "了解最新动态。",
+    "ms": "Sentiasa dimaklumkan."
+  },
+  "Stay connected.": {
+    "en": "Stay connected.",
+    "zh": "保持社区联系。",
+    "ms": "Sentiasa berhubung."
+  },
+  "Find road access information and construction updates. Raise concerns and track responses in one place.": {
+    "en": "Find road access information and construction updates. Raise concerns and track responses in one place.",
+    "zh": "一站式查看道路通行信息及施工动态、反映问题并追踪处理进度。",
+    "ms": "Semak akses jalan dan perkembangan pembinaan, laporkan masalah serta ikuti tindakan di satu tempat."
+  },
+  "Explore updates →": {
+    "en": "Explore updates →",
+    "zh": "查看最新动态 →",
+    "ms": "Lihat perkembangan →"
+  },
+  "Report a concern": {
+    "en": "Report a concern",
+    "zh": "反映问题",
+    "ms": "Laporkan masalah"
+  },
+  "ⓘ Simulation project for CMT322 — sample updates are not live traffic advisories.": {
+    "en": "ⓘ Simulation project for CMT322 — sample updates are not live traffic advisories.",
+    "zh": "ⓘ 课程模拟项目，示例信息并非实时交通通告。",
+    "ms": "ⓘ Simulasi kursus; maklumat contoh bukan nasihat trafik semasa."
+  },
+  "MUTIARA LINE": {
+    "en": "MUTIARA LINE",
+    "zh": "珍珠线",
+    "ms": "LALUAN MUTIARA"
+  },
+  "Connecting communities": {
+    "en": "Connecting communities",
+    "zh": "连接各个社区",
+    "ms": "Menghubungkan komuniti"
+  },
+  "Penang, Malaysia": {
+    "en": "Penang, Malaysia",
+    "zh": "马来西亚槟城",
+    "ms": "Pulau Pinang, Malaysia"
+  },
+  "01 / COMMUNITY": {
+    "en": "01 / COMMUNITY",
+    "zh": "01 / 社区",
+    "ms": "01 / KOMUNITI"
+  },
+  "AT A GLANCE": {
+    "en": "AT A GLANCE",
+    "zh": "功能概览",
+    "ms": "SEKILAS PANDANG"
+  },
+  "Information that matters": {
+    "en": "Information that matters",
+    "zh": "与你息息相关的信息",
+    "ms": "Maklumat yang penting"
+  },
+  "A single place for local construction awareness": {
+    "en": "A single place for local construction awareness",
+    "zh": "本地施工信息集中发布",
+    "ms": "Pusat maklumat pembinaan setempat"
+  },
+  "Location, dates, impact type and access guidance in one place.": {
+    "en": "Location, dates, impact type and access guidance in one place.",
+    "zh": "统一查看地点、日期、影响类型和通行指引。",
+    "ms": "Semak lokasi, tarikh, jenis kesan dan panduan akses di satu tempat."
+  },
+  "Community feedback": {
+    "en": "Community feedback",
+    "zh": "社区反馈",
+    "ms": "Maklum balas komuniti"
+  },
+  "Report a construction-related issue and receive a case number.": {
+    "en": "Report a construction-related issue and receive a case number.",
+    "zh": "提交施工相关问题并获得工单编号。",
+    "ms": "Laporkan masalah pembinaan dan terima nombor rujukan."
+  },
+  "Case tracking": {
+    "en": "Case tracking",
+    "zh": "工单追踪",
+    "ms": "Penjejakan kes"
+  },
+  "Review staff responses and the full status history.": {
+    "en": "Review staff responses and the full status history.",
+    "zh": "查看工作人员回复及完整状态记录。",
+    "ms": "Semak jawapan petugas dan sejarah kes."
+  },
+  "LATEST INFORMATION": {
+    "en": "LATEST INFORMATION",
+    "zh": "最新资讯",
+    "ms": "MAKLUMAT TERKINI"
+  },
+  "View all updates →": {
+    "en": "View all updates →",
+    "zh": "查看全部动态 →",
+    "ms": "Lihat semua perkembangan →"
+  },
+  "COMMUNITY BOARD": {
+    "en": "COMMUNITY BOARD",
+    "zh": "社区公告栏",
+    "ms": "PAPAN KOMUNITI"
+  },
+  "No updates published yet": {
+    "en": "No updates published yet",
+    "zh": "暂无施工动态",
+    "ms": "Belum ada maklumat pembinaan"
+  },
+  "No announcements yet": {
+    "en": "No announcements yet",
+    "zh": "暂无公告",
+    "ms": "Belum ada pengumuman"
+  },
+  "PUBLIC INFORMATION": {
+    "en": "PUBLIC INFORMATION",
+    "zh": "公众信息",
+    "ms": "MAKLUMAT AWAM"
+  },
+  "Search by area or road to understand potential construction impacts. All demo records are illustrative.": {
+    "en": "Search by area or road to understand potential construction impacts. All demo records are illustrative.",
+    "zh": "按区域或道路搜索施工影响。所有演示记录仅供参考。",
+    "ms": "Cari mengikut kawasan atau jalan untuk mengetahui kesan pembinaan. Semua rekod hanyalah contoh."
+  },
+  "Search notices or roads": {
+    "en": "Search notices or roads",
+    "zh": "搜索公告或道路",
+    "ms": "Cari notis atau jalan"
+  },
+  "Area e.g. Bayan Lepas": {
+    "en": "Area e.g. Bayan Lepas",
+    "zh": "区域，例如峇六拜",
+    "ms": "Kawasan, contohnya Bayan Lepas"
+  },
+  "Search": {
+    "en": "Search",
+    "zh": "搜索",
+    "ms": "Cari"
+  },
+  "Reset": {
+    "en": "Reset",
+    "zh": "重置",
+    "ms": "Tetapkan semula"
+  },
+  "No matching updates": {
+    "en": "No matching updates",
+    "zh": "没有匹配的施工信息",
+    "ms": "Tiada maklumat yang sepadan"
+  },
+  "Access guidance: ": {
+    "en": "Access guidance: ",
+    "zh": "通行指引：",
+    "ms": "Panduan akses: "
+  },
+  "Report an issue related to this update →": {
+    "en": "Report an issue related to this update →",
+    "zh": "反馈此施工项目的问题 →",
+    "ms": "Laporkan masalah berkaitan →"
+  },
+  "YOUR VOICE MATTERS": {
+    "en": "YOUR VOICE MATTERS",
+    "zh": "倾听你的声音",
+    "ms": "SUARA ANDA PENTING"
+  },
+  "Submit Community Feedback": {
+    "en": "Submit Community Feedback",
+    "zh": "提交社区反馈",
+    "ms": "Hantar maklum balas komuniti"
+  },
+  "Tell the project team about access difficulties, noise, safety or other construction-related impacts. This demo does not send reports to authorities.": {
+    "en": "Tell the project team about access difficulties, noise, safety or other construction-related impacts. This demo does not send reports to authorities.",
+    "zh": "向项目团队反映通行困难、噪声、安全等施工影响。本模拟系统不会向政府部门提交报告。",
+    "ms": "Maklumkan masalah akses, bunyi bising, keselamatan atau kesan pembinaan lain. Simulasi ini tidak menghantar laporan kepada pihak berkuasa."
+  },
+  "Sign in with a community account to submit your feedback.": {
+    "en": "Sign in with a community account to submit your feedback.",
+    "zh": "请使用社区账户登录后提交反馈。",
+    "ms": "Log masuk dengan akaun komuniti untuk menghantar maklum balas."
+  },
+  "Issue title": {
+    "en": "Issue title",
+    "zh": "问题标题",
+    "ms": "Tajuk masalah"
+  },
+  "e.g. Access to shop temporarily blocked": {
+    "en": "e.g. Access to shop temporarily blocked",
+    "zh": "例如店铺入口暂时受阻",
+    "ms": "Contohnya, akses ke kedai terhalang sementara"
+  },
+  "Issue category": {
+    "en": "Issue category",
+    "zh": "问题类别",
+    "ms": "Kategori masalah"
+  },
+  "Select a category": {
+    "en": "Select a category",
+    "zh": "选择类别",
+    "ms": "Pilih kategori"
+  },
+  "Affected location": {
+    "en": "Affected location",
+    "zh": "受影响地点",
+    "ms": "Lokasi terjejas"
+  },
+  "Street or nearby landmark": {
+    "en": "Street or nearby landmark",
+    "zh": "街道或附近地标",
+    "ms": "Jalan atau tanda tempat berhampiran"
+  },
+  "Related construction notice (optional)": {
+    "en": "Related construction notice (optional)",
+    "zh": "关联施工公告（选填）",
+    "ms": "Notis pembinaan berkaitan (pilihan)"
+  },
+  "Select if applicable": {
+    "en": "Select if applicable",
+    "zh": "如适用请选择",
+    "ms": "Pilih jika berkaitan"
+  },
+  "Description": {
+    "en": "Description",
+    "zh": "问题描述",
+    "ms": "Penerangan"
+  },
+  "What happened? When? How does it affect you?": {
+    "en": "What happened? When? How does it affect you?",
+    "zh": "发生了什么？何时发生？对你有何影响？",
+    "ms": "Apa yang berlaku? Bila? Bagaimanakah anda terjejas?"
+  },
+  "Submit feedback": {
+    "en": "Submit feedback",
+    "zh": "提交反馈",
+    "ms": "Hantar maklum balas"
+  },
+  "Track my reports": {
+    "en": "Track my reports",
+    "zh": "查看我的反馈",
+    "ms": "Jejaki laporan saya"
+  },
+  "What happens next?": {
+    "en": "What happens next?",
+    "zh": "提交后会怎样？",
+    "ms": "Apa yang berlaku selepas ini?"
+  },
+  "Receive a reference number after submission.": {
+    "en": "Receive a reference number after submission.",
+    "zh": "提交后获得工单编号。",
+    "ms": "Terima nombor rujukan selepas menghantar."
+  },
+  "Administrators review your report and update its status.": {
+    "en": "Administrators review your report and update its status.",
+    "zh": "管理员审核反馈并更新处理状态。",
+    "ms": "Pentadbir menyemak laporan dan mengemas kini keadaannya."
+  },
+  "Review replies and the status timeline in My Feedback.": {
+    "en": "Review replies and the status timeline in My Feedback.",
+    "zh": "在“我的反馈”中查看回复和处理记录。",
+    "ms": "Semak jawapan dan sejarah tindakan dalam ruangan maklum balas anda."
+  },
+  "For an immediate emergency, contact local emergency services. This classroom simulation is not an emergency reporting channel.": {
+    "en": "For an immediate emergency, contact local emergency services. This classroom simulation is not an emergency reporting channel.",
+    "zh": "如遇紧急情况，请联系当地紧急服务。本课程模拟系统不是紧急报案渠道。",
+    "ms": "Jika berlaku kecemasan, hubungi perkhidmatan kecemasan tempatan. Simulasi ini bukan saluran laporan kecemasan."
+  },
+  "CASE TRACKING": {
+    "en": "CASE TRACKING",
+    "zh": "工单追踪",
+    "ms": "PENJEJAKAN KES"
+  },
+  "Follow your submitted concerns and responses from the project team.": {
+    "en": "Follow your submitted concerns and responses from the project team.",
+    "zh": "追踪已提交的问题及项目团队的回复。",
+    "ms": "Ikuti laporan anda dan maklum balas daripada pasukan projek."
+  },
+  "+ New feedback": {
+    "en": "+ New feedback",
+    "zh": "＋ 新建反馈",
+    "ms": "＋ Maklum balas baharu"
+  },
+  "Case #": {
+    "en": "Case #",
+    "zh": "工单编号",
+    "ms": "Nombor kes"
+  },
+  "Case": {
+    "en": "Case",
+    "zh": "工单",
+    "ms": "Kes"
+  },
+  "Subject": {
+    "en": "Subject",
+    "zh": "主题",
+    "ms": "Perkara"
+  },
+  "Category": {
+    "en": "Category",
+    "zh": "类别",
+    "ms": "Kategori"
+  },
+  "Submitted": {
+    "en": "Submitted",
+    "zh": "提交时间",
+    "ms": "Tarikh dihantar"
+  },
+  "Status": {
+    "en": "Status",
+    "zh": "状态",
+    "ms": "Keadaan"
+  },
+  "Details": {
+    "en": "Details",
+    "zh": "详情",
+    "ms": "Butiran"
+  },
+  "View": {
+    "en": "View",
+    "zh": "查看",
+    "ms": "Lihat"
+  },
+  "You have not submitted feedback yet": {
+    "en": "You have not submitted feedback yet",
+    "zh": "你还没有提交反馈",
+    "ms": "Anda belum menghantar maklum balas"
+  },
+  "Latest staff response": {
+    "en": "Latest staff response",
+    "zh": "最新工作人员回复",
+    "ms": "Jawapan terkini petugas"
+  },
+  "No staff response yet": {
+    "en": "No staff response yet",
+    "zh": "暂无工作人员回复",
+    "ms": "Belum ada jawapan petugas"
+  },
+  "Case history": {
+    "en": "Case history",
+    "zh": "工单处理记录",
+    "ms": "Sejarah kes"
+  },
+  "History": {
+    "en": "History",
+    "zh": "历史记录",
+    "ms": "Sejarah"
+  },
+  "Welcome back": {
+    "en": "Welcome back",
+    "zh": "欢迎回来",
+    "ms": "Selamat kembali"
+  },
+  "Sign in to your community or staff account.": {
+    "en": "Sign in to your community or staff account.",
+    "zh": "登录社区或工作人员账户。",
+    "ms": "Log masuk ke akaun komuniti atau kakitangan."
+  },
+  "Account type": {
+    "en": "Account type",
+    "zh": "账户类型",
+    "ms": "Jenis akaun"
+  },
+  "Community member": {
+    "en": "Community member",
+    "zh": "社区成员",
+    "ms": "Ahli komuniti"
+  },
+  "Username": {
+    "en": "Username",
+    "zh": "用户名",
+    "ms": "Nama pengguna"
+  },
+  "Your username": {
+    "en": "Your username",
+    "zh": "你的用户名",
+    "ms": "Nama pengguna anda"
+  },
+  "Password": {
+    "en": "Password",
+    "zh": "密码",
+    "ms": "Kata laluan"
+  },
+  "New to the community?": {
+    "en": "New to the community?",
+    "zh": "初次加入社区？",
+    "ms": "Baharu dalam komuniti?"
+  },
+  "Join the community": {
+    "en": "Join the community",
+    "zh": "加入社区",
+    "ms": "Sertai komuniti"
+  },
+  "Register to submit feedback and track your reports.": {
+    "en": "Register to submit feedback and track your reports.",
+    "zh": "注册账户以提交反馈和追踪工单。",
+    "ms": "Daftar untuk menghantar maklum balas dan menjejaki laporan."
+  },
+  "4–40 letters, numbers or _": {
+    "en": "4–40 letters, numbers or _",
+    "zh": "4至40位字母、数字或下划线",
+    "ms": "4 hingga 40 aksara huruf, angka atau garis bawah"
+  },
+  "Display name": {
+    "en": "Display name",
+    "zh": "显示名称",
+    "ms": "Nama paparan"
+  },
+  "Community role": {
+    "en": "Community role",
+    "zh": "社区身份",
+    "ms": "Peranan komuniti"
+  },
+  "Resident": {
+    "en": "Resident",
+    "zh": "居民",
+    "ms": "Penduduk"
+  },
+  "Commuter": {
+    "en": "Commuter",
+    "zh": "通勤者",
+    "ms": "Pengguna harian"
+  },
+  "Business owner": {
+    "en": "Business owner",
+    "zh": "商家",
+    "ms": "Pemilik perniagaan"
+  },
+  "Email (optional)": {
+    "en": "Email (optional)",
+    "zh": "电子邮箱（选填）",
+    "ms": "E-mel (pilihan)"
+  },
+  "At least 8 characters": {
+    "en": "At least 8 characters",
+    "zh": "至少8个字符",
+    "ms": "Sekurang-kurangnya 8 aksara"
+  },
+  "Confirm password": {
+    "en": "Confirm password",
+    "zh": "确认密码",
+    "ms": "Sahkan kata laluan"
+  },
+  "Already have an account?": {
+    "en": "Already have an account?",
+    "zh": "已有账户？",
+    "ms": "Sudah mempunyai akaun?"
+  },
+  "← Back to community portal": {
+    "en": "← Back to community portal",
+    "zh": "← 返回社区门户",
+    "ms": "← Kembali ke portal komuniti"
+  },
+  "Community Hub · Overview": {
+    "en": "Community Hub · Overview",
+    "zh": "社区平台 · 总览",
+    "ms": "Pusat Komuniti · Gambaran keseluruhan"
+  },
+  "Published updates": {
+    "en": "Published updates",
+    "zh": "已发布动态",
+    "ms": "Maklumat diterbitkan"
+  },
+  "Feedback received": {
+    "en": "Feedback received",
+    "zh": "收到的反馈",
+    "ms": "Maklum balas diterima"
+  },
+  "Submitted community cases": {
+    "en": "Submitted community cases",
+    "zh": "已提交的社区工单",
+    "ms": "Kes komuniti dihantar"
+  },
+  "Open cases": {
+    "en": "Open cases",
+    "zh": "待处理工单",
+    "ms": "Kes belum selesai"
+  },
+  "Awaiting resolution": {
+    "en": "Awaiting resolution",
+    "zh": "等待处理",
+    "ms": "Menunggu penyelesaian"
+  },
+  "Recent construction updates": {
+    "en": "Recent construction updates",
+    "zh": "近期施工动态",
+    "ms": "Perkembangan pembinaan terkini"
+  },
+  "Title": {
+    "en": "Title",
+    "zh": "标题",
+    "ms": "Tajuk"
+  },
+  "Area": {
+    "en": "Area",
+    "zh": "区域",
+    "ms": "Kawasan"
+  },
+  "Road": {
+    "en": "Road",
+    "zh": "道路",
+    "ms": "Jalan"
+  },
+  "Publish road, pedestrian, and access-related information.": {
+    "en": "Publish road, pedestrian, and access-related information.",
+    "zh": "发布道路、行人和出入口通行相关信息。",
+    "ms": "Terbitkan maklumat jalan, pejalan kaki dan akses premis."
+  },
+  "+ Add update": {
+    "en": "+ Add update",
+    "zh": "＋ 新增动态",
+    "ms": "＋ Tambah perkembangan"
+  },
+  "Actions": {
+    "en": "Actions",
+    "zh": "操作",
+    "ms": "Tindakan"
+  },
+  "Edit": {
+    "en": "Edit",
+    "zh": "编辑",
+    "ms": "Sunting"
+  },
+  "Delete": {
+    "en": "Delete",
+    "zh": "删除",
+    "ms": "Padam"
+  },
+  "No construction records": {
+    "en": "No construction records",
+    "zh": "暂无施工记录",
+    "ms": "Tiada rekod pembinaan"
+  },
+  "Edit construction update": {
+    "en": "Edit construction update",
+    "zh": "编辑施工动态",
+    "ms": "Sunting perkembangan pembinaan"
+  },
+  "New construction update": {
+    "en": "New construction update",
+    "zh": "新增施工动态",
+    "ms": "Tambah perkembangan pembinaan"
+  },
+  "Road / Location": {
+    "en": "Road / Location",
+    "zh": "道路／地点",
+    "ms": "Jalan / Lokasi"
+  },
+  "Impact type": {
+    "en": "Impact type",
+    "zh": "影响类型",
+    "ms": "Jenis kesan"
+  },
+  "Start time": {
+    "en": "Start time",
+    "zh": "开始时间",
+    "ms": "Masa mula"
+  },
+  "End time": {
+    "en": "End time",
+    "zh": "结束时间",
+    "ms": "Masa tamat"
+  },
+  "Access guidance / Alternative route": {
+    "en": "Access guidance / Alternative route",
+    "zh": "通行指引／替代路线",
+    "ms": "Panduan akses / Laluan alternatif"
+  },
+  "This is a classroom simulation. Do not publish unverified real-world traffic advisories.": {
+    "en": "This is a classroom simulation. Do not publish unverified real-world traffic advisories.",
+    "zh": "这是课堂模拟系统，请勿发布未经核实的真实交通通告。",
+    "ms": "Ini simulasi kelas. Jangan terbitkan makluman trafik sebenar yang belum disahkan."
+  },
+  "Cancel": {
+    "en": "Cancel",
+    "zh": "取消",
+    "ms": "Batal"
+  },
+  "Save": {
+    "en": "Save",
+    "zh": "保存",
+    "ms": "Simpan"
+  },
+  "Saved": {
+    "en": "Saved",
+    "zh": "已保存",
+    "ms": "Disimpan"
+  },
+  "Deleted": {
+    "en": "Deleted",
+    "zh": "已删除",
+    "ms": "Dipadam"
+  },
+  "Required": {
+    "en": "Required",
+    "zh": "必填项",
+    "ms": "Wajib diisi"
+  },
+  "Review reports, respond and track case progress.": {
+    "en": "Review reports, respond and track case progress.",
+    "zh": "审核投诉、回复并追踪处理进度。",
+    "ms": "Semak laporan, beri jawapan dan ikuti kemajuan kes."
+  },
+  "Refresh": {
+    "en": "Refresh",
+    "zh": "刷新",
+    "ms": "Muat semula"
+  },
+  "Reporter": {
+    "en": "Reporter",
+    "zh": "提交人",
+    "ms": "Pelapor"
+  },
+  "Issue": {
+    "en": "Issue",
+    "zh": "问题",
+    "ms": "Masalah"
+  },
+  "Location": {
+    "en": "Location",
+    "zh": "地点",
+    "ms": "Lokasi"
+  },
+  "Action": {
+    "en": "Action",
+    "zh": "操作",
+    "ms": "Tindakan"
+  },
+  "Process": {
+    "en": "Process",
+    "zh": "处理",
+    "ms": "Proses"
+  },
+  "No cases found": {
+    "en": "No cases found",
+    "zh": "暂无工单",
+    "ms": "Tiada kes ditemui"
+  },
+  "Update status": {
+    "en": "Update status",
+    "zh": "更新状态",
+    "ms": "Kemas kini keadaan"
+  },
+  "Response to resident": {
+    "en": "Response to resident",
+    "zh": "回复居民",
+    "ms": "Jawapan kepada penduduk"
+  },
+  "Explain what action was taken": {
+    "en": "Explain what action was taken",
+    "zh": "说明已经采取的措施",
+    "ms": "Terangkan tindakan yang diambil"
+  },
+  "Save response": {
+    "en": "Save response",
+    "zh": "保存回复",
+    "ms": "Simpan jawapan"
+  },
+  "Search announcement title": {
+    "en": "Search announcement title",
+    "zh": "搜索公告标题",
+    "ms": "Cari tajuk pengumuman"
+  },
+  "Add": {
+    "en": "Add",
+    "zh": "新增",
+    "ms": "Tambah"
+  },
+  "Delete selected": {
+    "en": "Delete selected",
+    "zh": "删除选中项",
+    "ms": "Padam yang dipilih"
+  },
+  "Content": {
+    "en": "Content",
+    "zh": "内容",
+    "ms": "Kandungan"
+  },
+  "Published at": {
+    "en": "Published at",
+    "zh": "发布时间",
+    "ms": "Tarikh diterbitkan"
+  },
+  "Announcement": {
+    "en": "Announcement",
+    "zh": "公告",
+    "ms": "Pengumuman"
+  },
+  "Role": {
+    "en": "Role",
+    "zh": "身份",
+    "ms": "Peranan"
+  },
+  "Phone": {
+    "en": "Phone",
+    "zh": "电话",
+    "ms": "Telefon"
+  },
+  "Email": {
+    "en": "Email",
+    "zh": "邮箱",
+    "ms": "E-mel"
+  },
+  "Avatar": {
+    "en": "Avatar",
+    "zh": "头像",
+    "ms": "Gambar profil"
+  },
+  "Name": {
+    "en": "Name",
+    "zh": "姓名",
+    "ms": "Nama"
+  },
+  "Confirm": {
+    "en": "Confirm",
+    "zh": "确认",
+    "ms": "Sahkan"
+  },
+  "Administrator information": {
+    "en": "Administrator information",
+    "zh": "管理员信息",
+    "ms": "Maklumat pentadbir"
+  },
+  "Initial password": {
+    "en": "Initial password",
+    "zh": "初始密码",
+    "ms": "Kata laluan awal"
+  },
+  "Upload avatar": {
+    "en": "Upload avatar",
+    "zh": "上传头像",
+    "ms": "Muat naik gambar profil"
+  },
+  "Search by name": {
+    "en": "Search by name",
+    "zh": "按姓名搜索",
+    "ms": "Cari mengikut nama"
+  },
+  "Batch delete": {
+    "en": "Batch delete",
+    "zh": "批量删除",
+    "ms": "Padam secara pukal"
+  },
+  "Old password": {
+    "en": "Old password",
+    "zh": "原密码",
+    "ms": "Kata laluan lama"
+  },
+  "New password": {
+    "en": "New password",
+    "zh": "新密码",
+    "ms": "Kata laluan baharu"
+  },
+  "Confirm new password": {
+    "en": "Confirm new password",
+    "zh": "确认新密码",
+    "ms": "Sahkan kata laluan baharu"
+  },
+  "Page not found": {
+    "en": "Page not found",
+    "zh": "页面不存在",
+    "ms": "Halaman tidak ditemui"
+  },
+  "Return home": {
+    "en": "Return home",
+    "zh": "返回首页",
+    "ms": "Kembali ke laman utama"
+  },
+  "Road access / traffic": {
+    "en": "Road access / traffic",
+    "zh": "道路通行／交通",
+    "ms": "Akses jalan / Trafik"
+  },
+  "Pedestrian access": {
+    "en": "Pedestrian access",
+    "zh": "行人通行",
+    "ms": "Akses pejalan kaki"
+  },
+  "Construction noise": {
+    "en": "Construction noise",
+    "zh": "施工噪声",
+    "ms": "Bunyi bising pembinaan"
+  },
+  "Business premises access": {
+    "en": "Business premises access",
+    "zh": "商铺出入口通行",
+    "ms": "Akses premis perniagaan"
+  },
+  "Safety concern": {
+    "en": "Safety concern",
+    "zh": "安全问题",
+    "ms": "Isu keselamatan"
+  },
+  "Other": {
+    "en": "Other",
+    "zh": "其他",
+    "ms": "Lain-lain"
+  },
+  "Lane restriction": {
+    "en": "Lane restriction",
+    "zh": "车道限制",
+    "ms": "Sekatan lorong"
+  },
+  "Road closure": {
+    "en": "Road closure",
+    "zh": "道路封闭",
+    "ms": "Penutupan jalan"
+  },
+  "General": {
+    "en": "General",
+    "zh": "一般信息",
+    "ms": "Maklumat umum"
+  },
+  "Planned": {
+    "en": "Planned",
+    "zh": "计划中",
+    "ms": "Dirancang"
+  },
+  "Ongoing": {
+    "en": "Ongoing",
+    "zh": "进行中",
+    "ms": "Sedang berlangsung"
+  },
+  "Completed": {
+    "en": "Completed",
+    "zh": "已完成",
+    "ms": "Selesai"
+  },
+  "Under review": {
+    "en": "Under review",
+    "zh": "审核中",
+    "ms": "Dalam semakan"
+  },
+  "In progress": {
+    "en": "In progress",
+    "zh": "处理中",
+    "ms": "Sedang diproses"
+  },
+  "Resolved": {
+    "en": "Resolved",
+    "zh": "已解决",
+    "ms": "Selesai ditangani"
+  },
+  "Closed": {
+    "en": "Closed",
+    "zh": "已关闭",
+    "ms": "Ditutup"
+  },
+  "Case submitted": {
+    "en": "Case submitted",
+    "zh": "已提交",
+    "ms": "Kes dihantar"
+  },
+  "Submit": {
+    "en": "Submit",
+    "zh": "提交",
+    "ms": "Hantar"
+  },
+  "User": {
+    "en": "User",
+    "zh": "用户",
+    "ms": "Pengguna"
+  },
+  "Feedback received for review": {
+    "en": "Feedback received for review",
+    "zh": "已收到反馈，等待审核",
+    "ms": "Maklum balas diterima untuk semakan"
+  },
+  "Translation unavailable": {
+    "en": "Translation unavailable",
+    "zh": "该语言版本暂不可用",
+    "ms": "Terjemahan belum tersedia"
+  },
+  "Response unavailable": {
+    "en": "Response unavailable",
+    "zh": "该语言暂无回复",
+    "ms": "Jawapan belum tersedia dalam bahasa ini"
+  },
+  "Request failed": {
+    "en": "Request failed",
+    "zh": "请求失败",
+    "ms": "Permintaan gagal"
+  },
+  "Request successful": {
+    "en": "Request successful",
+    "zh": "请求成功",
+    "ms": "Permintaan berjaya"
+  },
+  "Session expired": {
+    "en": "Session expired",
+    "zh": "登录已过期",
+    "ms": "Sesi telah tamat"
+  },
+  "API endpoint not found": {
+    "en": "API endpoint not found",
+    "zh": "接口不存在",
+    "ms": "Antara muka tidak ditemui"
+  },
+  "Server error": {
+    "en": "Server error",
+    "zh": "服务器异常",
+    "ms": "Ralat pelayan"
+  },
+  "Network error": {
+    "en": "Network error",
+    "zh": "网络连接异常",
+    "ms": "Ralat rangkaian"
+  },
+  "Signed in successfully": {
+    "en": "Signed in successfully",
+    "zh": "登录成功",
+    "ms": "Berjaya log masuk"
+  },
+  "Sign-in failed": {
+    "en": "Sign-in failed",
+    "zh": "登录失败",
+    "ms": "Gagal log masuk"
+  },
+  "Account created. Please sign in.": {
+    "en": "Account created. Please sign in.",
+    "zh": "账户创建成功，请登录。",
+    "ms": "Akaun berjaya dicipta. Sila log masuk."
+  },
+  "Registration failed": {
+    "en": "Registration failed",
+    "zh": "注册失败",
+    "ms": "Pendaftaran gagal"
+  },
+  "Please log in as a community user": {
+    "en": "Please log in as a community user",
+    "zh": "请登录社区账户",
+    "ms": "Sila log masuk sebagai pengguna komuniti"
+  },
+  "Feedback submitted": {
+    "en": "Feedback submitted",
+    "zh": "反馈已提交",
+    "ms": "Maklum balas dihantar"
+  },
+  "Unable to submit": {
+    "en": "Unable to submit",
+    "zh": "提交失败",
+    "ms": "Gagal menghantar"
+  },
+  "Unable to load construction updates": {
+    "en": "Unable to load construction updates",
+    "zh": "无法加载施工动态",
+    "ms": "Gagal memuatkan maklumat pembinaan"
+  },
+  "Cannot reach the server. Start Spring Boot and import the Phase 1 SQL.": {
+    "en": "Cannot reach the server. Start Spring Boot and import the Phase 1 SQL.",
+    "zh": "无法连接服务器，请启动后端并检查数据库。",
+    "ms": "Tidak dapat menghubungi pelayan. Sila mulakan pelayan dan semak pangkalan data."
+  },
+  "Please provide a reply": {
+    "en": "Please provide a reply",
+    "zh": "请填写回复",
+    "ms": "Sila berikan jawapan"
+  },
+  "Case updated": {
+    "en": "Case updated",
+    "zh": "工单已更新",
+    "ms": "Kes dikemas kini"
+  },
+  "Delete this construction update?": {
+    "en": "Delete this construction update?",
+    "zh": "确定删除这条施工动态吗？",
+    "ms": "Padam maklumat pembinaan ini?"
+  },
+  "Enter username": {
+    "en": "Enter username",
+    "zh": "请输入用户名",
+    "ms": "Masukkan nama pengguna"
+  },
+  "Enter password": {
+    "en": "Enter password",
+    "zh": "请输入密码",
+    "ms": "Masukkan kata laluan"
+  },
+  "Use 4–40 letters, numbers or _": {
+    "en": "Use 4–40 letters, numbers or _",
+    "zh": "请使用4至40位字母、数字或下划线",
+    "ms": "Gunakan 4 hingga 40 aksara huruf, angka atau garis bawah"
+  },
+  "Enter name": {
+    "en": "Enter name",
+    "zh": "请输入姓名",
+    "ms": "Masukkan nama"
+  },
+  "Minimum 8 characters": {
+    "en": "Minimum 8 characters",
+    "zh": "至少8个字符",
+    "ms": "Sekurang-kurangnya 8 aksara"
+  },
+  "Passwords do not match": {
+    "en": "Passwords do not match",
+    "zh": "两次密码不一致",
+    "ms": "Kata laluan tidak sepadan"
+  },
+  "Enter an issue title": {
+    "en": "Enter an issue title",
+    "zh": "请输入问题标题",
+    "ms": "Masukkan tajuk masalah"
+  },
+  "Choose a category": {
+    "en": "Choose a category",
+    "zh": "请选择类别",
+    "ms": "Pilih kategori"
+  },
+  "Enter the affected location": {
+    "en": "Enter the affected location",
+    "zh": "请输入受影响地点",
+    "ms": "Masukkan lokasi terjejas"
+  },
+  "Describe your concern": {
+    "en": "Describe your concern",
+    "zh": "请描述问题",
+    "ms": "Terangkan masalah anda"
+  },
+  "Delete permanently?": {
+    "en": "Delete permanently?",
+    "zh": "删除后无法恢复，确定继续吗？",
+    "ms": "Data tidak boleh dipulihkan. Teruskan?"
+  },
+  "Select data first": {
+    "en": "Select data first",
+    "zh": "请先选择数据",
+    "ms": "Sila pilih data dahulu"
+  },
+  "Operation successful": {
+    "en": "Operation successful",
+    "zh": "操作成功",
+    "ms": "Tindakan berjaya"
+  },
+  "Deleted successfully": {
+    "en": "Deleted successfully",
+    "zh": "删除成功",
+    "ms": "Berjaya dipadam"
+  },
+  "Saved successfully": {
+    "en": "Saved successfully",
+    "zh": "保存成功",
+    "ms": "Berjaya disimpan"
+  },
+  "Original password is required": {
+    "en": "Original password is required",
+    "zh": "请输入原密码",
+    "ms": "Masukkan kata laluan lama"
+  },
+  "New password is required": {
+    "en": "New password is required",
+    "zh": "请输入新密码",
+    "ms": "Masukkan kata laluan baharu"
+  },
+  "Please confirm password": {
+    "en": "Please confirm password",
+    "zh": "请确认密码",
+    "ms": "Sila sahkan kata laluan"
+  },
+  "Password confirmation does not match": {
+    "en": "Password confirmation does not match",
+    "zh": "确认密码不一致",
+    "ms": "Pengesahan kata laluan tidak sepadan"
+  },
+  "Admin profile": {
+    "en": "Admin profile",
+    "zh": "管理员资料",
+    "ms": "Profil pentadbir"
+  },
+  "New report": {
+    "en": "New report",
+    "zh": "新工单",
+    "ms": "Laporan baharu"
+  },
+  "Email address": {
+    "en": "Email address",
+    "zh": "电子邮箱",
+    "ms": "Alamat e-mel"
+  },
+  "No data": {
+    "en": "No data",
+    "zh": "暂无数据",
+    "ms": "Tiada data"
+  },
+  "Language": {
+    "en": "Language",
+    "zh": "语言",
+    "ms": "Bahasa"
+  },
+  "English": {
+    "en": "English",
+    "zh": "英语",
+    "ms": "Bahasa Inggeris"
+  },
+  "Chinese": {
+    "en": "Chinese",
+    "zh": "中文",
+    "ms": "Bahasa Cina"
+  },
+  "Malay": {
+    "en": "Malay",
+    "zh": "马来语",
+    "ms": "Bahasa Melayu"
+  },
+  "English version": {
+    "en": "English version",
+    "zh": "英文版本",
+    "ms": "Versi bahasa Inggeris"
+  },
+  "Chinese version": {
+    "en": "Chinese version",
+    "zh": "中文版本",
+    "ms": "Versi bahasa Cina"
+  },
+  "Malay version": {
+    "en": "Malay version",
+    "zh": "马来文版本",
+    "ms": "Versi bahasa Melayu"
+  },
+  "Please provide translations to display this content in each language.": {
+    "en": "Please provide translations to display this content in each language.",
+    "zh": "请填写各语言版本，供对应语言界面显示。",
+    "ms": "Sila isi setiap terjemahan supaya kandungan dipaparkan dalam bahasa yang betul."
+  },
+  "Content language": {
+    "en": "Content language",
+    "zh": "内容语言",
+    "ms": "Bahasa kandungan"
+  },
+  "Admin dashboard": {
+    "en": "Admin dashboard",
+    "zh": "管理后台",
+    "ms": "Papan pemuka pentadbir"
+  },
+  "Change language": {
+    "en": "Change language",
+    "zh": "切换语言",
+    "ms": "Tukar bahasa"
+  },
+  "Basic details": {
+    "en": "Basic details",
+    "zh": "基本信息",
+    "ms": "Maklumat asas"
+  },
+  "Translations": {
+    "en": "Translations",
+    "zh": "多语言内容",
+    "ms": "Terjemahan"
+  },
+  "Page under construction": {
+    "en": "Page under construction",
+    "zh": "页面建设中",
+    "ms": "Halaman sedang dibangunkan"
+  },
+  "Create base first": {
+    "en": "Create a record in English first. You can add translations afterward.",
+    "zh": "请先在英文界面创建记录，然后再补充中文翻译。",
+    "ms": "Cipta rekod dalam versi bahasa Inggeris dahulu, kemudian tambah terjemahan."
+  },
+  "Welcome": {
+    "en": "Welcome,",
+    "zh": "欢迎，",
+    "ms": "Selamat datang,"
+  },
+  "Manage construction notices and community feedback.": {
+    "en": ". Manage construction notices and community feedback.",
+    "zh": "。在这里管理施工公告和社区反馈。",
+    "ms": ". Urus notis pembinaan dan maklum balas komuniti di sini."
+  }
+}

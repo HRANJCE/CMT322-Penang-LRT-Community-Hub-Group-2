@@ -3,6 +3,10 @@ package com.example.controller;
 import com.example.common.Result;
 import com.example.entity.Notice;
 import com.example.service.NoticeService;
+import com.example.service.LocalizationService;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Map;
+import java.util.HashMap;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
@@ -16,15 +20,30 @@ import java.util.List;
 @RequestMapping("/notice")
 public class NoticeController {
 
-    @Resource
-    private NoticeService noticeService;
+    @Resource private NoticeService noticeService;
+    @Resource private LocalizationService localization;
+    private Notice attach(Notice n){
+        if(n==null)return null;
+        Map<String,Object> v=localization.translations("notice",n.getId());
+        n.setTitleZh((String)v.get("titleZh"));n.setTitleMs((String)v.get("titleMs"));
+        n.setContentZh((String)v.get("contentZh"));n.setContentMs((String)v.get("contentMs"));
+        return n;
+    }
+    private Map<String,Object> localeValues(Notice n){
+        Map<String,Object> v=new HashMap<>();
+        v.put("titleZh",n.getTitleZh());v.put("titleMs",n.getTitleMs());
+        v.put("contentZh",n.getContentZh());v.put("contentMs",n.getContentMs());
+        return v;
+    }
 
     /**
      * 新增
      */
     @PostMapping("/add")
+    @Transactional
     public Result add(@RequestBody Notice notice) {
         noticeService.add(notice);
+        localization.save("notice",notice.getId(),localeValues(notice));
         return Result.success();
     }
 
@@ -32,8 +51,10 @@ public class NoticeController {
      * 修改
      */
     @PutMapping("/update")
+    @Transactional
     public Result update(@RequestBody Notice notice) {
         noticeService.updateById(notice);
+        localization.save("notice",notice.getId(),localeValues(notice));
         return Result.success();
     }
 
@@ -43,6 +64,7 @@ public class NoticeController {
     @DeleteMapping("/delete/{id}")
     public Result delete(@PathVariable Integer id) {
         noticeService.deleteById(id);
+        localization.remove("notice",id);
         return Result.success();
     }
 
@@ -52,6 +74,7 @@ public class NoticeController {
     @DeleteMapping("/delete/batch")
     public Result delete(@RequestBody List<Integer> ids) {
         noticeService.deleteBatch(ids);
+        for(Integer id:ids)localization.remove("notice",id);
         return Result.success();
     }
 
@@ -61,7 +84,7 @@ public class NoticeController {
     @GetMapping("/selectById/{id}")
     public Result selectById(@PathVariable Integer id) {
         Notice notice = noticeService.selectById(id);
-        return Result.success(notice);
+        return Result.success(attach(notice));
     }
 
     /**
@@ -70,6 +93,7 @@ public class NoticeController {
     @GetMapping("/selectAll")
     public Result selectAll(Notice notice) {
         List<Notice> list = noticeService.selectAll(notice);
+        list.forEach(this::attach);
         return Result.success(list);
     }
 
@@ -81,6 +105,7 @@ public class NoticeController {
                              @RequestParam(defaultValue = "1") Integer pageNum,
                              @RequestParam(defaultValue = "10") Integer pageSize) {
         PageInfo<Notice> pageInfo = noticeService.selectPage(notice, pageNum, pageSize);
+        pageInfo.getList().forEach(this::attach);
         return Result.success(pageInfo);
     }
 

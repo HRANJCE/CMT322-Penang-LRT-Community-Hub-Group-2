@@ -1,10 +1,5 @@
-<template>
-  <div>
-    <div style="height: 100vh; display: flex; justify-content: center; align-items: center">
-      <div style="width: 30%">
-        <img src="@/assets/imgs/404.jpg" alt="" style="width: 100%">
-        <div style="font-size: 30px; text-align: center">找不到页面啦！<router-link to="/">请返回主页</router-link></div>
-      </div>
-    </div>
-  </div>
-</template>
+<template><div class="lrt-auth-page"><div class="lrt-auth-box" style="text-align:center"><div class="auth-lang"><LanguageSwitcher/></div><h1>404</h1><p>{{t('Page not found')}}</p><router-link to="/front/home">{{t('Return home')}}</router-link></div></div></template>
+<script setup>
+import { t } from '@/i18n/index.js'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+</script><style>@import '@/assets/css/lrt.css';</style>

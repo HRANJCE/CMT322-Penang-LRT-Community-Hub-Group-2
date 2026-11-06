@@ -1,26 +1,29 @@
 <template>
 <div class="lrt-site">
- <div class="lrt-topbar"><span>PROJECT SIMULATION • PENANG MUTIARA LINE</span><span>Community information & feedback</span></div>
+ <div class="lrt-topbar"><span>{{t('PROJECT SIMULATION • PENANG MUTIARA LINE')}}</span><span>{{t('Community information & feedback')}}</span></div>
  <header class="lrt-header">
-  <div class="lrt-brand" @click="router.push('/front/home')"><span class="lrt-brand-icon">M</span><div><b>LRT Community Hub</b><small>Penang Mutiara Line</small></div></div>
+  <div class="lrt-brand" @click="router.push('/front/home')"><span class="lrt-brand-icon">🚈</span><div><b>{{t('LRT Community Hub')}}</b><small>{{t('Penang Mutiara Line')}}</small></div></div>
   <nav class="lrt-nav">
-   <router-link to="/front/home">Home</router-link>
-   <router-link to="/front/construction">Construction Updates</router-link>
-   <router-link to="/front/feedback">Submit Feedback</router-link>
-   <router-link v-if="user.role==='USER'" to="/front/my-feedback">My Feedback</router-link>
+   <router-link to="/front/home">{{t('Home')}}</router-link>
+   <router-link to="/front/construction">{{t('Construction Updates')}}</router-link>
+   <router-link to="/front/feedback">{{t('Submit Feedback')}}</router-link>
+   <router-link v-if="user.role==='USER'" to="/front/my-feedback">{{t('My Feedback')}}</router-link>
   </nav>
-  <div class="lrt-account">
-   <template v-if="user.token"><span class="user-label">{{user.name || user.username}}</span><el-button v-if="user.role==='ADMIN'" size="small" @click="router.push('/manager/home')">Admin</el-button><el-button size="small" @click="logout">Log out</el-button></template>
-   <template v-else><el-button size="small" @click="router.push('/login')">Log in</el-button><el-button size="small" type="primary" @click="router.push('/register')">Sign up</el-button></template>
+  <div class="lrt-account"><LanguageSwitcher />
+   <template v-if="user.token"><span class="user-label">{{displayName(user)}}</span><el-button v-if="user.role==='ADMIN'" size="small" @click="router.push('/manager/home')">{{t('Admin')}}</el-button><el-button size="small" @click="logout">{{t('Log out')}}</el-button></template>
+   <template v-else><el-button size="small" @click="router.push('/login')">{{t('Log in')}}</el-button><el-button size="small" type="primary" @click="router.push('/register')">{{t('Sign up')}}</el-button></template>
   </div>
  </header>
  <main><RouterView /></main>
- <footer class="lrt-footer"><span>© 2026 LRT Community Hub · Academic demonstration</span><span>Not an official MRT Corp service. All sample roadworks are fictional.</span></footer>
+ <footer class="lrt-footer"><span>{{t('© 2026 LRT Community Hub · Academic demonstration')}}</span><span>{{t('Not an official MRT Corp service. All sample roadworks are fictional.')}}</span></footer>
 </div>
 </template>
 <script setup>
+import { t, enumLabel, content, displayName } from "@/i18n/index.js"
+
 import {ref,onMounted,onUnmounted} from 'vue'
 import router from '@/router/index.js'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 const read=()=>{try{return JSON.parse(localStorage.getItem('xm-user')||'{}')}catch{return {}}}
 const user=ref(read())
 const sync=()=>user.value=read()

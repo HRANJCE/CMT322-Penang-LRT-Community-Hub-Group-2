@@ -2,6 +2,8 @@ package com.example.controller;
 import com.example.common.Result;
 import com.example.exception.CustomException;
 import com.example.mapper.ConstructionMapper;
+import com.example.service.LocalizationService;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
@@ -9,12 +11,13 @@ import java.util.*;
 @RequestMapping("/lrt/construction")
 public class ConstructionController {
  @Resource private ConstructionMapper mapper;
+ @Resource private LocalizationService localization;
  private static final Set<String> TYPES=Set.of("LANE_RESTRICTION","ROAD_CLOSURE","PEDESTRIAN_ACCESS","GENERAL");
  private static final Set<String> STATUSES=Set.of("PLANNED","ONGOING","COMPLETED");
- @GetMapping("/list") public Result list(@RequestParam(defaultValue="") String zone,@RequestParam(defaultValue="") String keyword) {
-  return Result.success(mapper.list(zone.trim(),keyword.trim()));
+ @GetMapping("/list") public Result list(@RequestParam(defaultValue="") String zone,@RequestParam(defaultValue="") String keyword,@RequestHeader(value="X-Language",defaultValue="en") String lang) {
+  return Result.success(localization.attachAll("construction",mapper.list(zone.trim(),keyword.trim(),lang.toLowerCase(Locale.ROOT).startsWith("zh")?"zh":lang.toLowerCase(Locale.ROOT).startsWith("ms")?"ms":"en")));
  }
- @GetMapping("/detail/{id}") public Result one(@PathVariable int id){return Result.success(mapper.byId(id));}
+ @GetMapping("/detail/{id}") public Result one(@PathVariable int id){return Result.success(localization.attach("construction",mapper.byId(id)));}
  private void validate(Map<String,Object> body) {
   for(String field:List.of("title","zone","roadName","impactType","startTime","endTime","status","details")){
    if(body.get(field)==null || String.valueOf(body.get(field)).isBlank()) throw new CustomException("400","Missing field: "+field);
@@ -27,7 +30,7 @@ public class ConstructionController {
    if(end.isBefore(start)) throw new CustomException("400","End time must follow start time");
   } catch(java.time.format.DateTimeParseException e){ throw new CustomException("400","Invalid date time"); }
  }
- @PostMapping("/admin/add") public Result add(@RequestBody Map<String,Object> body){validate(body);mapper.create(body);return Result.success();}
- @PutMapping("/admin/update") public Result update(@RequestBody Map<String,Object> body){validate(body);if(body.get("id")==null)throw new CustomException("400","Missing id");mapper.update(body);return Result.success();}
- @DeleteMapping("/admin/delete/{id}") public Result delete(@PathVariable int id){try{mapper.delete(id);}catch(org.springframework.dao.DataIntegrityViolationException e){throw new CustomException("400","This item has linked feedback. Keep it or unlink feedback first.");}return Result.success();}
+ @PostMapping("/admin/add") @Transactional public Result add(@RequestBody Map<String,Object> body){validate(body);mapper.create(body);localization.save("construction",((Number)body.get("id")).intValue(),body);return Result.success();}
+ @PutMapping("/admin/update") @Transactional public Result update(@RequestBody Map<String,Object> body){validate(body);if(body.get("id")==null)throw new CustomException("400","Missing id");mapper.update(body);localization.save("construction",((Number)body.get("id")).intValue(),body);return Result.success();}
+ @DeleteMapping("/admin/delete/{id}") @Transactional public Result delete(@PathVariable int id){try{mapper.delete(id);localization.remove("construction",id);}catch(org.springframework.dao.DataIntegrityViolationException e){throw new CustomException("400","This item has linked feedback. Keep it or unlink feedback first.");}return Result.success();}
 }
