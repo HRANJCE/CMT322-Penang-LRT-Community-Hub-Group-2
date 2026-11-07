@@ -9,11 +9,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
+import java.math.BigDecimal;
 @RestController
 @RequestMapping("/lrt/feedback")
 public class FeedbackController {
  @Resource private FeedbackMapper mapper;
  @Resource private FeedbackLocaleMapper localeMapper;
+ @Resource private com.example.mapper.FeedbackMapMapper mapMapper;
  private String lang(HttpServletRequest req){String v=req.getHeader("X-Language");if(v==null)return "en";v=v.toLowerCase(Locale.ROOT);return v.startsWith("zh")?"zh":v.startsWith("ms")?"ms":"en";}
  @Resource private ConstructionMapper construction;
  private static final Set<String> CATEGORIES=Set.of("ROAD_ACCESS","PEDESTRIAN","NOISE","BUSINESS_ACCESS","SAFETY","OTHER");
@@ -30,7 +32,21 @@ public class FeedbackController {
   Map<String,Object> row=new HashMap<>(); row.put("title",title);row.put("description",desc);row.put("location",location);row.put("category",category);
   row.put("constructionId",constructionId);row.put("userId",request.getAttribute("authenticatedId"));
   mapper.create(row);
-  int id=((Number)row.get("id")).intValue();localeMapper.author(id,lang(request));mapper.log(id,null,"SUBMITTED","Feedback received","USER");localeMapper.history(localeMapper.lastId(),"en");
+  int id=((Number)row.get("id")).intValue();
+  Object rawLat = input.get("latitude"), rawLng = input.get("longitude");
+  if (rawLat != null || rawLng != null) {
+   if (rawLat == null || rawLng == null) throw new CustomException("400","Both coordinates are required");
+   try {
+    BigDecimal lat = new BigDecimal(String.valueOf(rawLat));
+    BigDecimal lng = new BigDecimal(String.valueOf(rawLng));
+    if (lat.compareTo(BigDecimal.valueOf(-90)) < 0 || lat.compareTo(BigDecimal.valueOf(90)) > 0 ||
+        lng.compareTo(BigDecimal.valueOf(-180)) < 0 || lng.compareTo(BigDecimal.valueOf(180)) > 0)
+       throw new CustomException("400","Invalid coordinates");
+    boolean publish = Boolean.TRUE.equals(input.get("showOnMap"));
+    mapMapper.create(id,lat,lng,publish);
+   } catch (NumberFormatException e) { throw new CustomException("400","Invalid coordinates"); }
+  } else if (Boolean.TRUE.equals(input.get("showOnMap"))) throw new CustomException("400","Select a map location before publishing");
+  localeMapper.author(id,lang(request));mapper.log(id,null,"SUBMITTED","Feedback received","USER");localeMapper.history(localeMapper.lastId(),"en");
   return Result.success(Map.of("id",id));
  }
  @GetMapping("/mine") public Result mine(HttpServletRequest req) {

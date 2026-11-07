@@ -6,7 +6,7 @@
    <div class="hero-actions"><el-button type="primary" size="large" @click="$router.push('/front/construction')">{{t('Explore updates →')}}</el-button><el-button size="large" plain @click="$router.push('/front/feedback')">{{t('Report a concern')}}</el-button></div>
    <div class="hero-note">{{t('ⓘ Simulation project for CMT322 — sample updates are not live traffic advisories.')}}</div>
   </div>
-  <div class="hero-graphic"><span class="hero-rail">{{t('MUTIARA LINE')}}</span><div class="track-line"><i></i><i></i><i></i><i></i></div><div class="hero-map-label">{{t('Connecting communities')}}<br><strong>{{t('Penang, Malaysia')}}</strong></div><div class="hero-number">{{t('01 / COMMUNITY')}}</div></div>
+  <div class="hero-map-panel"><LrtMap v-model="chosenPin" :markers="publicPins" mode="browse" height="263px" compact @report="reportAt" /></div>
  </div></section>
  <section class="lrt-container lrt-section">
   <div class="section-heading"><div><span class="lrt-kicker">{{t('AT A GLANCE')}}</span><h2>{{t('Information that matters')}}</h2></div><span class="muted">{{t('A single place for local construction awareness')}}</span></div>
@@ -24,7 +24,19 @@
 <script setup>
 import { t, enumLabel, content, displayName } from "@/i18n/index.js"
 
-import {ref,onMounted} from 'vue';import request from '@/utils/request.js'
-const updates=ref([]),notices=ref([]),error=ref('')
-onMounted(async()=>{try{const [a,b]=await Promise.all([request.get('/lrt/construction/list'),request.get('/notice/selectAll')]);if(a.code==='200')updates.value=a.data||[];else error.value=a.msg;if(b.code==='200')notices.value=b.data||[]}catch{error.value=t('Cannot reach the server. Start Spring Boot and import the Phase 1 SQL.')}})
+import {ref,onMounted,onBeforeUnmount} from 'vue';import {useRouter} from 'vue-router';import request from '@/utils/request.js';import LrtMap from '@/components/LrtMap.vue'
+const updates=ref([]),notices=ref([]),error=ref(''),publicPins=ref([]),chosenPin=ref(null)
+const router=useRouter()
+function reportAt(pin){router.push({path:'/front/feedback',query:{lat:pin.latitude,lng:pin.longitude}})}
+let refreshTimer = null
+async function loadPublicPins(){
+ try { const m=await request.get('/lrt/map/public');if(m.code==='200')publicPins.value=m.data||[] } catch {}
+}
+onMounted(async()=>{
+ try { const [a,b]=await Promise.all([request.get('/lrt/construction/list'),request.get('/notice/selectAll')]);if(a.code==='200')updates.value=a.data||[];else error.value=a.msg;if(b.code==='200')notices.value=b.data||[] }
+ catch { error.value=t('Cannot reach the server. Start Spring Boot and import the Phase 1 SQL.') }
+ await loadPublicPins()
+ refreshTimer = window.setInterval(loadPublicPins, 30000)
+})
+onBeforeUnmount(() => { if (refreshTimer !== null) window.clearInterval(refreshTimer) })
 </script>

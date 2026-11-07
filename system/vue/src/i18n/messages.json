@@ -1308,5 +1308,105 @@
     "en": ". Manage construction notices and community feedback.",
     "zh": "。在这里管理施工公告和社区反馈。",
     "ms": ". Urus notis pembinaan dan maklum balas komuniti di sini."
+  },
+  "Interactive community map": {
+    "en": "Interactive community map",
+    "zh": "社区互动地图",
+    "ms": "Peta komuniti interaktif"
+  },
+  "Published reports": {
+    "en": "Published reports",
+    "zh": "公开反馈",
+    "ms": "Laporan awam"
+  },
+  "Center on Penang": {
+    "en": "Center on Penang",
+    "zh": "返回槟城地图中心",
+    "ms": "Kembali ke pusat peta Pulau Pinang"
+  },
+  "Expand map": {
+    "en": "Expand map",
+    "zh": "放大地图窗口",
+    "ms": "Besarkan paparan peta"
+  },
+  "Close expanded map": {
+    "en": "Close expanded map",
+    "zh": "恢复地图窗口",
+    "ms": "Kecilkan paparan peta"
+  },
+  "Click the map to place a pin": {
+    "en": "Click the map to place a pin",
+    "zh": "点击地图放置图钉",
+    "ms": "Klik peta untuk meletakkan penanda"
+  },
+  "Report here": {
+    "en": "Report here",
+    "zh": "在此地点提交反馈",
+    "ms": "Hantar laporan di lokasi ini"
+  },
+  "Remove pin": {
+    "en": "Remove pin",
+    "zh": "移除图钉",
+    "ms": "Buang penanda"
+  },
+  "Loading map": {
+    "en": "Loading map",
+    "zh": "正在加载地图",
+    "ms": "Memuatkan peta"
+  },
+  "Map unavailable. Check your internet connection.": {
+    "en": "Map unavailable. Check your internet connection.",
+    "zh": "地图无法加载，请检查网络连接。",
+    "ms": "Peta tidak dapat dimuatkan. Sila semak sambungan internet."
+  },
+  "Pin the affected location on the map": {
+    "en": "Pin the affected location on the map",
+    "zh": "在地图上标记受影响地点",
+    "ms": "Tandakan lokasi terjejas pada peta"
+  },
+  "Click on the map or drag the pin to select the exact location.": {
+    "en": "Click on the map or drag the pin to select the exact location.",
+    "zh": "点击地图或拖动图钉选择准确位置。",
+    "ms": "Klik peta atau seret penanda untuk memilih lokasi tepat."
+  },
+  "Selected coordinates": {
+    "en": "Selected coordinates",
+    "zh": "已选坐标",
+    "ms": "Koordinat dipilih"
+  },
+  "Share this report on the public community map": {
+    "en": "Share this report on the public community map",
+    "zh": "允许在公开社区地图显示这条反馈",
+    "ms": "Benarkan laporan ini dipaparkan pada peta komuniti awam"
+  },
+  "Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.": {
+    "en": "Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.",
+    "zh": "公开图钉仅显示反馈标题、类别和状态，不显示姓名。不勾选则保持私密。",
+    "ms": "Penanda awam hanya memaparkan tajuk, kategori dan status laporan tanpa nama anda. Biarkan kosong untuk merahsiakan laporan."
+  },
+  "Reported location": {
+    "en": "Reported location",
+    "zh": "反馈地点",
+    "ms": "Lokasi laporan"
+  },
+  "Show traffic": {
+    "en": "Show traffic",
+    "zh": "显示路况",
+    "ms": "Papar trafik"
+  },
+  "Hide traffic": {
+    "en": "Hide traffic",
+    "zh": "隐藏路况",
+    "ms": "Sembunyikan trafik"
+  },
+  "Google Maps key not configured": {
+    "en": "Google Maps key is not configured.",
+    "zh": "尚未配置谷歌地图密钥。",
+    "ms": "Kunci Peta Google belum dikonfigurasikan."
+  },
+  "Google Maps unavailable. Check your key and network.": {
+    "en": "Google Maps is unavailable. Check the demo key and internet connection.",
+    "zh": "谷歌地图暂时无法使用，请检查演示密钥和网络连接。",
+    "ms": "Peta Google tidak tersedia. Semak kunci demonstrasi dan sambungan internet."
   }
 }

@@ -11,7 +11,7 @@
  Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 06/11/2026 16:42:53
+ Date: 06/11/2026 21:18:04
 */
 
 SET NAMES utf8mb4;
@@ -137,6 +137,92 @@ CREATE TABLE `feedback_history`  (
 -- ----------------------------
 -- Records of feedback_history
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for feedback_history_locale
+-- ----------------------------
+DROP TABLE IF EXISTS `feedback_history_locale`;
+CREATE TABLE `feedback_history_locale`  (
+  `history_id` int NOT NULL,
+  `note_locale` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'en',
+  PRIMARY KEY (`history_id`) USING BTREE,
+  CONSTRAINT `fk_feedback_history_locale` FOREIGN KEY (`history_id`) REFERENCES `feedback_history` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of feedback_history_locale
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for feedback_locale
+-- ----------------------------
+DROP TABLE IF EXISTS `feedback_locale`;
+CREATE TABLE `feedback_locale`  (
+  `feedback_id` int NOT NULL,
+  `author_locale` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'en',
+  `reply_locale` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`feedback_id`) USING BTREE,
+  CONSTRAINT `fk_feedback_locale_feedback` FOREIGN KEY (`feedback_id`) REFERENCES `community_feedback` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of feedback_locale
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for feedback_map_pin
+-- ----------------------------
+DROP TABLE IF EXISTS `feedback_map_pin`;
+CREATE TABLE `feedback_map_pin`  (
+  `feedback_id` int NOT NULL,
+  `latitude` decimal(10, 7) NOT NULL,
+  `longitude` decimal(10, 7) NOT NULL,
+  `show_on_map` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`feedback_id`) USING BTREE,
+  INDEX `idx_feedback_pin_public`(`show_on_map` ASC) USING BTREE,
+  CONSTRAINT `fk_feedback_map_pin_feedback` FOREIGN KEY (`feedback_id`) REFERENCES `community_feedback` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of feedback_map_pin
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for localized_content
+-- ----------------------------
+DROP TABLE IF EXISTS `localized_content`;
+CREATE TABLE `localized_content`  (
+  `resource_type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `resource_id` int NOT NULL,
+  `locale` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `field_name` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `value_text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  PRIMARY KEY (`resource_type`, `resource_id`, `locale`, `field_name`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of localized_content
+-- ----------------------------
+INSERT INTO `localized_content` VALUES ('construction', 1, 'ms', 'alternateRoute', 'Ikut arahan trafik rasmi di lokasi. Tiada laluan lencongan yang disahkan dalam simulasi ini.');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'ms', 'details', 'Makluman contoh untuk simulasi kursus sahaja. Bukan notis penutupan jalan rasmi.');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'ms', 'roadName', 'Jalan Sultan Azlan Shah');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'ms', 'title', 'SIMULASI: Pengurusan lorong sementara berhampiran Bayan Lepas');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'ms', 'zone', 'Bayan Lepas');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'alternateRoute', '请遵循现场正式交通标志。本演示没有经过确认的绕行路线。');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'details', '仅供课程演示的模拟通知，并非官方道路封闭公告。');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'roadName', '苏丹阿兹兰沙路');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'title', '演示：峇六拜附近临时车道管理');
+INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'zone', '峇六拜');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'alternateRoute', 'Gunakan laluan pejalan kaki bertanda jika diarahkan di lokasi.');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'details', 'Perubahan akses pejalan kaki ini hanya untuk simulasi kelas.');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'roadName', 'Jalan Sultan Azlan Shah');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'title', 'SIMULASI: Pelarasan akses pejalan kaki');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'zone', 'Sungai Nibong');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'alternateRoute', '如现场有指示，请使用标示的行人通道。');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'details', '仅供课堂模拟的行人通行调整示例。');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'roadName', '苏丹阿兹兰沙路');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'title', '演示：行人通道临时调整');
+INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'zone', '双溪里蒙');
 
 -- ----------------------------
 -- Table structure for notice

@@ -28,9 +28,19 @@ const malay = {
 export const elementLocale = computed(() => ({ en, zh: zhCn, ms: malay })[language.locale])
 
 export function setLanguage(next) {
-  if (!valid.includes(next)) return
+  if (!valid.includes(next) || next === language.locale) return
+
+  // Google Maps JS API selects the native map-label language when its script loads.
+  // A 2D Google map cannot switch its built-in labels by changing Vue text alone.
+  const visibleGoogleMap = typeof document !== 'undefined' &&
+    !!document.querySelector('.lrt-map-shell')
+  if (visibleGoogleMap && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('lrt322:before-map-locale-reload'))
+  }
+
   language.locale = next
   try { localStorage.setItem(KEY, next) } catch {}
+  if (visibleGoogleMap) window.location.reload()
 }
 export function t(key, args = {}) {
   // No silent English fallback on Chinese/Malay pages.
