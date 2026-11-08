@@ -16,7 +16,7 @@
         where id = #{id}
     </delete>
 
-    <insert id="insert" parameterType="com.example.entity.Admin" useGeneratedKeys="true">
+    <insert id="insert" parameterType="com.example.entity.Admin" useGeneratedKeys="true" keyProperty="id">
         insert into `admin`
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">id,</if>

@@ -21,6 +21,7 @@ import java.util.List;
 public class NoticeController {
 
     @Resource private NoticeService noticeService;
+    @Resource private com.example.service.Phase5Service phase5;
     @Resource private LocalizationService localization;
     private Notice attach(Notice n){
         if(n==null)return null;
@@ -41,9 +42,10 @@ public class NoticeController {
      */
     @PostMapping("/add")
     @Transactional
-    public Result add(@RequestBody Notice notice) {
+    public Result add(@RequestBody Notice notice,jakarta.servlet.http.HttpServletRequest req) {
         noticeService.add(notice);
         localization.save("notice",notice.getId(),localeValues(notice));
+        phase5.audit(req,"NOTICE_CREATE","notice",notice.getId(),null);
         return Result.success();
     }
 
@@ -52,9 +54,10 @@ public class NoticeController {
      */
     @PutMapping("/update")
     @Transactional
-    public Result update(@RequestBody Notice notice) {
+    public Result update(@RequestBody Notice notice,jakarta.servlet.http.HttpServletRequest req) {
         noticeService.updateById(notice);
         localization.save("notice",notice.getId(),localeValues(notice));
+        phase5.audit(req,"NOTICE_UPDATE","notice",notice.getId(),null);
         return Result.success();
     }
 
@@ -62,9 +65,10 @@ public class NoticeController {
      * 单个删除
      */
     @DeleteMapping("/delete/{id}")
-    public Result delete(@PathVariable Integer id) {
+    public Result delete(@PathVariable Integer id,jakarta.servlet.http.HttpServletRequest req) {
         noticeService.deleteById(id);
         localization.remove("notice",id);
+        phase5.audit(req,"NOTICE_DELETE","notice",id,null);
         return Result.success();
     }
 
@@ -72,9 +76,9 @@ public class NoticeController {
      * 批量删除
      */
     @DeleteMapping("/delete/batch")
-    public Result delete(@RequestBody List<Integer> ids) {
+    public Result delete(@RequestBody List<Integer> ids,jakarta.servlet.http.HttpServletRequest req) {
         noticeService.deleteBatch(ids);
-        for(Integer id:ids)localization.remove("notice",id);
+        for(Integer id:ids){localization.remove("notice",id);phase5.audit(req,"NOTICE_DELETE","notice",id,null);}
         return Result.success();
     }
 

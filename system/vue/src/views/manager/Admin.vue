@@ -38,6 +38,7 @@
 
     <el-dialog :title="t('Administrator information')" v-model="data.formVisible" width="40%" destroy-on-close>
       <el-form ref="form" :model="data.form" label-width="70px" style="padding: 20px">
+        <el-form-item v-if="!data.form.id" :label="t('Role')"><el-select v-model="data.form.role"><el-option :label="t('Administrator')" value="ADMIN"/><el-option :label="t('Staff')" value="STAFF"/></el-select></el-form-item>
         <el-form-item prop="username" :label="t('Username')">
           <el-input v-model="data.form.username" :placeholder="t('Enter username')"></el-input>
         </el-form-item>
@@ -112,7 +113,7 @@ const load = () => {
   })
 }
 const handleAdd = () => {
-  data.form = {}
+  data.form = {role:'STAFF'}
   data.formVisible = true
 }
 const handleEdit = (row) => {

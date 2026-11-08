@@ -50,7 +50,7 @@ export function t(key, args = {}) {
 }
 
 const enums = {
-  ADMIN: 'Administrator', USER: 'User', RESIDENT: 'Resident', COMMUTER: 'Commuter', BUSINESS: 'Business owner',
+  ADMIN: 'Administrator', STAFF: 'Staff', USER: 'User', RESIDENT: 'Resident', COMMUTER: 'Commuter', BUSINESS: 'Business owner',
   LANE_RESTRICTION: 'Lane restriction', ROAD_CLOSURE: 'Road closure', PEDESTRIAN_ACCESS: 'Pedestrian access', GENERAL: 'General',
   ROAD_ACCESS: 'Road access / traffic', PEDESTRIAN: 'Pedestrian access', NOISE: 'Construction noise', BUSINESS_ACCESS: 'Business premises access', SAFETY: 'Safety concern', OTHER: 'Other',
   PLANNED: 'Planned', ONGOING: 'Ongoing', COMPLETED: 'Completed',

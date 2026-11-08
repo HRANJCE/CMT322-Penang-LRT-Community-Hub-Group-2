@@ -13,7 +13,12 @@
  </div>
 </el-form-item>
 <el-form-item :label="t('Description')" prop="description"><el-input v-model="form.description" type="textarea" :rows="6" maxlength="5000" show-word-limit :placeholder="t('What happened? When? How does it affect you?')"/></el-form-item>
-<div class="form-actions"><el-button type="primary" size="large" :loading="saving" @click="submit">{{t('Submit feedback')}}</el-button><el-button @click="$router.push('/front/my-feedback')" v-if="isUser">{{t('Track my reports')}}</el-button></div>
+<el-form-item :label="t('Attachments')">
+ <el-upload multiple :limit="5" :http-request="uploadImage" :show-file-list="true" v-model:file-list="uploads" accept="image/png,image/jpeg,image/webp" :on-remove="removeImage">
+  <el-button>{{t('Add images (max 5 MB each)')}}</el-button>
+ </el-upload>
+ </el-form-item>
+ <div class="form-actions"><el-button type="primary" size="large" :loading="saving" @click="submit">{{t('Submit feedback')}}</el-button><el-button @click="$router.push('/front/my-feedback')" v-if="isUser">{{t('Track my reports')}}</el-button></div>
 </el-form></div><aside class="lrt-help-panel"><h3>{{t('What happens next?')}}</h3><div class="help-step"><b>01</b><span>{{t('Receive a reference number after submission.')}}</span></div><div class="help-step"><b>02</b><span>{{t('Administrators review your report and update its status.')}}</span></div><div class="help-step"><b>03</b><span>{{t('Review replies and the status timeline in My Feedback.')}}</span></div><div class="help-warning">{{t('For an immediate emergency, contact local emergency services. This classroom simulation is not an emergency reporting channel.')}}</div></aside></div>
 </div></template>
 <script setup>
@@ -23,8 +28,8 @@ import {reactive,ref,onMounted,onBeforeUnmount,computed,watch} from 'vue';import
 const route=useRoute(),router=useRouter(),formRef=ref(),saving=ref(false),constructions=ref([]),pin=ref(null)
 const current=(()=>{try{return JSON.parse(localStorage.getItem('xm-user')||'{}')}catch{return {}}})();const isUser=computed(()=>current.role==='USER' && !!current.token)
 const categories=[{value:'ROAD_ACCESS',label:'Road access / traffic'},{value:'PEDESTRIAN',label:'Pedestrian access'},{value:'NOISE',label:'Construction noise'},{value:'BUSINESS_ACCESS',label:'Business premises access'},{value:'SAFETY',label:'Safety concern'},{value:'OTHER',label:'Other'}]
-const form=reactive({title:'',category:'',location:'',constructionId:undefined,description:'',showOnMap:false})
-const lastAutoLocation=ref('')
+const form=reactive({title:'',category:'',location:'',constructionId:undefined,description:'',showOnMap:false,attachmentIds:[]})
+const lastAutoLocation=ref(''),uploads=ref([])
 const FORM_LANGUAGE_SNAPSHOT = 'lrt322-feedback-language-snapshot'
 function saveDraftForLanguageChange() {
   try {
@@ -61,6 +66,15 @@ window.addEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageC
 const restoredDraft = restoreDraftAfterLanguageChange()
 const lat=Number(route.query.lat),lng=Number(route.query.lng);if(!restoredDraft&&route.query.lat!=null&&route.query.lng!=null&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)pin.value={latitude:lat,longitude:lng};try{const r=await request.get('/lrt/construction/list');if(r.code==='200')constructions.value=r.data||[];if(route.query.constructionId){const id=Number(route.query.constructionId);if(constructions.value.some(c=>c.id===id))form.constructionId=id}}catch{}})
 onBeforeUnmount(()=>window.removeEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange))
+async function uploadImage({file,onSuccess,onError}){
+ if(file.size>5*1024*1024){ElMessage.error(t('Image must be under 5 MB'));onError(new Error('Too large'));return}
+ const fd=new FormData();fd.append('file',file)
+ try{const r=await request.post('/files/upload/feedback',fd)
+  if(r.code==='200'){form.attachmentIds.push(r.data.id);onSuccess(r.data)}
+  else{ElMessage.error(r.msg);onError(new Error(r.msg))}
+ }catch(e){onError(e)}
+}
+function removeImage(file){const id=file.serverId||file.response?.id;form.attachmentIds=form.attachmentIds.filter(x=>x!==id);uploads.value=uploads.value.filter(x=>x.serverId!==id)}
 async function submit(){if(!isUser.value){ElMessage.warning(t('Please log in as a community user'));router.push('/login');return}if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{const r=await request.post('/lrt/feedback/submit',{...form,...(pin.value?{latitude:pin.value.latitude,longitude:pin.value.longitude}:{})});if(r.code==='200'){ElMessage.success(t('Feedback submitted')+' · '+r.data.id);router.push('/front/my-feedback')}else ElMessage.error(r.msg||t('Unable to submit'))}catch{}finally{saving.value=false}}
 </script>
 

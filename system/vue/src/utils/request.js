@@ -5,7 +5,8 @@ import { language, t, apiMessage } from '@/i18n/index.js'
 
 const request = axios.create({ baseURL: import.meta.env.VITE_BASE_URL, timeout: 30000 })
 request.interceptors.request.use(config => {
-  config.headers['Content-Type'] = 'application/json;charset=utf-8'
+  if (config.data instanceof FormData) delete config.headers['Content-Type']
+  else config.headers['Content-Type'] = 'application/json;charset=utf-8'
   config.headers['X-Language'] = language.locale === 'zh' ? 'zh-CN' : language.locale === 'ms' ? 'ms-MY' : 'en-US'
   let user = {}; try { user = JSON.parse(localStorage.getItem('xm-user') || '{}') } catch {}
   if (user.token) config.headers.token = user.token

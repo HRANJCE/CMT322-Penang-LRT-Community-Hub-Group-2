@@ -39,13 +39,15 @@ public class AdminService {
         if (ObjectUtil.isEmpty(admin.getName())) {
             admin.setName(admin.getUsername());
         }
-        admin.setRole(RoleEnum.ADMIN.name());
+        if(!"STAFF".equals(admin.getRole()))admin.setRole(RoleEnum.ADMIN.name());
         if(admin.getPassword().length()<8) throw new CustomException("400", "Password must contain at least 8 characters");
         admin.setPassword(encoder.encode(admin.getPassword()));
         adminMapper.insert(admin);
     }
 
     public void updateById(Admin admin) {
+        if(admin.getId()==null || adminMapper.selectById(admin.getId())==null) throw new CustomException("404","Account not found");
+        admin.setPassword(null);admin.setRole(null);admin.setUsername(null);
         adminMapper.updateById(admin);
     }
 
@@ -106,7 +108,7 @@ public class AdminService {
         if (!matches(account.getPassword(), dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.PARAM_PASSWORD_ERROR);
         }
-        if(account.getNewPassword()==null || account.getNewPassword().length()<8) throw new CustomException("400","New password must have at least 8 characters");
+        if(account.getNewPassword()==null || account.getNewPassword().length()<8 || account.getNewPassword().length()>72) throw new CustomException("400","New password must have at least 8 characters");
         dbAdmin.setPassword(encoder.encode(account.getNewPassword()));
         adminMapper.updateById(dbAdmin);
     }

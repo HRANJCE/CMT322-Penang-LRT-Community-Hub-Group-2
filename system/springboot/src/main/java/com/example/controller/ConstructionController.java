@@ -12,6 +12,7 @@ import java.util.*;
 public class ConstructionController {
  @Resource private ConstructionMapper mapper;
  @Resource private LocalizationService localization;
+ @Resource private com.example.service.Phase5Service phase5;
  private static final Set<String> TYPES=Set.of("LANE_RESTRICTION","ROAD_CLOSURE","PEDESTRIAN_ACCESS","GENERAL");
  private static final Set<String> STATUSES=Set.of("PLANNED","ONGOING","COMPLETED");
  @GetMapping("/list") public Result list(@RequestParam(defaultValue="") String zone,@RequestParam(defaultValue="") String keyword,@RequestHeader(value="X-Language",defaultValue="en") String lang) {
@@ -30,7 +31,7 @@ public class ConstructionController {
    if(end.isBefore(start)) throw new CustomException("400","End time must follow start time");
   } catch(java.time.format.DateTimeParseException e){ throw new CustomException("400","Invalid date time"); }
  }
- @PostMapping("/admin/add") @Transactional public Result add(@RequestBody Map<String,Object> body){validate(body);mapper.create(body);localization.save("construction",((Number)body.get("id")).intValue(),body);return Result.success();}
- @PutMapping("/admin/update") @Transactional public Result update(@RequestBody Map<String,Object> body){validate(body);if(body.get("id")==null)throw new CustomException("400","Missing id");mapper.update(body);localization.save("construction",((Number)body.get("id")).intValue(),body);return Result.success();}
- @DeleteMapping("/admin/delete/{id}") @Transactional public Result delete(@PathVariable int id){try{mapper.delete(id);localization.remove("construction",id);}catch(org.springframework.dao.DataIntegrityViolationException e){throw new CustomException("400","This item has linked feedback. Keep it or unlink feedback first.");}return Result.success();}
+ @PostMapping("/admin/add") @Transactional public Result add(@RequestBody Map<String,Object> body,jakarta.servlet.http.HttpServletRequest req){validate(body);mapper.create(body);int id=((Number)body.get("id")).intValue();localization.save("construction",id,body);phase5.audit(req,"CONSTRUCTION_CREATE","construction_update",id,null);return Result.success();}
+ @PutMapping("/admin/update") @Transactional public Result update(@RequestBody Map<String,Object> body,jakarta.servlet.http.HttpServletRequest req){validate(body);if(body.get("id")==null)throw new CustomException("400","Missing id");mapper.update(body);int id=((Number)body.get("id")).intValue();localization.save("construction",id,body);phase5.audit(req,"CONSTRUCTION_UPDATE","construction_update",id,null);return Result.success();}
+ @DeleteMapping("/admin/delete/{id}") @Transactional public Result delete(@PathVariable int id,jakarta.servlet.http.HttpServletRequest req){try{mapper.delete(id);localization.remove("construction",id);phase5.audit(req,"CONSTRUCTION_DELETE","construction_update",id,null);}catch(org.springframework.dao.DataIntegrityViolationException e){throw new CustomException("400","This item has linked feedback. Keep it or unlink feedback first.");}return Result.success();}
 }

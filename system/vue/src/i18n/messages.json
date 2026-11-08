@@ -1408,5 +1408,180 @@
     "en": "Google Maps is unavailable. Check the demo key and internet connection.",
     "zh": "谷歌地图暂时无法使用，请检查演示密钥和网络连接。",
     "ms": "Peta Google tidak tersedia. Semak kunci demonstrasi dan sambungan internet."
+  },
+  "Notifications": {
+    "en": "Notifications",
+    "zh": "通知中心",
+    "ms": "Pemberitahuan"
+  },
+  "Mark all read": {
+    "en": "Mark all read",
+    "zh": "全部标为已读",
+    "ms": "Tanda semua dibaca"
+  },
+  "New": {
+    "en": "New",
+    "zh": "未读",
+    "ms": "Baharu"
+  },
+  "No notifications": {
+    "en": "No notifications",
+    "zh": "暂无通知",
+    "ms": "Tiada pemberitahuan"
+  },
+  "My Profile": {
+    "en": "My Profile",
+    "zh": "个人中心",
+    "ms": "Profil Saya"
+  },
+  "Image must be under 5 MB": {
+    "en": "Image must be under 5 MB",
+    "zh": "图片不能超过 5 MB",
+    "ms": "Imej tidak boleh melebihi 5 MB"
+  },
+  "Password must be 8-72 characters": {
+    "en": "Password must be 8-72 characters",
+    "zh": "密码必须为 8 至 72 位",
+    "ms": "Kata laluan mestilah 8 hingga 72 aksara"
+  },
+  "Password changed. Please sign in again.": {
+    "en": "Password changed. Please sign in again.",
+    "zh": "密码已修改，请重新登录",
+    "ms": "Kata laluan dikemas kini. Sila log masuk semula."
+  },
+  "Reset password": {
+    "en": "Reset password",
+    "zh": "重置密码",
+    "ms": "Tetapkan semula kata laluan"
+  },
+  "Enter your account username and registered email.": {
+    "en": "Enter your account username and registered email.",
+    "zh": "输入账户用户名和注册邮箱。",
+    "ms": "Masukkan nama pengguna dan e-mel berdaftar anda."
+  },
+  "Send reset link": {
+    "en": "Send reset link",
+    "zh": "发送重置链接",
+    "ms": "Hantar pautan tetapan semula"
+  },
+  "Back to login": {
+    "en": "Back to login",
+    "zh": "返回登录",
+    "ms": "Kembali ke log masuk"
+  },
+  "If the details match, a reset email will be sent.": {
+    "en": "If the details match, a reset email will be sent.",
+    "zh": "若信息匹配，我们会发送密码重置邮件。",
+    "ms": "Jika maklumat sepadan, e-mel tetapan semula akan dihantar."
+  },
+  "Set a new password": {
+    "en": "Set a new password",
+    "zh": "设置新密码",
+    "ms": "Tetapkan kata laluan baharu"
+  },
+  "Check password and confirmation": {
+    "en": "Check password and confirmation",
+    "zh": "请检查新密码及确认密码",
+    "ms": "Semak kata laluan dan pengesahan"
+  },
+  "Forgot password?": {
+    "en": "Forgot password?",
+    "zh": "忘记密码？",
+    "ms": "Lupa kata laluan?"
+  },
+  "Staff": {
+    "en": "Staff",
+    "zh": "工作人员",
+    "ms": "Kakitangan"
+  },
+  "Staff portal": {
+    "en": "Staff portal",
+    "zh": "工作人员后台",
+    "ms": "Portal kakitangan"
+  },
+  "Attachments": {
+    "en": "Attachments",
+    "zh": "投诉图片",
+    "ms": "Lampiran"
+  },
+  "Add images (max 5 MB each)": {
+    "en": "Add images (max 5 MB each)",
+    "zh": "添加图片（每张最大 5 MB）",
+    "ms": "Tambah imej (maks 5 MB setiap satu)"
+  },
+  "Add a reply": {
+    "en": "Add a reply",
+    "zh": "补充回复",
+    "ms": "Tambah balasan"
+  },
+  "Send reply / reopen case": {
+    "en": "Send reply / reopen case",
+    "zh": "发送回复／重新打开工单",
+    "ms": "Hantar balasan / buka semula kes"
+  },
+  "Reply sent": {
+    "en": "Reply sent",
+    "zh": "回复成功",
+    "ms": "Balasan dihantar"
+  },
+  "Search issue, location or resident": {
+    "en": "Search issue, location or resident",
+    "zh": "搜索投诉、地点或居民",
+    "ms": "Cari isu, lokasi atau penduduk"
+  },
+  "Audit log": {
+    "en": "Audit log",
+    "zh": "操作日志",
+    "ms": "Log audit"
+  },
+  "Time": {
+    "en": "Time",
+    "zh": "时间",
+    "ms": "Masa"
+  },
+  "Operator ID": {
+    "en": "Operator ID",
+    "zh": "操作人编号",
+    "ms": "ID pengendali"
+  },
+  "Target": {
+    "en": "Target",
+    "zh": "操作对象",
+    "ms": "Sasaran"
+  },
+  "Complete required fields": {
+    "en": "Complete required fields",
+    "zh": "请填写必填项",
+    "ms": "Lengkapkan medan wajib"
+  },
+  "New community feedback": {
+    "en": "New community feedback",
+    "zh": "新投诉",
+    "ms": "Maklum balas komuniti baharu"
+  },
+  "Resident replied": {
+    "en": "Resident replied",
+    "zh": "居民补充回复",
+    "ms": "Penduduk membalas"
+  },
+  "Case update": {
+    "en": "Case update",
+    "zh": "投诉状态更新",
+    "ms": "Kemas kini kes"
+  },
+  "New case received: #{id}": {
+    "en": "New case received: #{id}",
+    "zh": "收到新投诉 #{id}",
+    "ms": "Kes baharu diterima: #{id}"
+  },
+  "Resident added a reply to case #{id}": {
+    "en": "Resident added a reply to case #{id}",
+    "zh": "居民已补充回复投诉 #{id}",
+    "ms": "Penduduk membalas kes #{id}"
+  },
+  "Case #{id} status updated to {status}": {
+    "en": "Case #{id} status updated to {status}",
+    "zh": "投诉 #{id} 状态更新为 {status}",
+    "ms": "Status kes #{id} dikemas kini kepada {status}"
   }
 }

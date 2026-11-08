@@ -36,5 +36,32 @@ public class CommunityUserService {
         return account;
     }
     public Map<String,Object> findById(int id) {return users.findById(id);}
+    public Map<String,Object> publicProfile(int id) {
+      Map<String,Object> row=users.findById(id);
+      if(row==null)throw new CustomException("404","Account not found");
+      Map<String,Object> safe=new LinkedHashMap<>(row);safe.remove("password");return safe;
+    }
+    public Map<String,Object> updateProfile(int id,Map<String,Object> body){
+      Map<String,Object> me=users.findById(id);
+      if(me==null)throw new CustomException("404","Account not found");
+      String name=str(body.get("name")),email=str(body.get("email")),phone=str(body.get("phone")),avatar=str(body.get("avatar"));
+      if(name.isBlank() || name.length()>80 || email.length()>120 || phone.length()>32 || avatar.length()>255 ||
+         (!email.isBlank()&&!email.matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$")) ||
+         (!avatar.isBlank()&&!avatar.matches("^https?://[^ ]+/files/download/[A-Za-z0-9._-]+$")))
+        throw new CustomException("400","Invalid profile fields");
+      users.updateProfile(id,name,phone.isBlank()?null:phone,email.isBlank()?null:email,avatar.isBlank()?null:avatar);
+      return publicProfile(id);
+    }
+    public void changePassword(int id,String oldPassword,String newPassword){
+      Map<String,Object> me=users.findById(id);
+      if(me==null || !encoder.matches(oldPassword,String.valueOf(me.get("password"))))throw new CustomException("400","Old password incorrect");
+      if(newPassword==null || newPassword.length()<8 || newPassword.length()>72 || newPassword.equals(oldPassword))throw new CustomException("400","Invalid new password");
+      users.setPassword(id,encoder.encode(newPassword));
+    }
+    public void resetPassword(int id,String newPassword){
+      if(newPassword==null || newPassword.length()<8 || newPassword.length()>72)throw new CustomException("400","Invalid new password");
+      users.setPassword(id,encoder.encode(newPassword));
+    }
+
     public static String str(Object value) {return value == null ? "" : value.toString().trim();}
 }
