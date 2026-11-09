@@ -1,0 +1,67 @@
+name: Build offline Windows EXE
+on:
+  push:
+    branches:
+      - build/offline-windows-v0.0.2-20261110
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: system/vue/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Vue web UI
+        shell: pwsh
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: '${{ secrets.GOOGLE_MAPS_DEMO_KEY }}'
+        run: |
+          npm ci --prefix system/vue
+          npm run build --prefix system/vue
+          New-Item -ItemType Directory -Force system/springboot/src/main/resources/static | Out-Null
+          Copy-Item -Path system/vue/dist/* -Destination system/springboot/src/main/resources/static -Recurse -Force
+      - name: Build Spring Boot with embedded H2
+        shell: pwsh
+        run: |
+          cd system/springboot
+          mvn -B -ntp -DskipTests package
+          if ($LASTEXITCODE -ne 0) { throw "Spring Boot build failed" }
+          cd ../..
+          New-Item -ItemType Directory -Force desktop-app/resources/backend | Out-Null
+          Copy-Item system/springboot/target/springboot-0.0.1-SNAPSHOT.jar desktop-app/resources/backend/app.jar -Force
+      - name: Bundle local Java runtime
+        shell: pwsh
+        run: |
+          jlink --module-path "$env:JAVA_HOME/jmods" --add-modules java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.rmi,java.security.jgss,java.sql,java.xml,jdk.crypto.ec,jdk.management,jdk.unsupported,jdk.zipfs --strip-debug --no-header-files --no-man-pages --compress=2 --output desktop-app/resources/runtime
+          if ($LASTEXITCODE -ne 0) { throw "jlink failed" }
+      - name: Package portable EXE
+        shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          cd desktop-app
+          npm install --no-audit --no-fund
+          npm run dist
+          if ($LASTEXITCODE -ne 0) { throw "EXE packaging failed" }
+      - name: Validate artifact size
+        shell: pwsh
+        run: |
+          $exe=Get-ChildItem desktop-app/dist/*.exe | Select-Object -First 1
+          if (!$exe) { throw "No EXE created" }
+          if ($exe.Length -lt 30000000) { throw "Portable application looks incomplete" }
+          Write-Host "EXE: $($exe.Name) size=$($exe.Length)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LRTCommunityHub-Windows-Portable
+          path: desktop-app/dist/*.exe
+          if-no-files-found: error

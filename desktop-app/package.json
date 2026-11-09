@@ -1,0 +1,51 @@
+{
+  "name": "lrt-community-hub-desktop",
+  "version": "0.0.2",
+  "private": true,
+  "main": "main.cjs",
+  "description": "Penang LRT Community Hub offline Windows desktop demo",
+  "scripts": {
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "edu.usm.cmt322.lrtcommunityhub",
+    "productName": "LRT Community Hub",
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "resources/backend/app.jar",
+        "to": "backend/app.jar"
+      },
+      {
+        "from": "resources/runtime",
+        "to": "runtime"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "LRTCommunityHub-Portable-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "requestExecutionLevel": "asInvoker"
+    }
+  }
+}

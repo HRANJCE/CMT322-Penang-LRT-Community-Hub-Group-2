@@ -1,69 +1,47 @@
 package com.example.controller;
-
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.StrUtil;
 import com.example.common.Result;
+import com.example.exception.CustomException;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.OutputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.UUID;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/files")
 public class FileController {
-
-    private static final Logger log = LoggerFactory.getLogger(FileController.class);
-
-    private static final String filePath = System.getProperty("user.dir") + "/files/";
-
-    @Value("${fileBaseUrl:}")
-    private String fileBaseUrl;
-
-    /**
-     * 文件上传
-     */
-    @PostMapping("/upload")
-    public Result upload(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
-        try {
-            if (!FileUtil.isDirectory(filePath)) {
-                FileUtil.mkdir(filePath);
-            }
-            fileName = System.currentTimeMillis() + "-" + fileName;
-            String realFilePath = filePath + fileName;
-            // 文件存储形式：时间戳-文件名
-            FileUtil.writeBytes(file.getBytes(), realFilePath);
-        } catch (Exception e) {
-            log.error(fileName + "--文件上传失败", e);
-        }
-        String url = fileBaseUrl + "/files/download/" + fileName;
-        return Result.success(url);
+    @Value("${fileBaseUrl:}") private String fileBaseUrl;
+    private Path folder() throws IOException {
+        String data=System.getenv("LRT_DATA_DIR");
+        Path root=data==null||data.isBlank()?Paths.get(System.getProperty("user.dir")):Paths.get(data);
+        Path dir=root.resolve("files").toAbsolutePath().normalize();
+        Files.createDirectories(dir);
+        return dir;
     }
-
-    /**
-     * 获取文件
-     */
+    @PostMapping("/upload")
+    public Result upload(@RequestParam("file") MultipartFile file) throws IOException {
+        if(file.isEmpty()||file.getSize()>8*1024*1024)throw new CustomException("400","Invalid upload size");
+        String original=String.valueOf(file.getOriginalFilename());
+        String suffix=original.contains(".")?original.substring(original.lastIndexOf('.')).toLowerCase():"";
+        if(!Set.of(".jpg",".jpeg",".png",".webp",".gif").contains(suffix))throw new CustomException("400","Image type not allowed");
+        String name=UUID.randomUUID().toString()+suffix;
+        Files.copy(file.getInputStream(),folder().resolve(name),StandardCopyOption.REPLACE_EXISTING);
+        return Result.success(fileBaseUrl+"/files/download/"+name);
+    }
     @GetMapping("/download/{fileName}")
-    public void download(@PathVariable String fileName, HttpServletResponse response) {
-        OutputStream os;
-        try {
-            if (StrUtil.isNotEmpty(fileName)) {
-                response.addHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
-                response.setContentType("application/octet-stream");
-                byte[] bytes = FileUtil.readBytes(filePath + fileName);
-                os = response.getOutputStream();
-                os.write(bytes);
-                os.flush();
-                os.close();
-            }
-        } catch (Exception e) {
-            log.warn("文件下载失败：" + fileName);
-        }
+    public void download(@PathVariable String fileName,HttpServletResponse response) throws IOException {
+        if(!fileName.matches("[A-Za-z0-9_-]{1,70}[.](jpg|jpeg|png|webp|gif)"))
+            throw new CustomException("400","Invalid file name");
+        Path file=folder().resolve(fileName);
+        if(!Files.isRegularFile(file))throw new CustomException("404","File not found");
+        String lower=fileName.toLowerCase();
+        String mime=lower.endsWith(".png")?"image/png":lower.endsWith(".webp")?"image/webp":lower.endsWith(".gif")?"image/gif":"image/jpeg";
+        response.setContentType(mime);
+        response.setHeader("X-Content-Type-Options","nosniff");
+        response.setHeader("Content-Disposition","inline; filename=\""+fileName+"\"");
+        Files.copy(file,response.getOutputStream());
     }
 }

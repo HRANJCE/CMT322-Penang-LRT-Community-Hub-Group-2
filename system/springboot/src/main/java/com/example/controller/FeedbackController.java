@@ -46,7 +46,7 @@ public class FeedbackController {
     mapMapper.create(id,lat,lng,publish);
    } catch (NumberFormatException e) { throw new CustomException("400","Invalid coordinates"); }
   } else if (Boolean.TRUE.equals(input.get("showOnMap"))) throw new CustomException("400","Select a map location before publishing");
-  localeMapper.author(id,lang(request));mapper.log(id,null,"SUBMITTED","Feedback received","USER");localeMapper.history(localeMapper.lastId(),"en");
+  localeMapper.author(id,lang(request));localeMapper.history(addHistory(id,null,"SUBMITTED","Feedback received","USER"),"en");
   return Result.success(Map.of("id",id));
  }
  @GetMapping("/mine") public Result mine(HttpServletRequest req) {
@@ -64,8 +64,15 @@ public class FeedbackController {
   Map<String,Object> old=mapper.byId(id);if(old==null)throw new CustomException("404","Feedback not found");
   String status=str(body.get("status")),reply=str(body.get("reply"));
   if(!STATUSES.contains(status) || reply.length()>5000 || (reply.isBlank() && !status.equals("SUBMITTED"))) throw new CustomException("400","Select status and provide a response");
-  mapper.changeStatus(id,status,reply);localeMapper.reply(id,lang(req));mapper.log(id,String.valueOf(old.get("status")),status,reply,"ADMIN");localeMapper.history(localeMapper.lastId(),lang(req));return Result.success();
+  mapper.changeStatus(id,status,reply);localeMapper.reply(id,lang(req));localeMapper.history(addHistory(id,String.valueOf(old.get("status")),status,reply,"ADMIN"),lang(req));return Result.success();
  }
  @GetMapping("/admin/stats") public Result stats(){return Result.success(Map.of("totalFeedback",mapper.total(),"pendingFeedback",mapper.pending()));}
+ private int addHistory(int feedbackId,String oldStatus,String newStatus,String note,String operatorRole){
+  Map<String,Object> data=new HashMap<>();
+  data.put("feedbackId",feedbackId);data.put("oldStatus",oldStatus);data.put("newStatus",newStatus);
+  data.put("note",note);data.put("operatorRole",operatorRole);
+  mapper.log(data);
+  return ((Number)data.get("id")).intValue();
+ }
  private static String str(Object val){return val==null?"":val.toString().trim();}
 }
