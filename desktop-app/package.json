@@ -45,7 +45,7 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "requestExecutionLevel": "asInvoker"
+      "requestExecutionLevel": "user"
     }
   }
 }
