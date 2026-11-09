@@ -1,0 +1,83 @@
+package com.example;
+
+import com.example.mapper.IndexTranslationCacheMapper;
+import com.example.service.IndexTranslateService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/** Local HTTP mock: verifies real request/response parsing without calling the public API. */
+class IndexTranslateServiceTest {
+    private HttpServer server;
+    private final ObjectMapper json = new ObjectMapper();
+
+    @AfterEach void cleanup() { if (server != null) server.stop(0); }
+
+    private IndexTranslateService create(IndexTranslationCacheMapper mapper, String url) {
+        IndexTranslateService service = new IndexTranslateService();
+        ReflectionTestUtils.setField(service, "cache", mapper);
+        ReflectionTestUtils.setField(service, "enabled", true);
+        ReflectionTestUtils.setField(service, "apiUrl", url);
+        return service;
+    }
+
+    @Test void freePublicApiShapeAndMalayTranslationAreParsedAndCached() throws Exception {
+        AtomicInteger requests = new AtomicInteger();
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            requests.incrementAndGet();
+            assertEquals("POST", exchange.getRequestMethod());
+            assertEquals("Index-Translate-Client/1.0", exchange.getRequestHeaders().getFirst("User-Agent"));
+            JsonNode body = json.readTree(exchange.getRequestBody());
+            assertEquals("Index-Translate-35B-A3B", body.path("model").asText());
+            assertFalse(body.path("chat_template_kwargs").path("enable_thinking").asBoolean());
+            assertTrue(body.path("messages").path(0).path("content").asText().contains("Bahasa Melayu"));
+            byte[] response = "{\"choices\":[{\"message\":{\"content\":\"{\\\"1_title\\\":\\\"Jalan ditutup\\\"}\"}}]}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        server.start();
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        var service = create(mapper, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions");
+        var translated = service.translate(Map.of("1_title", "Road closed"), "ms");
+        assertEquals("Jalan ditutup", translated.get("1_title"));
+        assertEquals(1, requests.get());
+        verify(mapper).save(matches("[a-f0-9]{64}"), eq("en"), eq("ms"), eq("Jalan ditutup"));
+    }
+
+    @Test void usesExistingCacheWithoutAnyNetworkRequest() {
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        when(mapper.find(anyString(), eq("en"), eq("zh"))).thenReturn("道路封闭");
+        var service = create(mapper, "http://127.0.0.1:1/not-running");
+        assertEquals("道路封闭", service.translate(Map.of("1_title", "Road closed"), "zh").get("1_title"));
+        verify(mapper, never()).save(anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test void upstreamFailureLeavesEmptyTranslationRatherThanLeakingEnglish() throws Exception {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            byte[] response = "rate limited".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(429, response.length);
+            exchange.getResponseBody().write(response);exchange.close();
+        });
+        server.start();
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        var service = create(mapper, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions");
+        assertTrue(service.translate(Map.of("1_title", "Road closed"), "ms").isEmpty());
+        verify(mapper, never()).save(anyString(), anyString(), anyString(), anyString());
+    }
+}

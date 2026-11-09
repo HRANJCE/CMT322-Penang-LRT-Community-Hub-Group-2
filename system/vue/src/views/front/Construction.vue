@@ -6,10 +6,12 @@
 </div>
 </template>
 <script setup>
-import { t, enumLabel, content, displayName } from "@/i18n/index.js"
+import { t, enumLabel, content, displayName, language } from "@/i18n/index.js"
+import { autoTranslateRows } from '@/utils/autoTranslate.js'
 
-import {ref,onMounted} from 'vue';import request from '@/utils/request.js'
+import {ref,onMounted,watch} from 'vue';import request from '@/utils/request.js'
 const keyword=ref(''),zone=ref(''),items=ref([]),loading=ref(false),error=ref('')
-async function load(){loading.value=true;error.value='';try{let r=await request.get('/lrt/construction/list',{params:{keyword:keyword.value,zone:zone.value}});if(r.code==='200')items.value=r.data||[];else error.value=r.msg}catch{error.value=t('Unable to load construction updates')}finally{loading.value=false}}
+async function load(){loading.value=true;error.value='';try{let r=await request.get('/lrt/construction/list',{params:{keyword:keyword.value,zone:zone.value}});if(r.code==='200'){items.value=r.data||[];void autoTranslateRows(items.value,'construction')}else error.value=r.msg}catch{error.value=t('Unable to load construction updates')}finally{loading.value=false}}
+watch(() => language.locale, () => {void autoTranslateRows(items.value,'construction')})
 onMounted(load)
 </script>

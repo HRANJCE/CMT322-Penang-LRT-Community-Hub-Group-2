@@ -3,16 +3,18 @@
 <script setup>
 import { t, enumLabel, content, displayName } from "@/i18n/index.js"
 
-import {reactive,ref,onMounted,computed} from 'vue';import request from '@/utils/request.js';import { language } from "@/i18n/index.js";import {ElMessage,ElMessageBox} from 'element-plus'
+import {reactive,ref,onMounted,computed,watch} from 'vue';import request from '@/utils/request.js';import { language } from "@/i18n/index.js";import {ElMessage,ElMessageBox} from 'element-plus'
+import {autoTranslateRows} from '@/utils/autoTranslate.js'
 const records=ref([]),visible=ref(false),loading=ref(false),saving=ref(false),formRef=ref()
 const empty=()=>({title:'',zone:'',roadName:'',impactType:'GENERAL',status:'PLANNED',startTime:'',endTime:'',details:'',alternateRoute:'', titleZh:'',titleMs:'',zoneZh:'',zoneMs:'',roadNameZh:'',roadNameMs:'',detailsZh:'',detailsMs:'',alternateRouteZh:'',alternateRouteMs:''})
 const localKey=(key)=>key+(language.locale==='zh'?'Zh':language.locale==='ms'?'Ms':'')
 const form=reactive(empty()),types=['LANE_RESTRICTION','ROAD_CLOSURE','PEDESTRIAN_ACCESS','GENERAL']
 const rules=computed(()=>Object.fromEntries(['title','zone','roadName','impactType','status','startTime','endTime','details'].map(x=>[x,[{required:true,message:t('Required'),trigger:'change'}]])))
-async function load(){loading.value=true;try{let r=await request.get('/lrt/construction/list');if(r.code==='200')records.value=r.data||[];else ElMessage.error(r.msg)}catch{}finally{loading.value=false}}
+async function load(){loading.value=true;try{let r=await request.get('/lrt/construction/list');if(r.code==='200'){records.value=r.data||[];void autoTranslateRows(records.value,'construction')}else ElMessage.error(r.msg)}catch{}finally{loading.value=false}}
 function add(){if(language.locale!=='en'){ElMessage.warning(t('Create base first'));return}Object.assign(form,empty());visible.value=true}
 function edit(row){Object.assign(form,empty(),row);visible.value=true}
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{const r=form.id?await request.put('/lrt/construction/admin/update',form):await request.post('/lrt/construction/admin/add',form);if(r.code==='200'){visible.value=false;ElMessage.success(t('Saved'));await load()}else ElMessage.error(r.msg)}catch{}finally{saving.value=false}}
 async function remove(row){try{await ElMessageBox.confirm(t('Delete this construction update?'),t('Confirm'),{type:'warning'});const r=await request.delete('/lrt/construction/admin/delete/'+row.id);if(r.code==='200'){ElMessage.success(t('Deleted'));load()}else ElMessage.error(r.msg)}catch{}}
+watch(() => language.locale, () => {void autoTranslateRows(records.value,'construction')})
 onMounted(load)
 </script><style scoped>.mgr-page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.muted{color:#667085}</style>

@@ -51,7 +51,8 @@
 import { t, enumLabel, content, displayName } from "@/i18n/index.js"
 
 
-import {reactive} from "vue";
+import {reactive,watch} from "vue";
+import {autoTranslateRows} from "@/utils/autoTranslate.js";
 import { language } from "@/i18n/index.js";
 import request from "@/utils/request.js";
 import {ElMessage, ElMessageBox} from "element-plus";
@@ -80,6 +81,7 @@ const load = () => {
   }).then(res => {
     if (res.code === '200') {
       data.tableData = res.data?.list || []
+      void autoTranslateRows(data.tableData, 'notice')
       data.total = res.data?.total
     }
   })
@@ -160,5 +162,6 @@ const reset = () => {
   load()
 }
 
+watch(() => language.locale, () => {void autoTranslateRows(data.tableData,'notice')})
 load()
 </script>

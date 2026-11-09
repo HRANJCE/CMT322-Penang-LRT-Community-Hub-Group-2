@@ -23,6 +23,7 @@
 </div></template>
 <script setup>
 import { t, enumLabel, content, displayName } from "@/i18n/index.js"
+import {autoTranslateRows} from '@/utils/autoTranslate.js'
 
 import {reactive,ref,onMounted,onBeforeUnmount,computed,watch} from 'vue';import LrtMap from '@/components/LrtMap.vue';import {useRoute,useRouter} from 'vue-router';import request from '@/utils/request.js';import {ElMessage} from 'element-plus'
 const route=useRoute(),router=useRouter(),formRef=ref(),saving=ref(false),constructions=ref([]),pin=ref(null)
@@ -64,7 +65,7 @@ const rules=computed(()=>({title:[{required:true,message:t('Enter an issue title
 onMounted(async()=>{
 window.addEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange)
 const restoredDraft = restoreDraftAfterLanguageChange()
-const lat=Number(route.query.lat),lng=Number(route.query.lng);if(!restoredDraft&&route.query.lat!=null&&route.query.lng!=null&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)pin.value={latitude:lat,longitude:lng};try{const r=await request.get('/lrt/construction/list');if(r.code==='200')constructions.value=r.data||[];if(route.query.constructionId){const id=Number(route.query.constructionId);if(constructions.value.some(c=>c.id===id))form.constructionId=id}}catch{}})
+const lat=Number(route.query.lat),lng=Number(route.query.lng);if(!restoredDraft&&route.query.lat!=null&&route.query.lng!=null&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)pin.value={latitude:lat,longitude:lng};try{const r=await request.get('/lrt/construction/list');if(r.code==='200'){constructions.value=r.data||[];void autoTranslateRows(constructions.value,'construction');}if(route.query.constructionId){const id=Number(route.query.constructionId);if(constructions.value.some(c=>c.id===id))form.constructionId=id}}catch{}})
 onBeforeUnmount(()=>window.removeEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange))
 async function uploadImage({file,onSuccess,onError}){
  if(file.size>5*1024*1024){ElMessage.error(t('Image must be under 5 MB'));onError(new Error('Too large'));return}
