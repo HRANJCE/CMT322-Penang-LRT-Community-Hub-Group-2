@@ -13,3 +13,5 @@ system/files/
 *.tmp
 .DS_Store
 Thumbs.db
+SETUP_GITHUB.txt
+*.zip
