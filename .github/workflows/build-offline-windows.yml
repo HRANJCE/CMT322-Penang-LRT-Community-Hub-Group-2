@@ -53,9 +53,7 @@ jobs:
           $env:LRT_DESKTOP_TOKEN='ci-only-shutdown-token'
           $java=Join-Path (Get-Location).Path 'desktop-app/resources/runtime/bin/java.exe'
           $jar=Join-Path (Get-Location).Path 'desktop-app/resources/backend/app.jar'
-          $out=Join-Path $env:RUNNER_TEMP 'lrt-boot-out.log'
-          $err=Join-Path $env:RUNNER_TEMP 'lrt-boot-err.log'
-          $p=Start-Process -FilePath $java -ArgumentList @('-jar', ('"'+$jar+'"'), '--spring.profiles.active=desktop') -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          $p=Start-Process -FilePath $java -ArgumentList @('-jar', ('"'+$jar+'"'), '--spring.profiles.active=desktop', '--debug') -NoNewWindow -PassThru
           try {
             $ok=$false
             for ($i=0;$i -lt 90;$i++) {
@@ -67,9 +65,8 @@ jobs:
               } catch {}
             }
             if (!$ok) {
-              Get-Content $out -Tail 100 -ErrorAction SilentlyContinue
-              Get-Content $err -Tail 50 -ErrorAction SilentlyContinue
-              throw 'The local backend did not start with H2'
+              Start-Sleep -Seconds 3
+              throw 'The local backend did not start with H2; see Java console output above'
             }
             $login=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:19095/login' -ContentType 'application/json' -Body '{"username":"admin","password":"Demo322@ChangeMe","role":"ADMIN"}'
             if ($login.code -ne '200' -or !$login.data.token) { throw 'Admin login failed' }
