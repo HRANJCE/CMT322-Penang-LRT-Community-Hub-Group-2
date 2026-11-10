@@ -1,9 +1,9 @@
 <template>
   <div>
-    <div class="card" style="margin-bottom: 5px">
-      <el-input v-model="data.title" prefix-icon="Search" style="width: 240px; margin-right: 10px" :placeholder="t('Search announcement title')"></el-input>
+    <div class="card manager-toolbar" style="margin-bottom: 5px">
+      <el-input v-model="data.title" prefix-icon="Search" class="manager-search-input" :placeholder="t('Search announcement title')"></el-input>
       <el-button type="info" plain @click="load">{{t('Search')}}</el-button>
-      <el-button type="warning" plain style="margin: 0 10px" @click="reset">{{t('Reset')}}</el-button>
+      <el-button type="warning" plain  @click="reset">{{t('Reset')}}</el-button>
     </div>
     <div class="card" style="margin-bottom: 5px">
       <el-button type="primary" plain @click="handleAdd">{{t('Add')}}</el-button>
@@ -13,10 +13,10 @@
     <div class="card" style="margin-bottom: 5px">
       <el-table stripe :data="data.tableData" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
-        <el-table-column :label="t('Title')"><template #default="{row}">{{content(row,'title')}}</template></el-table-column>
-        <el-table-column :label="t('Content')"><template #default="{row}">{{content(row,'content')}}</template></el-table-column>
-        <el-table-column prop="time" :label="t('Published at')" />
-        <el-table-column :label="t('Actions')" width="100" fixed="right">
+        <el-table-column :label="t('Title')" min-width="225"><template #default="{row}">{{content(row,'title')}}</template></el-table-column>
+        <el-table-column :label="t('Content')" min-width="320"><template #default="{row}">{{content(row,'content')}}</template></el-table-column>
+        <el-table-column prop="time" :label="t('Published at')" min-width="190" />
+        <el-table-column :label="t('Actions')" width="115" fixed="right">
           <template v-slot="scope">
             <el-button type="primary" circle :icon="Edit" @click="handleEdit(scope.row)"></el-button>
             <el-button type="danger" circle :icon="Delete" @click="del(scope.row.id)"></el-button>
@@ -28,8 +28,8 @@
       <el-pagination @current-change="load" background layout="prev, pager, next" :page-size="data.pageSize" v-model:current-page="data.pageNum" :total="data.total" />
     </div>
 
-    <el-dialog :title="t('Announcement')" v-model="data.formVisible" width="40%" destroy-on-close>
-      <div style="padding:8px 20px;color:#64748b">{{t('Content language')}}: {{t(language.locale==='en'?'English version':language.locale==='zh'?'Chinese version':'Malay version')}}</div><el-form ref="form" :model="data.form" label-width="70px" style="padding: 20px">
+    <el-dialog class="lrt-spacious-dialog" :title="t('Announcement')" v-model="data.formVisible" width="min(780px,94vw)" destroy-on-close>
+      <div style="padding:8px 20px;color:#64748b">{{t('Content language')}}: {{t(language.locale==='en'?'English version':language.locale==='zh'?'Chinese version':'Malay version')}}</div><el-form ref="form" :model="data.form" label-position="top" style="padding: 20px">
         <el-form-item prop="title" :label="t('Title')">
           <el-input v-model="data.form[localKey('title')]" :placeholder="t('Title')"></el-input>
         </el-form-item>

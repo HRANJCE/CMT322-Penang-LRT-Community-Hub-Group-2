@@ -80,4 +80,22 @@ class IndexTranslateServiceTest {
         assertTrue(service.translate(Map.of("1_title", "Road closed"), "ms").isEmpty());
         verify(mapper, never()).save(anyString(), anyString(), anyString(), anyString());
     }
+
+    @Test void chineseToEnglishUsesCorrectLanguageAndCacheKey() throws Exception {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            JsonNode body = json.readTree(exchange.getRequestBody());
+            String prompt = body.path("messages").path(0).path("content").asText();
+            assertTrue(prompt.contains("from Simplified Chinese into English (en)"));
+            byte[] response = "{\"choices\":[{\"message\":{\"content\":\"{\\\"1_title\\\":\\\"Road works\\\"}\"}}]}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);exchange.close();
+        });
+        server.start();
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        var service = create(mapper, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions");
+        var translated = service.translate(Map.of("1_title", "道路施工"), "zh", "en");
+        assertEquals("Road works", translated.get("1_title"));
+        verify(mapper).save(matches("[a-f0-9]{64}"), eq("zh"), eq("en"), eq("Road works"));
+    }
 }

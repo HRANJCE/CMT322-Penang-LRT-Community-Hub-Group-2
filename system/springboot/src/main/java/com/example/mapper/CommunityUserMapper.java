@@ -6,7 +6,7 @@ public interface CommunityUserMapper {
     Map<String,Object> findByUsername(@Param("username") String username);
     @Select("SELECT id, username, password, name, stakeholder_type AS stakeholderType, role, email, phone, avatar FROM community_user WHERE id=#{id}")
     Map<String,Object> findById(@Param("id") int id);
-    @Insert("INSERT INTO community_user(username,password,name,stakeholder_type,role,email) VALUES(#{username},#{password},#{name},#{stakeholderType},'USER',#{email})")
+    @Insert("INSERT INTO community_user(username,password,name,stakeholder_type,role,email,phone) VALUES(#{username},#{password},#{name},#{stakeholderType},'USER',#{email},#{phone})")
     @Options(useGeneratedKeys=true,keyProperty="id")
     int create(Map<String,Object> user);
     @Update("UPDATE community_user SET name=#{name},phone=#{phone},email=#{email},avatar=#{avatar} WHERE id=#{id}")

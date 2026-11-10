@@ -30,22 +30,15 @@ export const elementLocale = computed(() => ({ en, zh: zhCn, ms: malay })[langua
 export function setLanguage(next) {
   if (!valid.includes(next) || next === language.locale) return
 
-  // Google Maps JS API selects the native map-label language when its script loads.
-  // A 2D Google map cannot switch its built-in labels by changing Vue text alone.
-  const visibleGoogleMap = typeof document !== 'undefined' &&
-    !!document.querySelector('.lrt-map-shell')
-  if (visibleGoogleMap && typeof window !== 'undefined') {
-    window.dispatchEvent(new Event('lrt322:before-map-locale-reload'))
-  }
-
+  // OpenFreeMap uses a persistent MapLibre map; switching UI language does not
+  // reload the page or discard an unsaved feedback pin.
   language.locale = next
   try { localStorage.setItem(KEY, next) } catch {}
-  if (visibleGoogleMap) window.location.reload()
 }
 export function t(key, args = {}) {
   // No silent English fallback on Chinese/Malay pages.
   let value = messages[key]?.[language.locale]
-  if (value == null) value = language.locale === 'en' ? String(key) : ({zh:'该语言版本暂不可用',ms:'Terjemahan belum tersedia'}[language.locale])
+  if (value == null) value = language.locale === 'en' ? String(key) : ''
   return value.replace(/\{(\w+)\}/g, (_, name) => String(args[name] ?? ''))
 }
 
@@ -65,24 +58,36 @@ export function displayName(account) {
   return name
 }
 
-// Database content is NOT machine-translated. Only a version explicitly authored
-// for the selected locale is shown; otherwise a locale-specific placeholder appears.
+// All resident/staff-authored feedback, replies and case history can be translated on demand.
+// Only the exact authored language or a verified translation is displayed on a page.
+function safeLanguage(value) {
+  return valid.includes(value) ? value : 'en'
+}
+function validScript(value, locale) {
+  return locale === 'zh' || !/[\u3400-\u9fff]/.test(String(value))
+}
+function pendingText(row, locale) {
+  return t(row?.__translationState?.[locale] === 'failed'
+    ? 'Automatic translation failed' : 'Translating content...')
+}
 export function content(row, field) {
   if (!row) return ''
   const loc = language.locale
   if (['title', 'details', 'zone', 'roadName', 'alternateRoute', 'content'].includes(field) &&
-       ('titleZh' in row || 'contentZh' in row || 'titleMs' in row || 'contentMs' in row)) {
+      ('titleZh' in row || 'contentZh' in row || 'titleMs' in row || 'contentMs' in row)) {
     const suffix = loc === 'zh' ? 'Zh' : 'Ms'
     const raw = loc === 'en' ? row[field] : row[field + suffix]
-    if (!raw || (loc !== 'zh' && /[\u3400-\u9fff]/.test(String(raw)))) return t('Translation unavailable')
-    return String(raw)
+    if (!raw) return row[field] ? pendingText(row, loc) : ''
+    return validScript(raw, loc) ? String(raw) : pendingText(row, loc)
   }
   const raw = row[field]
   if (raw == null || raw === '') return ''
-  const authored = row[field === 'staffReply' ? 'replyLang' : 'contentLang'] || row.noteLang || 'en'
-  if (authored !== loc) return t(field === 'staffReply' ? 'Response unavailable' : 'Translation unavailable')
-  if (loc !== 'zh' && /[\u3400-\u9fff]/.test(String(raw))) return t('Translation unavailable')
-  return String(raw)
+  const authored = /[\u3400-\u9fff]/.test(String(raw)) ? 'zh' :
+    safeLanguage(row[field === 'staffReply' ? 'replyLang' : field === 'note' ? 'noteLang' : 'contentLang'])
+  if (authored === loc && validScript(raw, loc)) return String(raw)
+  const translated = row.__translations?.[loc]?.[field]
+  if (translated && validScript(translated, loc)) return String(translated)
+  return pendingText(row, loc)
 }
 
 const apiMessages = {

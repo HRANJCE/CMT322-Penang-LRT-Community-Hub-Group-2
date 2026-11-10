@@ -12,6 +12,7 @@
    <el-form-item :label="t('Name')"><el-input v-model="form.name" maxlength="80" /></el-form-item>
    <el-form-item :label="t('Phone')"><el-input v-model="form.phone" maxlength="32" /></el-form-item>
    <el-form-item :label="t('Email')"><el-input v-model="form.email" maxlength="120" /></el-form-item>
+   <div class="recovery-contact-tip">{{t('Save both email and phone so you can recover your password.')}}</div>
    <el-form-item><el-button type="primary" :loading="saving" @click="save">{{t('Save')}}</el-button></el-form-item>
   </el-form>
  </div>
@@ -21,6 +22,7 @@ import {reactive,ref,onMounted} from 'vue'
 import request from '@/utils/request.js'
 import {ElMessage} from 'element-plus'
 import {t} from '@/i18n/index.js'
+import { getSessionUser, setSessionUser } from '@/utils/authSession.js'
 const form=reactive({username:'',name:'',phone:'',email:'',avatar:''}),loading=ref(false),saving=ref(false)
 async function load(){loading.value=true;try{const r=await request.get('/account/profile');if(r.code==='200')Object.assign(form,r.data||{})}finally{loading.value=false}}
 async function uploadAvatar({file,onSuccess,onError}){
@@ -30,7 +32,9 @@ async function uploadAvatar({file,onSuccess,onError}){
 }
 async function save(){if(!form.name.trim()){ElMessage.warning(t('Enter name'));return}
  saving.value=true;try{const r=await request.put('/account/profile',form)
- if(r.code==='200'){const u=JSON.parse(localStorage.getItem('xm-user')||'{}');localStorage.setItem('xm-user',JSON.stringify({...u,...r.data,token:u.token}));window.dispatchEvent(new Event('lrt322:profile-updated'));ElMessage.success(t('Saved successfully'))}
+ if(r.code==='200'){const u=getSessionUser();setSessionUser({...u,...r.data,token:u.token});window.dispatchEvent(new Event('lrt322:profile-updated'));ElMessage.success(t('Saved successfully'))}
  else ElMessage.error(r.msg)}finally{saving.value=false}}
 onMounted(load)
 </script>
+
+<style scoped>.recovery-contact-tip{font-size:13px;color:#667a8d;margin:-4px 0 18px 125px;line-height:1.65}@media(max-width:600px){.recovery-contact-tip{margin-left:0}}</style>

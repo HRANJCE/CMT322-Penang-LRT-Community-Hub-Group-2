@@ -10,6 +10,6 @@ public class WebConfig implements WebMvcConfigurer {
   registry.addInterceptor(jwtInterceptor).addPathPatterns("/**")
    .excludePathPatterns("/", "/login", "/register", "/files/download/**",
     "/notice/selectAll", "/notice/selectPage", "/notice/selectById/**",
-    "/lrt/translation/public", "/auth/password-reset/request", "/auth/password-reset/confirm", "/lrt/construction/list", "/lrt/construction/detail/**", "/lrt/map/public", "/error");
+    "/lrt/translation/public", "/lrt/translation/public-pins", "/auth/password-reset/verify", "/auth/password-reset/confirm", "/lrt/construction/list", "/lrt/construction/detail/**", "/lrt/map/public", "/error");
  }
 }

@@ -40,6 +40,9 @@ public class AdminService {
             admin.setName(admin.getUsername());
         }
         if(!"STAFF".equals(admin.getRole()))admin.setRole(RoleEnum.ADMIN.name());
+        if(admin.getEmail()==null || !admin.getEmail().trim().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$") || admin.getEmail().length()>120 ||
+           admin.getPhone()==null || admin.getPhone().length()>32 || !admin.getPhone().replaceAll("[^0-9]", "").matches("[0-9]{6,20}"))
+            throw new CustomException("400", "Valid email and phone are required");
         if(admin.getPassword().length()<8) throw new CustomException("400", "Password must contain at least 8 characters");
         admin.setPassword(encoder.encode(admin.getPassword()));
         adminMapper.insert(admin);
@@ -95,6 +98,13 @@ public class AdminService {
         String token = TokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
         dbAdmin.setToken(token);
         return dbAdmin;
+    }
+
+    public void resetPassword(int id, String role, String newPassword) {
+        if(newPassword==null || newPassword.length()<8 || newPassword.length()>72)
+            throw new CustomException("400", "Invalid new password");
+        if(adminMapper.resetPassword(id,role,encoder.encode(newPassword))!=1)
+            throw new CustomException("404", "Account not found");
     }
 
     /**

@@ -3,6 +3,7 @@ package com.example.exception;
 import cn.hutool.log.Log;
 import cn.hutool.log.LogFactory;
 import com.example.common.Result;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -11,6 +12,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class GlobalExceptionHandler {
 
     private static final Log log = LogFactory.get();
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseBody
+    public Result uploadTooLarge(MaxUploadSizeExceededException e) {
+        return Result.error("400", "Image must be under 5 MB");
+    }
 
     @ExceptionHandler(Exception.class)
     @ResponseBody // 返回json串

@@ -3,6 +3,12 @@ import org.apache.ibatis.annotations.*;
 import java.util.*;
 
 public interface Phase5Mapper {
+ @Select("SELECT COUNT(*) FROM feedback_attachment WHERE file_name=#{fileName}")
+ int privateFilenameExists(@Param("fileName") String fileName);
+
+ @Delete("DELETE FROM feedback_attachment WHERE id=#{id} AND user_id=#{userId} AND feedback_id IS NULL")
+ int deletePending(@Param("id") int id,@Param("userId") int userId);
+
  @Insert("INSERT INTO feedback_attachment(user_id,file_name,original_name,mime_type,size_bytes) VALUES(#{userId},#{fileName},#{originalName},#{mimeType},#{sizeBytes})")
  @Options(useGeneratedKeys=true,keyProperty="id") int createAttachment(Map<String,Object> row);
  @Select("SELECT id,feedback_id AS feedbackId,user_id AS userId,file_name AS fileName,original_name AS originalName,mime_type AS mimeType,size_bytes AS sizeBytes FROM feedback_attachment WHERE id=#{id}")

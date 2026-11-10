@@ -31,7 +31,7 @@ const router=useRouter()
 function reportAt(pin){router.push({path:'/front/feedback',query:{lat:pin.latitude,lng:pin.longitude}})}
 let refreshTimer = null
 async function loadPublicPins(){
- try { const m=await request.get('/lrt/map/public');if(m.code==='200')publicPins.value=m.data||[] } catch {}
+ try { const m=await request.get('/lrt/map/public');if(m.code==='200'){publicPins.value=m.data||[];void autoTranslateRows(publicPins.value,'pin')} } catch {}
 }
 onMounted(async()=>{
  try { const [a,b]=await Promise.all([request.get('/lrt/construction/list'),request.get('/notice/selectAll')]);if(a.code==='200'){updates.value=a.data||[];void autoTranslateRows(updates.value.slice(0,3),'construction')}else error.value=a.msg;if(b.code==='200'){notices.value=b.data||[];void autoTranslateRows(notices.value.slice(0,4),'notice')} }
@@ -39,6 +39,6 @@ onMounted(async()=>{
  await loadPublicPins()
  refreshTimer = window.setInterval(loadPublicPins, 30000)
 })
-watch(() => language.locale, () => {void autoTranslateRows(updates.value.slice(0,3),'construction');void autoTranslateRows(notices.value.slice(0,4),'notice')})
+watch(() => language.locale, () => {void autoTranslateRows(updates.value.slice(0,3),'construction');void autoTranslateRows(notices.value.slice(0,4),'notice');void autoTranslateRows(publicPins.value,'pin')})
 onBeforeUnmount(() => { if (refreshTimer !== null) window.clearInterval(refreshTimer) })
 </script>

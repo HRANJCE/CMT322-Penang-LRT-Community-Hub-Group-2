@@ -11,6 +11,7 @@ import {useRouter} from 'vue-router'
 import request from '@/utils/request.js'
 import {ElMessage} from 'element-plus'
 import {t} from '@/i18n/index.js'
+import { removeSessionUser } from '@/utils/authSession.js'
 const router=useRouter(),formRef=ref(),saving=ref(false)
 const form=reactive({password:'',newPassword:'',confirmPassword:''})
 const rules=computed(()=>({
@@ -19,5 +20,5 @@ const rules=computed(()=>({
  confirmPassword:[{validator:(_,value,done)=>value===form.newPassword?done():done(new Error(t('Password confirmation does not match'))),trigger:'blur'}]
 }))
 async function save(){if(!await formRef.value.validate().catch(()=>false))return
- saving.value=true;try{const r=await request.put('/updatePassword',{password:form.password,newPassword:form.newPassword});if(r.code==='200'){localStorage.removeItem('xm-user');ElMessage.success(t('Password changed. Please sign in again.'));router.push('/login')}else ElMessage.error(r.msg)}finally{saving.value=false}}
+ saving.value=true;try{const r=await request.put('/updatePassword',{password:form.password,newPassword:form.newPassword});if(r.code==='200'){removeSessionUser();ElMessage.success(t('Password changed. Please sign in again.'));router.push('/login')}else ElMessage.error(r.msg)}finally{saving.value=false}}
 </script>

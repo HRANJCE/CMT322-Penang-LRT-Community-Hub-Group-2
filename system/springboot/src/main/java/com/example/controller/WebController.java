@@ -57,6 +57,6 @@ public class WebController {
    phase5.audit(request,"PASSWORD_CHANGE",role.equals("USER")?"community_user":"admin",id,null);
    return Result.success();
  }
- @PostMapping("/auth/password-reset/request") public Result resetRequest(@RequestBody Map<String,Object> body){reset.request(body);return Result.success("If the account matches, a reset email will be sent.");}
+ @PostMapping("/auth/password-reset/verify") public Result resetVerify(@RequestBody Map<String,Object> body, HttpServletRequest request){return Result.success(Map.of("resetToken",reset.verify(body,request.getRemoteAddr()),"expiresInSeconds",300));}
  @PostMapping("/auth/password-reset/confirm") public Result resetConfirm(@RequestBody Map<String,Object> body){reset.confirm(body);return Result.success();}
 }

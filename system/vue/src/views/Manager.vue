@@ -1,29 +1,86 @@
-<template><div class="manager-container">
- <div class="manager-header"><div class="manager-header-left"><span class="mgr-mark">🚈</span><div class="title">{{t('LRT Admin')}}</div></div>
- <div class="manager-header-center"><el-breadcrumb separator="/"><el-breadcrumb-item :to="{path:'/manager/home'}">{{t('Dashboard')}}</el-breadcrumb-item><el-breadcrumb-item>{{t(route.meta.name||'Dashboard')}}</el-breadcrumb-item></el-breadcrumb></div>
- <div class="manager-header-right"><LanguageSwitcher /><NotificationCenter /><el-button size="small" @click="router.push('/front/home')">{{t('Public portal')}}</el-button><span style="color:white;margin:0 12px">{{displayName(user)}}</span><el-button size="small" @click="logout">{{t('Log out')}}</el-button></div></div>
- <div style="display:flex"><div class="manager-main-left"><el-menu :default-active="route.path" router>
-  <el-menu-item index="/manager/home"><el-icon><HomeFilled/></el-icon>{{t('Dashboard')}}</el-menu-item>
-  <el-menu-item v-if="isAdmin" index="/manager/construction"><el-icon><Guide/></el-icon>{{t('Construction Updates')}}</el-menu-item>
-  <el-menu-item index="/manager/feedback"><el-icon><ChatLineSquare/></el-icon>{{t('Feedback Cases')}}</el-menu-item>
-  <el-menu-item v-if="isAdmin" index="/manager/notice"><el-icon><Bell/></el-icon>{{t('Announcements')}}</el-menu-item>
-  <el-menu-item v-if="isAdmin" index="/manager/admin"><el-icon><UserFilled/></el-icon>{{t('Administrators')}}</el-menu-item>
-  <el-menu-item v-if="isAdmin" index="/manager/audit">{{t('Audit log')}}</el-menu-item>
-  <el-menu-item index="/manager/person">{{t('My Profile')}}</el-menu-item>
-  <el-menu-item index="/manager/password">{{t('Change Password')}}</el-menu-item>
- </el-menu></div><div class="manager-main-right"><RouterView/></div></div></div></template>
+<template>
+  <div class="manager-container">
+    <header class="manager-header">
+      <div class="manager-header-inner">
+        <div class="manager-header-left" role="link" tabindex="0" @click="router.push('/manager/home')" @keydown.enter="router.push('/manager/home')">
+          <span class="mgr-mark" aria-hidden="true">🚈</span>
+          <div class="manager-brand-copy">
+            <strong>{{ t('LRT Admin') }}</strong>
+            <small>{{ t('Penang Mutiara Line') }}</small>
+          </div>
+        </div>
+        <div class="manager-header-center">
+          <el-breadcrumb separator="/">
+            <el-breadcrumb-item :to="{ path: '/manager/home' }">{{ t('Dashboard') }}</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ t(route.meta.name || 'Dashboard') }}</el-breadcrumb-item>
+          </el-breadcrumb>
+        </div>
+        <div class="manager-header-right">
+          <LanguageSwitcher />
+          <NotificationCenter compact />
+          <el-dropdown trigger="click" popper-class="lrt-menu-popper">
+            <button type="button" class="manager-user-trigger" :aria-label="t('Account')">
+              <span class="manager-user-icon"><el-icon><UserFilled /></el-icon></span>
+              <span class="manager-user-name">{{ displayName(user) }}</span>
+              <el-icon><ArrowDown /></el-icon>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="router.push('/manager/person')">{{ t('My Profile') }}</el-dropdown-item>
+                <el-dropdown-item @click="router.push('/manager/password')">{{ t('Change Password') }}</el-dropdown-item>
+                <el-dropdown-item @click="router.push('/front/home')">{{ t('Public portal') }}</el-dropdown-item>
+                <el-dropdown-item @click="openSeparateLogin">{{ t('Open separate login') }}</el-dropdown-item>
+                <el-dropdown-item divided @click="logout">{{ t('Log out') }}</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+    </header>
+
+    <div class="manager-layout">
+      <aside class="manager-main-left" :aria-label="t('Pages')">
+        <el-menu :default-active="route.path" router>
+          <el-menu-item index="/manager/home"><el-icon><HomeFilled /></el-icon><span class="manager-menu-label">{{ t('Dashboard') }}</span></el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/construction"><el-icon><Guide /></el-icon><span class="manager-menu-label">{{ t('Construction Updates') }}</span></el-menu-item>
+          <el-menu-item index="/manager/feedback"><el-icon><ChatLineSquare /></el-icon><span class="manager-menu-label">{{ t('Feedback Cases') }}</span></el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/notice"><el-icon><Bell /></el-icon><span class="manager-menu-label">{{ t('Announcements') }}</span></el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/admin"><el-icon><UserFilled /></el-icon><span class="manager-menu-label">{{ t('Administrators') }}</span></el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/audit"><el-icon><Document /></el-icon><span class="manager-menu-label">{{ t('Audit log') }}</span></el-menu-item>
+          <el-menu-item index="/manager/person"><el-icon><User /></el-icon><span class="manager-menu-label">{{ t('My Profile') }}</span></el-menu-item>
+          <el-menu-item index="/manager/password"><el-icon><Lock /></el-icon><span class="manager-menu-label">{{ t('Change Password') }}</span></el-menu-item>
+        </el-menu>
+      </aside>
+      <main class="manager-main-right"><RouterView /></main>
+    </div>
+  </div>
+</template>
 <script setup>
-import {t,displayName} from '@/i18n/index.js'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, Lock, Document } from '@element-plus/icons-vue'
+import { t, displayName } from '@/i18n/index.js'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import NotificationCenter from '@/components/NotificationCenter.vue'
-import {useRoute,useRouter} from 'vue-router'
-import {ref,computed,onMounted,onUnmounted} from 'vue'
-import {HomeFilled,Guide,ChatLineSquare,Bell,UserFilled} from '@element-plus/icons-vue'
-const route=useRoute(),router=useRouter()
-const read=()=>{try{return JSON.parse(localStorage.getItem('xm-user')||'{}')}catch{return {}}}
-const user=ref(read()),isAdmin=computed(()=>user.value.role==='ADMIN'),sync=()=>user.value=read()
-onMounted(()=>window.addEventListener('lrt322:profile-updated',sync))
-onUnmounted(()=>window.removeEventListener('lrt322:profile-updated',sync))
-function logout(){localStorage.removeItem('xm-user');router.push('/login')}
+import { getSessionUser, removeSessionUser } from '@/utils/authSession.js'
+
+const route = useRoute()
+const router = useRouter()
+const user = ref(getSessionUser())
+const isAdmin = computed(() => user.value.role === 'ADMIN')
+const sync = () => { user.value = getSessionUser() }
+const stopRouteHook = router.afterEach(sync)
+onMounted(() => window.addEventListener('lrt322:profile-updated', sync))
+onUnmounted(() => {
+  window.removeEventListener('lrt322:profile-updated', sync)
+  stopRouteHook()
+})
+function openSeparateLogin() {
+  window.open(router.resolve('/login').href, '_blank', 'noopener,noreferrer')
+}
+function logout() {
+  removeSessionUser()
+  router.push('/login')
+}
 </script>
-<style scoped>@import '@/assets/css/manager.css';.mgr-mark{background:white;color:#075a9d;border-radius:8px;font-weight:900;padding:6px 10px}.manager-header-right{display:flex;align-items:center;gap:8px}</style>
+<style>@import '@/assets/css/manager.css';</style>

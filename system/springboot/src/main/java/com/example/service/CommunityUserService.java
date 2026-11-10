@@ -19,12 +19,14 @@ public class CommunityUserService {
         String name = str(input.get("name"));
         String stakeholder = str(input.getOrDefault("stakeholderType","RESIDENT")).toUpperCase(Locale.ROOT);
         String email = str(input.get("email"));
+        String phone = str(input.get("phone"));
         if (!LOGIN.matcher(username).matches() || password.length()<8 || password.length()>72 || name.isBlank() || name.length()>80 || !TYPES.contains(stakeholder))
             throw new CustomException("400", "Please use a 4-40 character username, password of 8-72 characters and valid name/type");
-        if (email.length()>120 || (!email.isBlank() && !email.matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$"))) throw new CustomException("400","Invalid email");
+        if (email.length()>120 || !email.matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$")) throw new CustomException("400","Valid email is required");
+        if (phone.length()>32 || !phone.replaceAll("[^0-9]","").matches("[0-9]{6,20}")) throw new CustomException("400","Valid phone is required");
         if(users.findByUsername(username)!=null) throw new CustomException("400","Username already exists");
         Map<String,Object> user = new HashMap<>();
-        user.put("username",username);user.put("password",encoder.encode(password));user.put("name",name);user.put("stakeholderType",stakeholder);user.put("email",email.isBlank()?null:email);
+        user.put("username",username);user.put("password",encoder.encode(password));user.put("name",name);user.put("stakeholderType",stakeholder);user.put("email",email);user.put("phone",phone);
         users.create(user);
     }
     public Map<String,Object> login(String username, String password) {

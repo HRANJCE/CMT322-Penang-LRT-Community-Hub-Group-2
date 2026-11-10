@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { getSessionUser } from '@/utils/authSession.js'
 const routes=[
  {path:'/',redirect:'/front/home'},
  {path:'/front',component:()=>import('@/views/Front.vue'),redirect:'/front/home',children:[
@@ -28,7 +29,7 @@ const routes=[
 ]
 const router=createRouter({history:createWebHistory(import.meta.env.BASE_URL),routes})
 router.beforeEach(to=>{
- let user={};try{user=JSON.parse(localStorage.getItem('xm-user')||'{}')}catch{}
+ const user=getSessionUser()
  if(to.matched.some(r=>r.meta.requiresAdmin) && (!user.token||user.role!=='ADMIN'))return '/login'
  if(to.matched.some(r=>r.meta.requiresStaff) && (!user.token||!['ADMIN','STAFF'].includes(user.role)))return '/login'
  if(to.matched.some(r=>r.meta.requiresUser) && (!user.token||user.role!=='USER'))return '/login'

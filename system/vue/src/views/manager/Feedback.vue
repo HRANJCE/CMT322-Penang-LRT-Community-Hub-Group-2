@@ -13,7 +13,7 @@
  <el-pagination style="margin-top:18px" background layout="total, sizes, prev, pager, next" :total="total" v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10,20,50]" @current-change="load" @size-change="search" />
  <el-empty v-if="!records.length&&!loading" :description="t('No cases found')" />
  </div>
- <el-dialog v-model="visible" :title="t('Case #')+selected?.id+' · '+content(selected,'title')" width="min(720px,96%)">
+ <el-dialog class="lrt-spacious-dialog" v-model="visible" :title="t('Case #')+selected?.id+' · '+content(selected,'title')" width="min(780px,94vw)">
   <p class="muted">{{t('User')}} #{{selected?.userId}} · {{content(selected,'location')}} · {{selected?.createdAt}}</p>
   <p style="white-space:pre-wrap">{{content(selected,'description')}}</p>
   <AttachmentGallery :feedback-id="selected?.id||0" />
@@ -26,29 +26,31 @@
 </template>
 <script setup>
 import {t,enumLabel,content,language} from '@/i18n/index.js'
-import {reactive,ref,onMounted,onUnmounted} from 'vue'
+import {reactive,ref,onMounted,onUnmounted,watch} from 'vue'
 import {useRoute} from 'vue-router'
 import LrtMap from '@/components/LrtMap.vue'
 import AttachmentGallery from '@/components/AttachmentGallery.vue'
 import {ElMessage} from 'element-plus'
 import request from '@/utils/request.js'
+import {autoTranslateFeedbackRows} from '@/utils/autoTranslate.js'
 const route=useRoute(),filters=reactive({keyword:'',status:'',category:''})
 const records=ref([]),loading=ref(false),total=ref(0),pageNum=ref(1),pageSize=ref(10)
 const selected=ref(null),visible=ref(false),saving=ref(false),status=ref(''),reply=ref(''),history=ref([])
 const statuses=['SUBMITTED','UNDER_REVIEW','IN_PROGRESS','RESOLVED','CLOSED']
 const categories=['ROAD_ACCESS','PEDESTRIAN','NOISE','BUSINESS_ACCESS','SAFETY','OTHER']
 async function load(){loading.value=true;try{const r=await request.get('/lrt/feedback/admin/list',{params:{...filters,pageNum:pageNum.value,pageSize:pageSize.value}})
- if(r.code==='200'){records.value=r.data?.records||[];total.value=r.data?.total||0}else ElMessage.error(r.msg)}finally{loading.value=false}}
+ if(r.code==='200'){records.value=r.data?.records||[];total.value=r.data?.total||0;void autoTranslateFeedbackRows(records.value)}else ElMessage.error(r.msg)}finally{loading.value=false}}
 function search(){pageNum.value=1;load()}
 function clear(){filters.keyword='';filters.status='';filters.category='';search()}
 async function open(row){selected.value=row;status.value=row.status;reply.value=row.replyLang===language.locale?(row.staffReply||''):'';visible.value=true
- const r=await request.get('/lrt/feedback/history/'+row.id);history.value=r.code==='200'?r.data||[]:[]}
+ const r=await request.get('/lrt/feedback/history/'+row.id);history.value=r.code==='200'?r.data||[]:[];void autoTranslateFeedbackRows([row],{[row.id]:history.value})}
 async function save(){if(!reply.value.trim()){ElMessage.warning(t('Please provide a reply'));return}
  saving.value=true;try{const r=await request.put('/lrt/feedback/admin/status/'+selected.value.id,{status:status.value,reply:reply.value})
  if(r.code==='200'){ElMessage.success(t('Case updated'));visible.value=false;load()}else ElMessage.error(r.msg)}finally{saving.value=false}}
 async function openQuery(){const id=Number(route.query.case);if(!id)return;let row=records.value.find(x=>x.id===id)
  if(!row){const r=await request.get('/lrt/feedback/admin/list',{params:{keyword:String(id),pageSize:10}});row=r.data?.records?.find(x=>x.id===id)}if(row)open(row)}
 async function init(){await load();await openQuery()}
+watch(()=>language.locale,()=>{void autoTranslateFeedbackRows(records.value);if(selected.value&&visible.value)void autoTranslateFeedbackRows([selected.value],{[selected.value.id]:history.value})})
 onMounted(()=>{init();window.addEventListener('lrt322:notification-visit',openQuery)})
 onUnmounted(()=>window.removeEventListener('lrt322:notification-visit',openQuery))
 </script>

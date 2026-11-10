@@ -216,7 +216,7 @@
   },
   "Community feedback": {
     "en": "Community feedback",
-    "zh": "社区反馈",
+    "zh": "居民反馈",
     "ms": "Maklum balas komuniti"
   },
   "Report a construction-related issue and receive a case number.": {
@@ -1009,16 +1009,6 @@
     "zh": "已收到反馈，等待审核",
     "ms": "Maklum balas diterima untuk semakan"
   },
-  "Translation unavailable": {
-    "en": "Translation unavailable",
-    "zh": "该语言版本暂不可用",
-    "ms": "Terjemahan belum tersedia"
-  },
-  "Response unavailable": {
-    "en": "Response unavailable",
-    "zh": "该语言暂无回复",
-    "ms": "Jawapan belum tersedia dalam bahasa ini"
-  },
   "Request failed": {
     "en": "Request failed",
     "zh": "请求失败",
@@ -1076,7 +1066,7 @@
   },
   "Feedback submitted": {
     "en": "Feedback submitted",
-    "zh": "反馈已提交",
+    "zh": "提交反馈",
     "ms": "Maklum balas dihantar"
   },
   "Unable to submit": {
@@ -1583,5 +1573,265 @@
     "en": "Case #{id} status updated to {status}",
     "zh": "投诉 #{id} 状态更新为 {status}",
     "ms": "Status kes #{id} dikemas kini kepada {status}"
+  },
+  "Open separate login": {
+    "en": "Open separate login",
+    "zh": "新开独立登录页",
+    "ms": "Buka halaman log masuk berasingan"
+  },
+  "Translating content...": {
+    "en": "Translating...",
+    "zh": "正在翻译…",
+    "ms": "Sedang menterjemah…"
+  },
+  "Automatic translation failed": {
+    "en": "Translation failed. Refresh to retry.",
+    "zh": "自动翻译失败，请刷新重试。",
+    "ms": "Terjemahan gagal. Muat semula untuk cuba lagi."
+  },
+  "Image upload in progress": {
+    "en": "Please wait for image uploads to finish.",
+    "zh": "请等待图片上传完成。",
+    "ms": "Sila tunggu muat naik gambar selesai."
+  },
+  "Image upload failed": {
+    "en": "Image upload failed. Please retry.",
+    "zh": "图片上传失败，请重试。",
+    "ms": "Muat naik gambar gagal. Sila cuba lagi."
+  },
+  "Only PNG JPG or WEBP images": {
+    "en": "Only PNG, JPG or WEBP images are supported.",
+    "zh": "仅支持 PNG、JPG 或 WEBP 图片。",
+    "ms": "Hanya gambar PNG, JPG atau WEBP disokong."
+  },
+  "Image limit reached": {
+    "en": "Up to 5 images are allowed.",
+    "zh": "最多上传 5 张图片。",
+    "ms": "Maksimum 5 gambar dibenarkan."
+  },
+  "Preview image": {
+    "en": "Preview image",
+    "zh": "预览图片",
+    "ms": "Pratonton gambar"
+  },
+  "Remove image": {
+    "en": "Remove image",
+    "zh": "删除图片",
+    "ms": "Buang gambar"
+  },
+  "Image upload privacy": {
+    "en": "Images are visible only to you and the project staff.",
+    "zh": "图片仅限本人和项目工作人员查看。",
+    "ms": "Gambar hanya boleh dilihat oleh anda dan kakitangan projek."
+  },
+  "Avatar uploaded": {
+    "en": "Avatar uploaded",
+    "zh": "上传头像",
+    "ms": "Avatar dimuat naik"
+  },
+  "Feedback reply": {
+    "en": "Feedback reply",
+    "zh": "回复反馈",
+    "ms": "Balasan maklum balas"
+  },
+  "Feedback status updated": {
+    "en": "Feedback status updated",
+    "zh": "更新反馈状态",
+    "ms": "Status maklum balas dikemas kini"
+  },
+  "Profile updated": {
+    "en": "Profile updated",
+    "zh": "更新个人资料",
+    "ms": "Profil dikemas kini"
+  },
+  "Password changed": {
+    "en": "Password changed",
+    "zh": "修改密码",
+    "ms": "Kata laluan ditukar"
+  },
+  "Password reset": {
+    "en": "Password reset",
+    "zh": "重置密码",
+    "ms": "Tetap semula kata laluan"
+  },
+  "Announcement created": {
+    "en": "Announcement created",
+    "zh": "创建公告",
+    "ms": "Pengumuman dibuat"
+  },
+  "Announcement updated": {
+    "en": "Announcement updated",
+    "zh": "更新公告",
+    "ms": "Pengumuman dikemas kini"
+  },
+  "Announcement deleted": {
+    "en": "Announcement deleted",
+    "zh": "删除公告",
+    "ms": "Pengumuman dipadam"
+  },
+  "Account created": {
+    "en": "Account created",
+    "zh": "创建账号",
+    "ms": "Akaun dibuat"
+  },
+  "Account updated": {
+    "en": "Account updated",
+    "zh": "更新账号",
+    "ms": "Akaun dikemas kini"
+  },
+  "Account deleted": {
+    "en": "Account deleted",
+    "zh": "删除账号",
+    "ms": "Akaun dipadam"
+  },
+  "Construction update created": {
+    "en": "Construction update created",
+    "zh": "发布施工信息",
+    "ms": "Kemas kini pembinaan dibuat"
+  },
+  "Construction update updated": {
+    "en": "Construction update updated",
+    "zh": "更新施工信息",
+    "ms": "Kemas kini pembinaan disunting"
+  },
+  "Construction update deleted": {
+    "en": "Construction update deleted",
+    "zh": "删除施工信息",
+    "ms": "Kemas kini pembinaan dipadam"
+  },
+  "Community user": {
+    "en": "Community user",
+    "zh": "居民用户",
+    "ms": "Pengguna komuniti"
+  },
+  "Construction update": {
+    "en": "Construction update",
+    "zh": "施工信息",
+    "ms": "Kemas kini pembinaan"
+  },
+  "Administrator account": {
+    "en": "Administrator account",
+    "zh": "管理账号",
+    "ms": "Akaun pentadbir"
+  },
+  "Account": {
+    "en": "Account",
+    "zh": "账户",
+    "ms": "Akaun"
+  },
+  "More": {
+    "en": "More",
+    "zh": "更多",
+    "ms": "Lagi"
+  },
+  "Pages": {
+    "en": "Pages",
+    "zh": "页面导航",
+    "ms": "Navigasi halaman"
+  },
+  "Verify your username, registered email and phone before resetting your password.": {
+    "en": "Verify your username, registered email and phone before resetting your password.",
+    "zh": "请填写用户名、已登记的邮箱和电话号码，核对成功后才能重设密码。",
+    "ms": "Masukkan nama pengguna, e-mel dan nombor telefon berdaftar sebelum menetapkan semula kata laluan."
+  },
+  "Identity matched. Set your new password within five minutes.": {
+    "en": "Identity matched. Set your new password within five minutes.",
+    "zh": "信息核对成功。请在五分钟内设置新密码。",
+    "ms": "Maklumat sepadan. Tetapkan kata laluan baharu dalam masa lima minit."
+  },
+  "Both email and phone must match your saved profile.": {
+    "en": "Both email and phone must match your saved profile.",
+    "zh": "邮箱和电话号码必须同时与账户资料一致。",
+    "ms": "E-mel dan nombor telefon kedua-duanya mesti sepadan dengan profil akaun."
+  },
+  "Verify account details": {
+    "en": "Verify account details",
+    "zh": "核对账户信息",
+    "ms": "Sahkan maklumat akaun"
+  },
+  "Verify account again": {
+    "en": "Verify account again",
+    "zh": "重新核对账户",
+    "ms": "Sahkan akaun sekali lagi"
+  },
+  "Account details verified": {
+    "en": "Account details verified",
+    "zh": "账户信息核对成功",
+    "ms": "Maklumat akaun berjaya disahkan"
+  },
+  "Account information does not match": {
+    "en": "Account information does not match",
+    "zh": "账户信息不匹配，请检查后重试",
+    "ms": "Maklumat akaun tidak sepadan. Sila semak dan cuba lagi."
+  },
+  "Enter a valid username, email and phone": {
+    "en": "Enter a valid username, email and phone",
+    "zh": "请填写有效的用户名、邮箱及电话号码",
+    "ms": "Masukkan nama pengguna, e-mel dan nombor telefon yang sah"
+  },
+  "Enter a valid email and phone": {
+    "en": "Enter a valid email and phone",
+    "zh": "请填写有效的邮箱和电话号码",
+    "ms": "Masukkan e-mel dan nombor telefon yang sah"
+  },
+  "Enter a valid email": {
+    "en": "Enter a valid email",
+    "zh": "请填写有效的邮箱",
+    "ms": "Masukkan e-mel yang sah"
+  },
+  "Enter a valid phone": {
+    "en": "Enter a valid phone",
+    "zh": "请填写有效的电话号码",
+    "ms": "Masukkan nombor telefon yang sah"
+  },
+  "Confirm password reset": {
+    "en": "Confirm password reset",
+    "zh": "确认重设密码",
+    "ms": "Sahkan tetapan semula kata laluan"
+  },
+  "Reset verification expired. Please verify again.": {
+    "en": "Reset verification expired. Please verify again.",
+    "zh": "验证已过期或无效，请重新核对账户信息。",
+    "ms": "Pengesahan telah tamat tempoh atau tidak sah. Sila sahkan semula maklumat akaun."
+  },
+  "Too many attempts. Try again later.": {
+    "en": "Too many attempts. Try again later.",
+    "zh": "尝试次数过多，请稍后再试。",
+    "ms": "Terlalu banyak percubaan. Sila cuba lagi kemudian."
+  },
+  "Save both email and phone so you can recover your password.": {
+    "en": "Save both email and phone so you can recover your password.",
+    "zh": "请保存邮箱和电话号码，以便日后找回密码。",
+    "ms": "Simpan e-mel dan nombor telefon supaya anda boleh memulihkan kata laluan."
+  },
+  "Map style": {
+    "en": "Map style",
+    "zh": "地图样式",
+    "ms": "Gaya peta"
+  },
+  "Map style: Liberty": {
+    "en": "Liberty",
+    "zh": "标准地图",
+    "ms": "Peta standard"
+  },
+  "Map style: Bright": {
+    "en": "Bright",
+    "zh": "明亮地图",
+    "ms": "Peta cerah"
+  },
+  "Map style: Positron": {
+    "en": "Positron",
+    "zh": "简洁地图",
+    "ms": "Peta ringkas"
+  },
+  "Map style: Dark": {
+    "en": "Dark",
+    "zh": "深色地图",
+    "ms": "Peta gelap"
+  },
+  "Map could not load. Check connection.": {
+    "en": "Map unavailable. Check your internet connection.",
+    "zh": "地图加载失败，请检查网络连接。",
+    "ms": "Peta gagal dimuatkan. Sila semak sambungan internet."
   }
 }

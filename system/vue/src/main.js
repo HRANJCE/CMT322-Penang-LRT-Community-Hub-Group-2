@@ -6,7 +6,10 @@ import '@/assets/css/i18n.css'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { removeLegacySharedUser } from './utils/authSession.js'
 
+// 升级时仅清理旧版本 localStorage 中的共享账号令牌；之后每个标签页独立登录。
+removeLegacySharedUser()
 const app = createApp(App)
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)

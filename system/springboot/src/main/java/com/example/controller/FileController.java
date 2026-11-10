@@ -45,14 +45,14 @@ public class FileController {
   }catch(IOException e){throw new CustomException("500","Unable to store image");}
  }
  private String avatarUrl(Saved saved){return fileBaseUrl+"/files/download/"+saved.fileName();}
- @PostMapping("/upload") public Result upload(MultipartFile file,HttpServletRequest req){
+ @PostMapping("/upload") public Result upload(@RequestParam("file") MultipartFile file,HttpServletRequest req){
   if(!"ADMIN".equals(Phase5Service.role(req)))throw new CustomException("403","Administrator permission required");
   Saved saved=save(file);return Result.success(avatarUrl(saved));
  }
- @PostMapping("/upload/avatar") public Result avatar(MultipartFile file,HttpServletRequest req){
+ @PostMapping("/upload/avatar") public Result avatar(@RequestParam("file") MultipartFile file,HttpServletRequest req){
   Saved saved=save(file);phase5.audit(req,"AVATAR_UPLOAD","account",Phase5Service.id(req),null);return Result.success(avatarUrl(saved));
  }
- @PostMapping("/upload/feedback") public Result feedbackImage(MultipartFile file,HttpServletRequest req){
+ @PostMapping("/upload/feedback") public Result feedbackImage(@RequestParam("file") MultipartFile file,HttpServletRequest req){
   if(!"USER".equals(Phase5Service.role(req)))throw new CustomException("403","Community account required");
   Saved saved=save(file);
   Map<String,Object> item=new HashMap<>();item.put("userId",Phase5Service.id(req));item.put("fileName",saved.fileName());item.put("mimeType",saved.mimeType());item.put("sizeBytes",saved.size());
@@ -60,6 +60,14 @@ public class FileController {
   item.put("originalName",name.substring(0,Math.min(name.length(),180)));
   try{files.createAttachment(item);}catch(RuntimeException e){try{Files.deleteIfExists(ROOT.resolve(saved.fileName()));}catch(IOException ignored){}throw e;}
   return Result.success(Map.of("id",item.get("id"),"name",item.get("originalName")));
+ }
+ @DeleteMapping("/feedback/pending/{id}") public Result removePending(@PathVariable int id,HttpServletRequest req){
+  if(!"USER".equals(Phase5Service.role(req)))throw new CustomException("403","Community account required");
+  Map<String,Object> row=phase5.attachment(id,req);
+  if(row.get("feedbackId")!=null)throw new CustomException("400","Attached images cannot be deleted from a submitted case");
+  if(files.deletePending(id,Phase5Service.id(req))!=1)throw new CustomException("404","Image not found");
+  try{Files.deleteIfExists(ROOT.resolve(String.valueOf(row.get("fileName"))));}catch(IOException ignored){}
+  return Result.success();
  }
  private ResponseEntity<byte[]> read(String name,String mime){
   if(name.isBlank() || name.contains("..") || name.contains("/") || name.contains("\\") || name.indexOf(0)>=0)throw new CustomException("400","Invalid file name");
@@ -74,6 +82,8 @@ public class FileController {
   return read(String.valueOf(row.get("fileName")),String.valueOf(row.get("mimeType")));
  }
  @GetMapping("/download/{fileName}") public ResponseEntity<byte[]> download(@PathVariable String fileName){
+  // Feedback images are private even if their randomized filename is disclosed.
+  if(files.privateFilenameExists(fileName)>0)throw new CustomException("403","Private attachment");
   String suffix=fileName.toLowerCase(Locale.ROOT);
   String mime=suffix.endsWith(".png")?"image/png":suffix.endsWith(".jpg") || suffix.endsWith(".jpeg")?"image/jpeg":suffix.endsWith(".webp")?"image/webp":"application/octet-stream";
   return read(fileName,mime);

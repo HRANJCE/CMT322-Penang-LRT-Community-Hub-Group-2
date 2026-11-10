@@ -9,18 +9,19 @@
  <el-button style="margin-top:12px" type="primary" :loading="saving" @click="sendReply">{{t('Send reply / reopen case')}}</el-button></el-dialog>
 </div></template>
 <script setup>
-import { t, enumLabel, content, displayName } from "@/i18n/index.js"
+import { t, enumLabel, content, displayName, language } from "@/i18n/index.js"
 
-import {ref,onMounted,onUnmounted} from 'vue';import {useRoute} from 'vue-router';import AttachmentGallery from '@/components/AttachmentGallery.vue';import LrtMap from '@/components/LrtMap.vue';import request from '@/utils/request.js';import {ElMessage} from 'element-plus'
+import {ref,onMounted,onUnmounted,watch} from 'vue';import {useRoute} from 'vue-router';import AttachmentGallery from '@/components/AttachmentGallery.vue';import LrtMap from '@/components/LrtMap.vue';import request from '@/utils/request.js';import {autoTranslateFeedbackRows} from '@/utils/autoTranslate.js';import {ElMessage} from 'element-plus'
 const records=ref([]),loading=ref(false),visible=ref(false),selected=ref(null),history=ref([]),reply=ref(''),saving=ref(false),route=useRoute()
-async function load(){loading.value=true;try{const r=await request.get('/lrt/feedback/mine');if(r.code==='200')records.value=r.data||[];else ElMessage.error(r.msg)}catch{}finally{loading.value=false}}
-async function open(row){selected.value=row;visible.value=true;history.value=[];try{const r=await request.get('/lrt/feedback/history/'+row.id);if(r.code==='200')history.value=r.data||[]}catch{}}
+async function load(){loading.value=true;try{const r=await request.get('/lrt/feedback/mine');if(r.code==='200'){records.value=r.data||[];void autoTranslateFeedbackRows(records.value)}else ElMessage.error(r.msg)}catch{}finally{loading.value=false}}
+async function open(row){selected.value=row;visible.value=true;history.value=[];try{const r=await request.get('/lrt/feedback/history/'+row.id);if(r.code==='200'){history.value=r.data||[];void autoTranslateFeedbackRows([row],{[row.id]:history.value})}}catch{}}
 async function sendReply(){if(!reply.value.trim())return;saving.value=true
  try{const r=await request.put('/lrt/feedback/reply/'+selected.value.id,{reply:reply.value})
   if(r.code==='200'){ElMessage.success(t('Reply sent'));reply.value='';await load();const next=records.value.find(x=>x.id===selected.value.id);if(next)await open(next)}else ElMessage.error(r.msg)
  }finally{saving.value=false}}
 async function openQuery(){const id=Number(route.query.case);if(id){const row=records.value.find(x=>x.id===id);if(row)await open(row)}}
 async function init(){await load();await openQuery()}
+watch(()=>language.locale,()=>{void autoTranslateFeedbackRows(records.value);if(selected.value&&visible.value)void autoTranslateFeedbackRows([selected.value],{[selected.value.id]:history.value})})
 onMounted(()=>{init();window.addEventListener('lrt322:notification-visit',openQuery)})
 onUnmounted(()=>window.removeEventListener('lrt322:notification-visit',openQuery))
 </script>

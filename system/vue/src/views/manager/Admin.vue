@@ -1,9 +1,9 @@
 <template>
   <div>
-    <div class="card" style="margin-bottom: 5px">
-      <el-input v-model="data.name" prefix-icon="Search" style="width: 240px; margin-right: 10px" :placeholder="t('Search by name')"></el-input>
+    <div class="card manager-toolbar" style="margin-bottom: 5px">
+      <el-input v-model="data.name" prefix-icon="Search" class="manager-search-input" :placeholder="t('Search by name')"></el-input>
       <el-button type="info" plain @click="load">{{t('Search')}}</el-button>
-      <el-button type="warning" plain style="margin: 0 10px" @click="reset">{{t('Reset')}}</el-button>
+      <el-button type="warning" plain  @click="reset">{{t('Reset')}}</el-button>
     </div>
     <div class="card" style="margin-bottom: 5px">
       <el-button type="primary" plain @click="handleAdd">{{t('Add')}}</el-button>
@@ -13,18 +13,18 @@
     <div class="card" style="margin-bottom: 5px">
       <el-table stripe :data="data.tableData" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="username" :label="t('Username')" />
-        <el-table-column prop="avatar" :label="t('Avatar')">
+        <el-table-column prop="username" :label="t('Username')" min-width="145" />
+        <el-table-column prop="avatar" :label="t('Avatar')" width="94">
           <template v-slot="scope">
             <el-image style="width: 40px; height: 40px; border-radius: 50%; display: block" v-if="scope.row.avatar"
                       :src="scope.row.avatar" :preview-src-list="[scope.row.avatar]" preview-teleported></el-image>
           </template>
         </el-table-column>
-        <el-table-column :label="t('Name')"><template #default="{row}">{{displayName(row)}}</template></el-table-column>
-        <el-table-column :label="t('Role')"><template #default="{row}">{{enumLabel(row.role)}}</template></el-table-column>
-        <el-table-column prop="phone" :label="t('Phone')" />
-        <el-table-column prop="email" :label="t('Email')" />
-        <el-table-column :label="t('Actions')" width="100" fixed="right">
+        <el-table-column :label="t('Name')" min-width="160"><template #default="{row}">{{displayName(row)}}</template></el-table-column>
+        <el-table-column :label="t('Role')" min-width="145"><template #default="{row}">{{enumLabel(row.role)}}</template></el-table-column>
+        <el-table-column prop="phone" :label="t('Phone')" min-width="140" />
+        <el-table-column prop="email" :label="t('Email')" min-width="220" />
+        <el-table-column :label="t('Actions')" width="115" fixed="right">
           <template v-slot="scope">
             <el-button type="primary" circle :icon="Edit" @click="handleEdit(scope.row)"></el-button>
             <el-button type="danger" circle :icon="Delete" @click="del(scope.row.id)"></el-button>
@@ -36,8 +36,8 @@
       <el-pagination @current-change="load" background layout="prev, pager, next" :page-size="data.pageSize" v-model:current-page="data.pageNum" :total="data.total" />
     </div>
 
-    <el-dialog :title="t('Administrator information')" v-model="data.formVisible" width="40%" destroy-on-close>
-      <el-form ref="form" :model="data.form" label-width="70px" style="padding: 20px">
+    <el-dialog class="lrt-spacious-dialog" :title="t('Administrator information')" v-model="data.formVisible" width="min(780px,94vw)" destroy-on-close>
+      <el-form ref="form" :model="data.form" label-position="top" style="padding: 20px">
         <el-form-item v-if="!data.form.id" :label="t('Role')"><el-select v-model="data.form.role"><el-option :label="t('Administrator')" value="ADMIN"/><el-option :label="t('Staff')" value="STAFF"/></el-select></el-form-item>
         <el-form-item prop="username" :label="t('Username')">
           <el-input v-model="data.form.username" :placeholder="t('Enter username')"></el-input>
@@ -83,9 +83,10 @@ import {reactive} from "vue";
 import request from "@/utils/request.js";
 import {ElMessage, ElMessageBox} from "element-plus";
 import {Delete, Edit} from "@element-plus/icons-vue";
+import { getSessionUser } from "@/utils/authSession.js";
 
 const baseUrl = import.meta.env.VITE_BASE_URL
-const uploadHeaders={token:JSON.parse(localStorage.getItem('xm-user')||'{}').token||''}
+const uploadHeaders={token:getSessionUser().token||''}
 
 const data = reactive({
   formVisible: false,
@@ -143,6 +144,12 @@ const update = () => {
 }
 
 const save = () => {
+  const email = String(data.form.email || '').trim()
+  const phone = String(data.form.phone || '').trim()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^[0-9()+.\s-]{6,32}$/.test(phone) || phone.replace(/\D/g,'').length < 6) {
+    ElMessage.warning(t('Enter a valid email and phone'))
+    return
+  }
   data.form.id ? update() : add()
 }
 

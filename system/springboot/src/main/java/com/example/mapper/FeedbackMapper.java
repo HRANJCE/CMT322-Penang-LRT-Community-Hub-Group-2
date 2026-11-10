@@ -2,6 +2,11 @@ package com.example.mapper;
 import org.apache.ibatis.annotations.*;
 import java.util.*;
 public interface FeedbackMapper {
+ @Select("SELECT f.id, f.user_id AS userId, f.title, f.location, f.description, f.staff_reply AS staffReply, " +
+  "COALESCE(fl.author_locale,'en') AS contentLang, COALESCE(fl.reply_locale,'en') AS replyLang " +
+  "FROM community_feedback f LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id WHERE f.id=#{id}")
+ Map<String,Object> translationSource(@Param("id") int id);
+
  @Insert("INSERT INTO community_feedback(user_id,construction_id,title,category,location,description,status) VALUES(#{userId},#{constructionId},#{title},#{category},#{location},#{description},'SUBMITTED')")
  @Options(useGeneratedKeys=true,keyProperty="id") int create(Map<String,Object> input);
  @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id WHERE f.user_id=#{userId} ORDER BY f.id DESC")
