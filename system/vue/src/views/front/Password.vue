@@ -1,4 +1,7 @@
-<template><Password /></template>
+<template>
+  <Password />
+</template>
 <script setup>
-import Password from '@/views/manager/Password.vue'
+import Password from '@/views/manager/Password.vue';
+
 </script>

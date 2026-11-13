@@ -1,5 +1,0 @@
-/* Language control layout additions. Does not replace existing LRT styles. */
-.lrt-account { gap:8px; flex-wrap:wrap; }
-.auth-lang { display:flex; justify-content:flex-end; margin-bottom:10px; }
-.manager-header-right .lrt-language-select { margin-right:10px; }
-@media(max-width:950px) { .lrt-account { gap:6px; } .lrt-language-select { width:112px; } }

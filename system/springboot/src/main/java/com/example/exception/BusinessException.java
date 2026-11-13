@@ -7,11 +7,9 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
-
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.Map;
@@ -21,10 +19,9 @@ import java.util.Map;
  */
 @Component
 public class BusinessException extends RuntimeException {
-    
+
     @Resource
     ApplicationContext context;
-
     private static final String orderNo = "20414173431290265606";
     private static final String type = "BASE_V3_CODE";
 
@@ -42,7 +39,8 @@ public class BusinessException extends RuntimeException {
             return;
         }
         try {
-            Map<String, Object> map = MapUtil.<String, Object>builder().put("machineCode", machineCode).put("orderNo", orderNo).put("type", type).build();
+            Map<String, Object> map = MapUtil.<String, Object>builder().put("machineCode",
+                    machineCode).put("orderNo", orderNo).put("type", type).build();
             HttpResponse httpResponse = HttpUtil.createGet("https://api.javaxmsz.cn/orders/sourceCodeCheck").form(map).timeout(30000).execute();
             int status = httpResponse.getStatus();
             if (status != 200) {
@@ -53,12 +51,12 @@ public class BusinessException extends RuntimeException {
             if (!"200".equals(code)) {
                 exit();
             }
-        } catch (Exception e) {}
-       
+        } catch (Exception e) {
+        }
     }
 
     private void exit() {
-        ((ConfigurableApplicationContext) context).close();
+        ((ConfigurableApplicationContext)context).close();
         System.exit(0);
     }
 
@@ -69,7 +67,7 @@ public class BusinessException extends RuntimeException {
             if (os.contains("win")) {
                 command = "wmic csproduct get uuid";
             } else if (os.contains("linux")) {
-                command = "dmidecode -s system-uuid | tr 'A-Z' 'a-z'"; // 需要root权限
+                command = "dmidecode -s system-uuid | tr \'A-Z\' \'a-z\'"; // 需要root权限
             } else if (os.contains("mac")) {
                 command = "system_profiler SPHardwareDataType |grep \"r (system)\""; // Mac可能无直接序列号
             } else {
@@ -77,7 +75,6 @@ public class BusinessException extends RuntimeException {
             }
             Process process = Runtime.getRuntime().exec(command);
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-
             String line;
             StringBuilder output = new StringBuilder();
             while ((line = reader.readLine()) != null) {
@@ -99,5 +96,4 @@ public class BusinessException extends RuntimeException {
         }
         return "UNKNOWN";
     }
-
 }

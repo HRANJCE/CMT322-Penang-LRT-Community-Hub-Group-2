@@ -15,7 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
 import java.util.Date;
 
 /**
@@ -27,7 +26,6 @@ public class TokenUtils {
 
     @Resource
     private AdminService adminService;
-
     private static AdminService staticAdminService;
 
     @PostConstruct
@@ -40,9 +38,9 @@ public class TokenUtils {
      */
     public static String createToken(String data, String sign) {
         // audience是存储数据的一个媒介  存储用户ID和用户的角色  1-ADMIN
-        return JWT.create().withAudience(data)
-                .withExpiresAt(DateUtil.offsetDay(new Date(), 1)) // 设置过期时间1天后
-                .sign(Algorithm.HMAC256(sign));
+        // 设置过期时间1天后
+        return JWT.create().withAudience(data).withExpiresAt(DateUtil.offsetDay(new Date(),
+                1)).sign(Algorithm.HMAC256(sign));
     }
 
     /**
@@ -50,7 +48,7 @@ public class TokenUtils {
      */
     public static Account getCurrentUser() {
         try {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request = ((ServletRequestAttributes)RequestContextHolder.getRequestAttributes()).getRequest();
             String token = request.getHeader(Constants.TOKEN);
             String audience = JWT.decode(token).getAudience().get(0);
             String[] userRole = audience.split("-");
@@ -64,5 +62,4 @@ public class TokenUtils {
         }
         return null;
     }
-
 }

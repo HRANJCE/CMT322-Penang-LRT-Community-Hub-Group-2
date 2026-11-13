@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/lrt/map")
 public class FeedbackMapController {
-    @Resource private FeedbackMapMapper mapper;
+
+    @Resource
+    private FeedbackMapMapper mapper;
 
     @GetMapping("/public")
     public Result listPublicPins() {

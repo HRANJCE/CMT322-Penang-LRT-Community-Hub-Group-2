@@ -1,13 +1,11 @@
 package com.example.common;
 
 public class Result {
-
     private String code;
     private String msg;
     private Object data;
 
     public Result() {
-
     }
 
     public static Result success() {

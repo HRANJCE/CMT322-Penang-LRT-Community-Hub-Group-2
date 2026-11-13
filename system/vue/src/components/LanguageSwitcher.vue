@@ -7,8 +7,6 @@
   </el-select>
 </template>
 <script setup>
-import { language, setLanguage, t } from '@/i18n/index.js'
+import { language, setLanguage, t } from '@/i18n/index.js';
+
 </script>
-<style scoped>
-.lrt-language-select { width: 132px; min-width: 110px; }
-</style>

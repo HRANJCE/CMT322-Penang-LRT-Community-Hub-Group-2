@@ -1,4 +1,5 @@
 package com.example.controller;
+
 import com.example.common.Result;
 import com.example.entity.Account;
 import com.example.service.AdminService;
@@ -11,52 +12,128 @@ import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
+
 @RestController
 public class WebController {
- @Resource private AdminService adminService;
- @Resource private CommunityUserService communityUserService;
- @Resource private PasswordResetService reset;
- @Resource private Phase5Service phase5;
- @GetMapping("/") public Result hello(){return Result.success("LRT Community Hub API");}
- @PostMapping("/login") public Result login(@RequestBody Account account){
-   if(Set.of("ADMIN","STAFF").contains(account.getRole()==null?"":account.getRole())) {
-      Admin admin=adminService.login(account);
-      if(!account.getRole().equals(admin.getRole()))throw new CustomException("401","Incorrect account type");
-      Map<String,Object> safe=new LinkedHashMap<>();
-      safe.put("id",admin.getId());safe.put("username",admin.getUsername());safe.put("name",admin.getName());
-      safe.put("role",admin.getRole());safe.put("avatar",admin.getAvatar());safe.put("token",admin.getToken());
-      return Result.success(safe);
-   }
-   if("USER".equals(account.getRole())) return Result.success(communityUserService.login(account.getUsername(),account.getPassword()));
-   return Result.error("400","Choose an account role");
- }
- @PostMapping("/register") public Result register(@RequestBody Map<String,Object> input){communityUserService.register(input);return Result.success();}
- @GetMapping("/account/profile") public Result profile(HttpServletRequest req){
-   String role=Phase5Service.role(req);int id=Phase5Service.id(req);
-   if("USER".equals(role))return Result.success(communityUserService.publicProfile(id));
-   Admin row=adminService.selectById(id);if(row==null)throw new CustomException("404","Account not found");row.setPassword(null);return Result.success(row);
- }
- @PutMapping("/account/profile") public Result profileUpdate(@RequestBody Map<String,Object> body,HttpServletRequest req){
-   String role=Phase5Service.role(req);int id=Phase5Service.id(req);
-   if("USER".equals(role)){
-     Map<String,Object> data=communityUserService.updateProfile(id,body);phase5.audit(req,"PROFILE_UPDATE","community_user",id,null);return Result.success(data);
-   }
-   Admin row=new Admin();row.setId(id);row.setName(CommunityUserService.str(body.get("name")));row.setPhone(CommunityUserService.str(body.get("phone")));row.setEmail(CommunityUserService.str(body.get("email")));row.setAvatar(CommunityUserService.str(body.get("avatar")));
-   if(row.getName().isBlank() || row.getName().length()>80 || row.getPhone().length()>32 || row.getEmail().length()>120 || (!row.getEmail().isBlank()&&!row.getEmail().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$")))throw new CustomException("400","Invalid profile");
-   adminService.updateById(row);phase5.audit(req,"PROFILE_UPDATE","admin",id,null);
-   Admin saved=adminService.selectById(id);saved.setPassword(null);return Result.success(saved);
- }
- @PutMapping("/updatePassword") public Result updatePassword(@RequestBody Account account,HttpServletRequest request){
-   String role=Phase5Service.role(request);int id=Phase5Service.id(request);
-   if("USER".equals(role))communityUserService.changePassword(id,account.getPassword(),account.getNewPassword());
-   else if(Set.of("ADMIN","STAFF").contains(role)){
-    Admin me=adminService.selectById(id);
-    if(me==null)throw new CustomException("404","Account not found");
-    account.setUsername(me.getUsername());account.setRole(role);adminService.updatePassword(account);
-   }else throw new CustomException("403","Unsupported role");
-   phase5.audit(request,"PASSWORD_CHANGE",role.equals("USER")?"community_user":"admin",id,null);
-   return Result.success();
- }
- @PostMapping("/auth/password-reset/verify") public Result resetVerify(@RequestBody Map<String,Object> body, HttpServletRequest request){return Result.success(Map.of("resetToken",reset.verify(body,request.getRemoteAddr()),"expiresInSeconds",300));}
- @PostMapping("/auth/password-reset/confirm") public Result resetConfirm(@RequestBody Map<String,Object> body){reset.confirm(body);return Result.success();}
+
+    @Resource
+    private AdminService adminService;
+
+    @Resource
+    private CommunityUserService communityUserService;
+
+    @Resource
+    private PasswordResetService reset;
+
+    @Resource
+    private Phase5Service phase5;
+
+    @GetMapping("/")
+    public Result hello() {
+        return Result.success("LRT Community Hub API");
+    }
+
+    @PostMapping("/login")
+    public Result login(@RequestBody
+    Account account) {
+        if (Set.of("ADMIN", "STAFF").contains(account.getRole() == null ? "" : account.getRole())) {
+            Admin admin = adminService.login(account);
+            if (!account.getRole().equals(admin.getRole())) {
+                throw new CustomException("401", "Incorrect account type");
+            }
+            Map<String, Object> safe = new LinkedHashMap<>();
+            safe.put("id", admin.getId());
+            safe.put("username", admin.getUsername());
+            safe.put("name", admin.getName());
+            safe.put("role", admin.getRole());
+            safe.put("avatar", admin.getAvatar());
+            safe.put("token", admin.getToken());
+            return Result.success(safe);
+        }
+        if ("USER".equals(account.getRole())) {
+            return Result.success(communityUserService.login(account.getUsername(), account.getPassword()));
+        }
+        return Result.error("400", "Choose an account role");
+    }
+
+    @PostMapping("/register")
+    public Result register(@RequestBody Map<String, Object> input) {
+        communityUserService.register(input);
+        return Result.success();
+    }
+
+    @GetMapping("/account/profile")
+    public Result profile(HttpServletRequest req) {
+        String role = Phase5Service.role(req);
+        int id = Phase5Service.id(req);
+        if ("USER".equals(role)) {
+            return Result.success(communityUserService.publicProfile(id));
+        }
+        Admin row = adminService.selectById(id);
+        if (row == null) {
+            throw new CustomException("404", "Account not found");
+        }
+        row.setPassword(null);
+        return Result.success(row);
+    }
+
+    @PutMapping("/account/profile")
+    public Result profileUpdate(@RequestBody Map<String, Object> body, HttpServletRequest req) {
+        String role = Phase5Service.role(req);
+        int id = Phase5Service.id(req);
+        if ("USER".equals(role)) {
+            Map<String, Object> data = communityUserService.updateProfile(id, body);
+            phase5.audit(req, "PROFILE_UPDATE", "community_user", id, null);
+            return Result.success(data);
+        }
+        Admin row = new Admin();
+        row.setId(id);
+        row.setName(CommunityUserService.str(body.get("name")));
+        row.setPhone(CommunityUserService.str(body.get("phone")));
+        row.setEmail(CommunityUserService.str(body.get("email")));
+        row.setAvatar(CommunityUserService.str(body.get("avatar")));
+        if (row.getName().isBlank() || row.getName().length() > 80 || row.getPhone().length() > 32 ||
+                row.getEmail().length() > 120 || (!row.getEmail().isBlank() &&
+                !row.getEmail().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$"))) {
+            throw new CustomException("400", "Invalid profile");
+        }
+        adminService.updateById(row);
+        phase5.audit(req, "PROFILE_UPDATE", "admin", id, null);
+        Admin saved = adminService.selectById(id);
+        saved.setPassword(null);
+        return Result.success(saved);
+    }
+
+    @PutMapping("/updatePassword")
+    public Result updatePassword(@RequestBody
+    Account account, HttpServletRequest request) {
+        String role = Phase5Service.role(request);
+        int id = Phase5Service.id(request);
+        if ("USER".equals(role)) communityUserService.changePassword(id, account.getPassword(),
+                account.getNewPassword()); else if (Set.of("ADMIN", "STAFF").contains(role)) {
+            Admin me = adminService.selectById(id);
+            if (me == null) {
+                throw new CustomException("404", "Account not found");
+            }
+            account.setUsername(me.getUsername());
+            account.setRole(role);
+            adminService.updatePassword(account);
+        } else {
+            throw new CustomException("403", "Unsupported role");
+        }
+        phase5.audit(request, "PASSWORD_CHANGE", role.equals("USER") ? "community_user" : "admin", id, null);
+        return Result.success();
+    }
+
+    @PostMapping("/auth/password-reset/verify")
+    public Result resetVerify(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        return Result.success(Map.of("resetToken", reset.verify(body, request.getRemoteAddr()),
+                "expiresInSeconds", 300));
+    }
+
+    @PostMapping("/auth/password-reset/confirm")
+    public Result resetConfirm(@RequestBody Map<String, Object> body) {
+        reset.confirm(body);
+        return Result.success();
+    }
 }

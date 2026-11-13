@@ -1,21 +1,396 @@
+/* Shared foundation, UI components and utilities. */
+/* Theme tokens */
+/* CMT322 visual tokens. Define common values once; avoid per-page overrides. */
+:root {
+  --lrt-color-primary: #075a9d;
+  --lrt-color-muted: #64748b;
+  --lrt-color-outline: #d9e3ee;
+  --lrt-color-surface: #fff;
+  --lrt-radius-small: 8px;
+  --lrt-radius-medium: 14px;
+}
+
+
+/* Global page defaults */
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
-
 body {
-    margin: 0;
-    padding: 0;
-    color: #333;
-    font-size: 14px;
+  margin: 0;
+  padding: 0;
+  color: #333;
+  font-size: 14px;
 }
-
 a {
-    text-decoration: none;
+  text-decoration: none;
+}
+.card {
+  background-color: #fff;
+  border-radius: 5px;
+  padding: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,.1);
+}
+/* Read-only information is not an input area. Retain selectable/copyable text. */
+.lrt-site, .manager-container, .lrt-auth-page,
+.el-dialog__body, .el-drawer__body, .el-table__body-wrapper,
+.lrt-site .el-card, .manager-container .el-card {
+  cursor: default;
+  caret-color: transparent;
+}
+/* Actual text controls must retain the I-beam and visible insertion caret. */
+input:not([disabled]):not([readonly]), textarea:not([disabled]):not([readonly]),
+[contenteditable="true"], [role="textbox"],
+.el-input__inner:not([disabled]):not([readonly]), .el-textarea__inner:not([disabled]):not([readonly]) {
+  cursor: text;
+  caret-color: auto;
+}
+/* Real actions should remain obviously clickable. */
+a[href], button:not(:disabled), [role="button"]:not([aria-disabled="true"]),
+.el-button:not(.is-disabled), .el-select, .el-checkbox, .el-radio,
+.el-pagination button:not(:disabled), .el-table__row .el-button {
+  cursor: pointer;
+}
+/* Read-only/disabled fields must not look editable; dropdowns remain clickable. */
+input[readonly], textarea[readonly], input:disabled, textarea:disabled {
+  cursor: default;
+  caret-color: transparent;
+}
+.el-select input[readonly] {
+  cursor: pointer;
+}
+.el-upload, .el-dropdown, .el-menu-item:not(.is-disabled) {
+  cursor: pointer;
 }
 
-.card {
-    background-color: #fff;
-    border-radius: 5px;
-    padding: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,.1);
+
+/* Shared UI components: map, upload, language selector, etc. */
+/* Shared component styles. Page components should not declare local <style> blocks.
+   The selectors below are bound to named components, so they do not affect unrelated pages. */
+/* components/AttachmentGallery.vue */
+.case-gallery {
+  margin: 15px 0;
 }
+.case-gallery-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.case-gallery-grid a {
+  display: grid;
+  gap: 4px;
+  width: 128px;
+  word-break: break-all;
+  font-size: 12px;
+}
+.case-gallery-grid img {
+  height: 100px;
+  width: 128px;
+  object-fit: cover;
+  border: 1px solid var(--lrt-color-outline);
+  border-radius: 8px;
+}
+/* components/LanguageSwitcher.vue */
+.lrt-language-select {
+  width: 132px;
+  min-width: 110px;
+}
+/* components/LrtMap.vue */
+.lrt-map-shell {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #e9f3f7;
+  border: 1px solid #d7e6ee;
+  box-shadow: 0 15px 45px rgba(7,36,58,.15);
+  isolation: isolate;
+  color: #1a3450;
+}
+.lrt-map-toolbar {
+  height: 47px;
+  padding: 0 13px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+.lrt-map-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.lrt-map-title small {
+  color: #7290a3;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.lrt-map-pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0e99b1;
+  flex: none;
+}
+.lrt-map-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.lrt-map-style {
+  font-size: 11px;
+  padding: 4px 7px;
+  max-width: 118px;
+  border: 1px solid #d9e3eb;
+  background: #fff;
+  border-radius: 7px;
+  color: #14587d;
+  height: 29px;
+  cursor: pointer;
+}
+.lrt-map-tool {
+  border: 1px solid #d9e3eb;
+  background: white;
+  border-radius: 7px;
+  min-width: 29px;
+  height: 29px;
+  padding: 0 7px;
+  font-size: 18px;
+  cursor: pointer;
+  color: #14587d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lrt-map-tool:hover {
+  background: #ebf7fd;
+}
+.lrt-map-canvas {
+  width: 100%;
+  min-height: 180px;
+  z-index: 1;
+  background: #dde9ef;
+}
+.lrt-map-message {
+  position: absolute;
+  inset: 47px 0 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf2f6ec;
+  color: #56728b;
+  padding: 22px;
+  text-align: center;
+  font-size: 13px;
+}
+.lrt-map-bottom {
+  position: absolute;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: 96%;
+  border-radius: 30px;
+  padding: 8px 11px;
+  box-shadow: 0 5px 22px #1f405055;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #3a6076;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.lrt-map-bottom button {
+  border: 0;
+  border-radius: 22px;
+  padding: 6px 10px;
+  background: #126f9d;
+  color: white;
+  cursor: pointer;
+  font-size: 11px;
+}
+.lrt-map-expanded {
+  position: fixed!important;
+  inset: 3vh 3vw!important;
+  z-index: 4000!important;
+  border-radius: 17px!important;
+  overflow: hidden;
+}
+.lrt-map-expanded .lrt-map-toolbar {
+  border-radius: 17px 17px 0 0;
+}
+.lrt-map-expanded .lrt-map-canvas {
+  height: calc(100% - 47px)!important;
+  border-radius: 0 0 17px 17px;
+}
+.lrt-map-shell .lrt-map-popup b {
+  font-size: 12px;
+  line-height: 1.4;
+  display: block;
+}
+.lrt-map-shell .lrt-map-popup p {
+  font-size: 11px;
+  margin: 6px 0!important;
+  color: #406175!important;
+}
+.lrt-map-shell .lrt-map-popup small {
+  font-size: 10px;
+  color: #667e8b;
+}
+@media(max-width:720px) {
+  .lrt-map-title small {
+    display: none;
+  }
+  .lrt-map-style {
+    max-width: 88px;
+  }
+  .lrt-map-expanded {
+    inset: 2vh 2vw!important;
+  }
+  .lrt-map-bottom {
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+/* components/ProfileForm.vue */
+.recovery-contact-tip {
+  font-size: 13px;
+  color: #667a8d;
+  margin: -4px 0 18px 125px;
+  line-height: 1.65;
+}
+@media(max-width:600px) {
+  .recovery-contact-tip {
+    margin-left: 0;
+  }
+}
+
+
+/* Reusable utilities */
+/* Reusable layout utilities. These replace former static Vue style= attributes.
+   Important flags maintain inline-style precedence while preserving existing layouts. */
+.u-full-width {
+  width: 100% !important;
+}
+.u-mb-xs {
+  margin-bottom: 5px !important;
+}
+.u-pre-wrap {
+  white-space: pre-wrap !important;
+}
+.u-mt-18 {
+  margin-top: 18px !important;
+}
+.u-p-20 {
+  padding: 20px !important;
+}
+.u-p-22 {
+  padding: 22px !important;
+}
+.u-form-submit {
+  width: 100% !important;
+  margin: 12px 0 0 !important;
+}
+.u-text-center {
+  text-align: center !important;
+}
+.u-inline-center {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.u-mt-16 {
+  margin-top: 16px !important;
+}
+.u-notification-item {
+  margin-bottom: 9px !important;
+  cursor: pointer !important;
+}
+.u-space-between {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.u-muted-paragraph {
+  margin: 8px 0 !important;
+  color: var(--lrt-color-muted) !important;
+}
+.u-profile-panel {
+  max-width: 660px !important;
+  margin: 20px auto !important;
+  padding: 24px !important;
+}
+.u-pt-18 {
+  padding-top: 18px !important;
+}
+.u-avatar-large {
+  height: 85px !important;
+  width: 85px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+.u-mb-18 {
+  margin-bottom: 18px !important;
+}
+.u-mt-12 {
+  margin-top: 12px !important;
+}
+.u-mb-20 {
+  margin-bottom: 20px !important;
+}
+.u-preview-image {
+  max-width: 100% !important;
+  max-height: 70vh !important;
+  display: block !important;
+  margin: auto !important;
+  object-fit: contain !important;
+}
+.u-max-w-360 {
+  max-width: 360px !important;
+}
+.u-max-w-270 {
+  max-width: 270px !important;
+}
+.u-mb-16 {
+  margin-bottom: 16px !important;
+}
+.u-password-panel {
+  max-width: 600px !important;
+  padding: 25px !important;
+  margin: 20px auto !important;
+}
+.u-p-24 {
+  padding: 24px !important;
+}
+.u-muted-strip {
+  padding: 8px 20px !important;
+  color: var(--lrt-color-muted) !important;
+}
+.u-avatar-small {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+.u-dashboard-intro {
+  margin-bottom: 16px !important;
+  padding: 24px !important;
+}
+.u-dashboard-recent {
+  padding: 24px !important;
+  margin-top: 16px !important;
+}
+.u-my-16 {
+  margin: 16px 0 !important;
+}
+.u-muted-note {
+  color: var(--lrt-color-muted) !important;
+  margin-bottom: 12px !important;
+}
+

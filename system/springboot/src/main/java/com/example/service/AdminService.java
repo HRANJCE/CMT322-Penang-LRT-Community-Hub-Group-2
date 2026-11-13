@@ -13,7 +13,6 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -23,7 +22,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @Service
 public class AdminService {
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-    private boolean matches(String raw,String stored){return stored != null && (stored.startsWith("$2") ? encoder.matches(raw,stored) : stored.equals(raw));}
+
+    private boolean matches(String raw, String stored) {
+        return stored != null && (stored.startsWith("$2") ? encoder.matches(raw, stored) : stored.equals(raw));
+    }
 
     @Resource
     private AdminMapper adminMapper;
@@ -39,18 +41,29 @@ public class AdminService {
         if (ObjectUtil.isEmpty(admin.getName())) {
             admin.setName(admin.getUsername());
         }
-        if(!"STAFF".equals(admin.getRole()))admin.setRole(RoleEnum.ADMIN.name());
-        if(admin.getEmail()==null || !admin.getEmail().trim().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$") || admin.getEmail().length()>120 ||
-           admin.getPhone()==null || admin.getPhone().length()>32 || !admin.getPhone().replaceAll("[^0-9]", "").matches("[0-9]{6,20}"))
+        if (!"STAFF".equals(admin.getRole())) {
+            admin.setRole(RoleEnum.ADMIN.name());
+        }
+        if (admin.getEmail() == null || !admin.getEmail().trim().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$") ||
+                admin.getEmail().length() > 120 || admin.getPhone() == null ||
+                admin.getPhone().length() > 32 ||
+                !admin.getPhone().replaceAll("[^0-9]", "").matches("[0-9]{6,20}")) {
             throw new CustomException("400", "Valid email and phone are required");
-        if(admin.getPassword().length()<8) throw new CustomException("400", "Password must contain at least 8 characters");
+        }
+        if (admin.getPassword().length() < 8) {
+            throw new CustomException("400", "Password must contain at least 8 characters");
+        }
         admin.setPassword(encoder.encode(admin.getPassword()));
         adminMapper.insert(admin);
     }
 
     public void updateById(Admin admin) {
-        if(admin.getId()==null || adminMapper.selectById(admin.getId())==null) throw new CustomException("404","Account not found");
-        admin.setPassword(null);admin.setRole(null);admin.setUsername(null);
+        if (admin.getId() == null || adminMapper.selectById(admin.getId()) == null) {
+            throw new CustomException("404", "Account not found");
+        }
+        admin.setPassword(null);
+        admin.setRole(null);
+        admin.setUsername(null);
         adminMapper.updateById(admin);
     }
 
@@ -101,10 +114,12 @@ public class AdminService {
     }
 
     public void resetPassword(int id, String role, String newPassword) {
-        if(newPassword==null || newPassword.length()<8 || newPassword.length()>72)
+        if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 72) {
             throw new CustomException("400", "Invalid new password");
-        if(adminMapper.resetPassword(id,role,encoder.encode(newPassword))!=1)
+        }
+        if (adminMapper.resetPassword(id, role, encoder.encode(newPassword)) != 1) {
             throw new CustomException("404", "Account not found");
+        }
     }
 
     /**
@@ -118,9 +133,11 @@ public class AdminService {
         if (!matches(account.getPassword(), dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.PARAM_PASSWORD_ERROR);
         }
-        if(account.getNewPassword()==null || account.getNewPassword().length()<8 || account.getNewPassword().length()>72) throw new CustomException("400","New password must have at least 8 characters");
+        if (account.getNewPassword() == null || account.getNewPassword().length() < 8 ||
+                account.getNewPassword().length() > 72) {
+            throw new CustomException("400", "New password must have at least 8 characters");
+        }
         dbAdmin.setPassword(encoder.encode(account.getNewPassword()));
         adminMapper.updateById(dbAdmin);
     }
-
 }

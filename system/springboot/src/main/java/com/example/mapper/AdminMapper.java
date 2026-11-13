@@ -4,7 +4,6 @@ import com.example.entity.Admin;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 
 public interface AdminMapper {
@@ -25,5 +24,4 @@ public interface AdminMapper {
 
     @Update("UPDATE `admin` SET password=#{password} WHERE id=#{id} AND role=#{role}")
     int resetPassword(@Param("id") int id, @Param("role") String role, @Param("password") String password);
-
 }

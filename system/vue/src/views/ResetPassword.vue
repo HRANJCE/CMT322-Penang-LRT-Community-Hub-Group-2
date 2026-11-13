@@ -1,4 +1,7 @@
-<template><ForgotPassword /></template>
+<template>
+  <ForgotPassword />
+</template>
 <script setup>
-import ForgotPassword from './ForgotPassword.vue'
+import ForgotPassword from './ForgotPassword.vue';
+
 </script>

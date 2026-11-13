@@ -10,11 +10,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @ControllerAdvice("com.example.controller")
 public class GlobalExceptionHandler {
-
     private static final Log log = LogFactory.get();
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    @ResponseBody
+    @ResponseBody // 返回json串
     public Result uploadTooLarge(MaxUploadSizeExceededException e) {
         return Result.error("400", "Image must be under 5 MB");
     }
@@ -22,14 +21,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseBody // 返回json串
     public Result error(Exception e) {
+        //         log.error("异常信息：", e);
         log.error("异常信息：", e);
         return Result.error();
     }
 
     @ExceptionHandler(CustomException.class)
-    @ResponseBody // 返回json串
+    @ResponseBody
     public Result error(CustomException e) {
-//        log.error("异常信息：", e);
         return Result.error(e.getCode(), e.getMsg());
     }
 }

@@ -8,10 +8,12 @@ import org.springframework.util.unit.DataSize;
 
 @Configuration
 public class FeedbackUploadConfig {
- @Bean public MultipartConfigElement multipartConfigElement(){
-  MultipartConfigFactory settings=new MultipartConfigFactory();
-  settings.setMaxFileSize(DataSize.ofMegabytes(5));
-  settings.setMaxRequestSize(DataSize.ofMegabytes(26));
-  return settings.createMultipartConfig();
- }
+
+    @Bean
+    public MultipartConfigElement multipartConfigElement() {
+        MultipartConfigFactory settings = new MultipartConfigFactory();
+        settings.setMaxFileSize(DataSize.ofMegabytes(5));
+        settings.setMaxRequestSize(DataSize.ofMegabytes(26));
+        return settings.createMultipartConfig();
+    }
 }

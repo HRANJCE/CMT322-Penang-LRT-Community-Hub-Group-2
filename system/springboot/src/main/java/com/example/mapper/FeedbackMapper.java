@@ -1,50 +1,94 @@
 package com.example.mapper;
+
 import org.apache.ibatis.annotations.*;
 import java.util.*;
+
 public interface FeedbackMapper {
- @Select("SELECT f.id, f.user_id AS userId, f.title, f.location, f.description, f.staff_reply AS staffReply, " +
-  "COALESCE(fl.author_locale,'en') AS contentLang, COALESCE(fl.reply_locale,'en') AS replyLang " +
-  "FROM community_feedback f LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id WHERE f.id=#{id}")
- Map<String,Object> translationSource(@Param("id") int id);
 
- @Insert("INSERT INTO community_feedback(user_id,construction_id,title,category,location,description,status) VALUES(#{userId},#{constructionId},#{title},#{category},#{location},#{description},'SUBMITTED')")
- @Options(useGeneratedKeys=true,keyProperty="id") int create(Map<String,Object> input);
- @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id WHERE f.user_id=#{userId} ORDER BY f.id DESC")
- List<Map<String,Object>> mine(@Param("userId") int userId);
- @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id ORDER BY f.id DESC")
- List<Map<String,Object>> adminList();
- @Select("SELECT id,user_id AS userId,status FROM community_feedback WHERE id=#{id}")
- Map<String,Object> byId(@Param("id") int id);
- @Update("UPDATE community_feedback SET status=#{status},staff_reply=#{reply} WHERE id=#{id}")
- int changeStatus(@Param("id") int id,@Param("status") String status,@Param("reply") String reply);
- @Insert("INSERT INTO feedback_history(feedback_id,old_status,new_status,note,operator_role) VALUES(#{feedbackId},#{oldStatus},#{newStatus},#{note},#{operatorRole})")
- @Options(useGeneratedKeys=true,keyProperty="id")
- int log(Map<String,Object> event);
- @Select("SELECT h.id,h.old_status AS oldStatus,h.new_status AS newStatus,h.note,h.operator_role AS operatorRole,DATE_FORMAT(h.created_at,'%Y-%m-%d %H:%i') AS createdAt,COALESCE(hl.note_locale,'en') AS noteLang FROM feedback_history h LEFT JOIN feedback_history_locale hl ON hl.history_id=h.id WHERE h.feedback_id=#{id} ORDER BY h.id ASC")
- List<Map<String,Object>> history(@Param("id") int id);
+    @Select("SELECT f.id, f.user_id AS userId, f.title, f.location, f.description, f.staff_reply"
+            + " AS staffReply, COALESCE(fl.author_locale,'en') AS contentLang, COALESCE("
+            + "fl.reply_locale,'en') AS replyLang FROM community_feedback f LEFT JOIN "
+            + "feedback_locale fl ON fl.feedback_id=f.id WHERE f.id=#{id}")
+    Map<String, Object> translationSource(@Param("id") int id);
 
- @Update("UPDATE community_feedback SET status=#{status} WHERE id=#{id}")
- int reopen(@Param("id") int id,@Param("status") String status);
- @Select("""
- <script>
- SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,
- DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
- c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap
- FROM community_feedback f JOIN community_user c ON c.id=f.user_id
- LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id
- <where><if test="status != null and status != ''">AND f.status=#{status}</if>
- <if test="category != null and category != ''">AND f.category=#{category}</if>
- <if test="keyword != null and keyword != ''">AND (f.title LIKE CONCAT('%',#{keyword},'%') OR f.location LIKE CONCAT('%',#{keyword},'%') OR c.name LIKE CONCAT('%',#{keyword},'%') OR CAST(f.id AS CHAR)=#{keyword})</if></where>
- ORDER BY f.id DESC LIMIT #{limit} OFFSET #{offset}
- </script>
- """) List<Map<String,Object>> filtered(@Param("status") String status,@Param("category") String category,@Param("keyword") String keyword,@Param("limit") int limit,@Param("offset") int offset);
- @Select("""
- <script>SELECT COUNT(*) FROM community_feedback f JOIN community_user c ON c.id=f.user_id
- <where><if test="status != null and status != ''">AND f.status=#{status}</if>
- <if test="category != null and category != ''">AND f.category=#{category}</if>
- <if test="keyword != null and keyword != ''">AND (f.title LIKE CONCAT('%',#{keyword},'%') OR f.location LIKE CONCAT('%',#{keyword},'%') OR c.name LIKE CONCAT('%',#{keyword},'%') OR CAST(f.id AS CHAR)=#{keyword})</if></where>
- </script>
- """) int filteredCount(@Param("status") String status,@Param("category") String category,@Param("keyword") String keyword);
- @Select("SELECT COUNT(*) FROM community_feedback") int total();
- @Select("SELECT COUNT(*) FROM community_feedback WHERE status NOT IN ('RESOLVED','CLOSED')") int pending();
+    @Insert("INSERT INTO community_feedback(user_id,construction_id,title,category,location,"
+            + "description,status) VALUES(#{userId},#{constructionId},#{title},#{category},"
+            + "#{location},#{description},'SUBMITTED')")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int create(Map<String, Object> input);
+
+    @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,"
+            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,"
+            + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
+            + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
+            + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
+            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN "
+            + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
+            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id WHERE "
+            + "f.user_id=#{userId} ORDER BY f.id DESC")
+    List<Map<String, Object>> mine(@Param("userId") int userId);
+
+    @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,"
+            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,"
+            + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
+            + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
+            + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
+            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN "
+            + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
+            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id ORDER BY "
+            + "f.id DESC")
+    List<Map<String, Object>> adminList();
+
+    @Select("SELECT id,user_id AS userId,status FROM community_feedback WHERE id=#{id}")
+    Map<String, Object> byId(@Param("id") int id);
+
+    @Update("UPDATE community_feedback SET status=#{status},staff_reply=#{reply} WHERE id=#{id}")
+    int changeStatus(@Param("id") int id, @Param("status") String status, @Param("reply") String reply);
+
+    @Insert("INSERT INTO feedback_history(feedback_id,old_status,new_status,note,operator_role) "
+            + "VALUES(#{feedbackId},#{oldStatus},#{newStatus},#{note},#{operatorRole})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int log(Map<String, Object> event);
+
+    @Select("SELECT h.id,h.old_status AS oldStatus,h.new_status AS newStatus,h.note,"
+            + "h.operator_role AS operatorRole,DATE_FORMAT(h.created_at,'%Y-%m-%d %H:%i') AS "
+            + "createdAt,COALESCE(hl.note_locale,'en') AS noteLang FROM feedback_history h LEFT "
+            + "JOIN feedback_history_locale hl ON hl.history_id=h.id WHERE h.feedback_id=#{id} "
+            + "ORDER BY h.id ASC")
+    List<Map<String, Object>> history(@Param("id") int id);
+
+    @Update("UPDATE community_feedback SET status=#{status} WHERE id=#{id}")
+    int reopen(@Param("id") int id, @Param("status") String status);
+
+    @Select("""
+    <script>
+    SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,
+    DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
+    c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap
+    FROM community_feedback f JOIN community_user c ON c.id=f.user_id
+    LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id
+    <where><if test="status != null and status != ''">AND f.status=#{status}</if>
+    <if test="category != null and category != ''">AND f.category=#{category}</if>
+    <if test="keyword != null and keyword != ''">AND (f.title LIKE CONCAT('%',#{keyword},'%') OR f.location LIKE CONCAT('%',#{keyword},'%') OR c.name LIKE CONCAT('%',#{keyword},'%') OR CAST(f.id AS CHAR)=#{keyword})</if></where>
+    ORDER BY f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </script>
+    """)
+    List<Map<String, Object>> filtered(@Param("status") String status, @Param("category") String category,
+            @Param("keyword") String keyword, @Param("limit") int limit, @Param("offset") int offset);
+
+    @Select("""
+    <script>SELECT COUNT(*) FROM community_feedback f JOIN community_user c ON c.id=f.user_id
+    <where><if test="status != null and status != ''">AND f.status=#{status}</if>
+    <if test="category != null and category != ''">AND f.category=#{category}</if>
+    <if test="keyword != null and keyword != ''">AND (f.title LIKE CONCAT('%',#{keyword},'%') OR f.location LIKE CONCAT('%',#{keyword},'%') OR c.name LIKE CONCAT('%',#{keyword},'%') OR CAST(f.id AS CHAR)=#{keyword})</if></where>
+    </script>
+    """)
+    int filteredCount(@Param("status") String status, @Param("category") String category,
+            @Param("keyword") String keyword);
+
+    @Select("SELECT COUNT(*) FROM community_feedback")
+    int total();
+
+    @Select("SELECT COUNT(*) FROM community_feedback WHERE status NOT IN ('RESOLVED','CLOSED')")
+    int pending();
 }

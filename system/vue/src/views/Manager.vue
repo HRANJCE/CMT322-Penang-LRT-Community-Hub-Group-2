@@ -20,9 +20,15 @@
           <NotificationCenter compact />
           <el-dropdown trigger="click" popper-class="lrt-menu-popper">
             <button type="button" class="manager-user-trigger" :aria-label="t('Account')">
-              <span class="manager-user-icon"><el-icon><UserFilled /></el-icon></span>
+              <span class="manager-user-icon">
+                <el-icon>
+                  <UserFilled />
+                </el-icon>
+              </span>
               <span class="manager-user-name">{{ displayName(user) }}</span>
-              <el-icon><ArrowDown /></el-icon>
+              <el-icon>
+                <ArrowDown />
+              </el-icon>
             </button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -37,50 +43,94 @@
         </div>
       </div>
     </header>
-
     <div class="manager-layout">
       <aside class="manager-main-left" :aria-label="t('Pages')">
         <el-menu :default-active="route.path" router>
-          <el-menu-item index="/manager/home"><el-icon><HomeFilled /></el-icon><span class="manager-menu-label">{{ t('Dashboard') }}</span></el-menu-item>
-          <el-menu-item v-if="isAdmin" index="/manager/construction"><el-icon><Guide /></el-icon><span class="manager-menu-label">{{ t('Construction Updates') }}</span></el-menu-item>
-          <el-menu-item index="/manager/feedback"><el-icon><ChatLineSquare /></el-icon><span class="manager-menu-label">{{ t('Feedback Cases') }}</span></el-menu-item>
-          <el-menu-item v-if="isAdmin" index="/manager/notice"><el-icon><Bell /></el-icon><span class="manager-menu-label">{{ t('Announcements') }}</span></el-menu-item>
-          <el-menu-item v-if="isAdmin" index="/manager/admin"><el-icon><UserFilled /></el-icon><span class="manager-menu-label">{{ t('Administrators') }}</span></el-menu-item>
-          <el-menu-item v-if="isAdmin" index="/manager/audit"><el-icon><Document /></el-icon><span class="manager-menu-label">{{ t('Audit log') }}</span></el-menu-item>
-          <el-menu-item index="/manager/person"><el-icon><User /></el-icon><span class="manager-menu-label">{{ t('My Profile') }}</span></el-menu-item>
-          <el-menu-item index="/manager/password"><el-icon><Lock /></el-icon><span class="manager-menu-label">{{ t('Change Password') }}</span></el-menu-item>
+          <el-menu-item index="/manager/home">
+            <el-icon>
+              <HomeFilled />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Dashboard') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/construction">
+            <el-icon>
+              <Guide />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Construction Updates') }}</span>
+          </el-menu-item>
+          <el-menu-item index="/manager/feedback">
+            <el-icon>
+              <ChatLineSquare />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Feedback Cases') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/notice">
+            <el-icon>
+              <Bell />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Announcements') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/admin">
+            <el-icon>
+              <UserFilled />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Administrators') }}</span>
+          </el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/audit">
+            <el-icon>
+              <Document />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Audit log') }}</span>
+          </el-menu-item>
+          <el-menu-item index="/manager/person">
+            <el-icon>
+              <User />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('My Profile') }}</span>
+          </el-menu-item>
+          <el-menu-item index="/manager/password">
+            <el-icon>
+              <Lock />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Change Password') }}</span>
+          </el-menu-item>
         </el-menu>
       </aside>
-      <main class="manager-main-right"><RouterView /></main>
+      <main class="manager-main-right">
+        <RouterView />
+      </main>
     </div>
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, Lock, Document } from '@element-plus/icons-vue'
-import { t, displayName } from '@/i18n/index.js'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
-import NotificationCenter from '@/components/NotificationCenter.vue'
-import { getSessionUser, removeSessionUser } from '@/utils/authSession.js'
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, Lock, Document } from '@element-plus/icons-vue';
+import { t, displayName } from '@/i18n/index.js';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import NotificationCenter from '@/components/NotificationCenter.vue';
+import { getSessionUser, removeSessionUser } from '@/utils/authSession.js';
 
-const route = useRoute()
-const router = useRouter()
-const user = ref(getSessionUser())
-const isAdmin = computed(() => user.value.role === 'ADMIN')
-const sync = () => { user.value = getSessionUser() }
-const stopRouteHook = router.afterEach(sync)
-onMounted(() => window.addEventListener('lrt322:profile-updated', sync))
+const route = useRoute();
+const router = useRouter();
+const user = ref(getSessionUser());
+const isAdmin = computed(() => user.value.role === 'ADMIN');
+const sync = () => {
+  user.value = getSessionUser();
+};
+const stopRouteHook = router.afterEach(sync);
+onMounted(() => window.addEventListener('lrt322:profile-updated', sync));
 onUnmounted(() => {
-  window.removeEventListener('lrt322:profile-updated', sync)
-  stopRouteHook()
-})
+  window.removeEventListener('lrt322:profile-updated', sync);
+  stopRouteHook();
+});
+
 function openSeparateLogin() {
-  window.open(router.resolve('/login').href, '_blank', 'noopener,noreferrer')
+  window.open(router.resolve('/login').href, '_blank', 'noopener,noreferrer');
 }
+
 function logout() {
-  removeSessionUser()
-  router.push('/login')
+  removeSessionUser();
+  router.push('/login');
 }
 </script>
-<style>@import '@/assets/css/manager.css';</style>
