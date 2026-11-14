@@ -1,6 +1,24 @@
 <template>
   <div class="portal-home">
     <section class="portal-hero">
+      <div class="portal-hero-video" aria-hidden="true">
+        <video
+          ref="heroVideo"
+          class="portal-hero-video-media"
+          :src="penangHeroVideo"
+          :poster="penangHeroPoster"
+          :autoplay="autoStartHeroVideo"
+          :preload="autoStartHeroVideo ? 'metadata' : 'none'"
+          muted
+          loop
+          playsinline
+          disablepictureinpicture
+          @play="handleHeroVideoPlay"
+          @pause="handleHeroVideoPause"
+          @error="heroVideoFailed = true"
+        ></video>
+      </div>
+      <div class="portal-hero-tint" aria-hidden="true"></div>
       <div class="lrt-container portal-hero-inner">
         <div class="portal-copy">
           <div class="portal-eyebrow">{{ t('CONSTRUCTION COMMUNITY PORTAL') }}</div>
@@ -98,6 +116,17 @@
       </div>
     </div>
 
+      <button
+        v-if="!heroVideoFailed"
+        type="button"
+        class="portal-video-toggle"
+        :aria-label="heroVideoIsPlaying ? t('Pause background video') : t('Play background video')"
+        :title="heroVideoIsPlaying ? t('Pause background video') : t('Play background video')"
+        @click="toggleHeroVideo"
+      >
+        <span class="portal-video-toggle-icon" aria-hidden="true">{{ heroVideoIsPlaying ? 'Ⅱ' : '▶' }}</span>
+        <span>{{ heroVideoIsPlaying ? t('Pause background video') : t('Play background video') }}</span>
+      </button>
     </section>
 
     <section class="lrt-container lrt-section portal-home-section">
@@ -304,8 +333,10 @@
 <script setup>
 import { t, enumLabel, content, language } from "@/i18n/index.js";
 import { autoTranslateRows } from '@/utils/autoTranslate.js';
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
 import StationRouteMap from '@/components/StationRouteMap.vue';
+import penangHeroVideo from '@/assets/penang-hero-city.mp4';
+import penangHeroPoster from '@/assets/penang-hero-poster.jpg';
 import { stationByCode, stationName, mutiaraStations } from '@/data/mutiaraStations.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 import { useRouter } from 'vue-router';
@@ -313,6 +344,63 @@ import { getSessionUser } from '@/utils/authSession.js';
 import request from '@/utils/request.js';
 import LrtMap from '@/components/LrtMap.vue';
 import { Bell, ChatDotRound, Guide, Tickets, Search, Close, InfoFilled, ChatLineSquare, EditPen } from '@element-plus/icons-vue';
+
+// Use a local, silent video so background playback does not depend on external services.
+// Respect reduced-motion and data-saving preferences; visitors may always play manually.
+const heroVideo = ref(null);
+const heroVideoIsPlaying = ref(false);
+const heroVideoFailed = ref(false);
+const autoStartHeroVideo = typeof window !== 'undefined'
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  && !window.navigator.connection?.saveData;
+let resumeHeroVideoOnReturn = false;
+
+function handleHeroVideoPlay() {
+  heroVideoIsPlaying.value = true;
+}
+
+function handleHeroVideoPause() {
+  heroVideoIsPlaying.value = false;
+}
+
+async function toggleHeroVideo() {
+  const video = heroVideo.value;
+  if (!video) {
+    return;
+  }
+
+  resumeHeroVideoOnReturn = false;
+
+  if (video.paused) {
+    try {
+      await video.play();
+    } catch {
+      heroVideoIsPlaying.value = false;
+    }
+  } else {
+    video.pause();
+  }
+}
+
+// A background tab should not keep decoding a decorative video.
+function handleHeroPageVisibility() {
+  const video = heroVideo.value;
+  if (!video) {
+    return;
+  }
+
+  if (document.hidden) {
+    resumeHeroVideoOnReturn = !video.paused;
+    if (resumeHeroVideoOnReturn) {
+      video.pause();
+    }
+  } else if (resumeHeroVideoOnReturn) {
+    resumeHeroVideoOnReturn = false;
+    void video.play().catch(() => {
+      heroVideoIsPlaying.value = false;
+    });
+  }
+}
 
 const updates = ref([]);
 const notices = ref([]);
@@ -522,7 +610,22 @@ async function loadHome() {
   }
 }
 
-onMounted(loadHome);
+onMounted(() => {
+  void loadHome();
+  document.addEventListener('visibilitychange', handleHeroPageVisibility);
+
+  const video = heroVideo.value;
+  if (video && autoStartHeroVideo) {
+    void video.play().catch(() => {
+      heroVideoIsPlaying.value = false;
+    });
+  }
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', handleHeroPageVisibility);
+  heroVideo.value?.pause();
+});
 useSmartRefresh(loadHome, { intervalMs: 30000 });
 watch(() => language.locale, () => {
   if (selectedStationCode.value && stationDrawerOpen.value) {

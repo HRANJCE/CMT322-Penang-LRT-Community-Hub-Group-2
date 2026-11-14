@@ -1,5 +1,5 @@
 <template>
-<div class="lrt-container lrt-section">
+<div class="lrt-container lrt-section my-feedback-page">
     <div class="page-hero">
       <span class="lrt-kicker">{{t('CASE TRACKING')}}</span>
       <h1>{{t('My Feedback')}}</h1>

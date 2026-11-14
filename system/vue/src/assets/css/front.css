@@ -1,9 +1,41 @@
 /* Public portal / login / user feedback styles. */
+/* Public portal page shell: fill the viewport without fixing the footer. */
 .lrt-site {
   background: #f7f9fc;
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   color: #17304b;
-  font-family: Inter,Segoe UI,Arial,sans-serif;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+/* The header stays fixed; its measured spacer remains in normal document flow. */
+.lrt-site > .lrt-fixed-top-spacer {
+  flex: 0 0 auto;
+}
+
+/* Short pages expand until the footer meets the bottom of the viewport.
+   Long pages grow naturally, so nothing overlays the page content. */
+.lrt-site > main {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.lrt-site > .lrt-footer {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+/* The case table needs a substantial buffer before the footer on long pages. */
+.lrt-site .my-feedback-page {
+  padding-bottom: clamp(120px, 14vh, 180px);
+}
+
+@media (max-width: 720px) {
+  .lrt-site .my-feedback-page {
+    padding-bottom: 96px;
+  }
 }
 .lrt-topbar {
   background: #082e4f;
@@ -1046,19 +1078,112 @@
   overflow: hidden;
   isolation: isolate;
   background-color: #35176a;
-  background-image:
-    linear-gradient(112deg, rgba(31, 12, 71, .84) 0%, rgba(77, 34, 149, .74) 42%, rgba(121, 69, 218, .58) 74%, rgba(170, 127, 243, .46) 100%),
-    radial-gradient(circle at 88% 12%, rgba(216, 182, 255, .38), transparent 24%),
-    url('../portal-hero-penang-skyline.png');
-  background-position: center center, center center, center bottom;
-  background-size: cover, cover, cover;
-  background-repeat: no-repeat;
   color: #fff;
+}
+
+/* Local video behind the original translucent purple hero treatment. */
+.portal-hero-video,
+.portal-hero-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.portal-hero-video {
+  z-index: 0;
+  background-color: #392368;
+  background-image: url('../penang-hero-poster.jpg');
+  background-size: cover;
+  background-position: center center;
+}
+
+.portal-hero-video-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+}
+
+.portal-hero-tint {
+  z-index: 1;
+  background:
+    radial-gradient(circle at 90% 14%, rgba(207, 166, 255, .18), transparent 27%),
+    linear-gradient(112deg,
+      rgba(30, 12, 74, .72) 0%,
+      rgba(70, 29, 141, .58) 44%,
+      rgba(117, 57, 201, .45) 76%,
+      rgba(157, 98, 225, .41) 100%);
+}
+
+/* Above the video and tint, without blocking links or form controls. */
+.portal-hero-shortcuts {
+  position: relative;
+  z-index: 3;
+}
+
+.portal-video-toggle {
+  position: absolute;
+  top: 16px;
+  right: max(20px, calc((100vw - 1180px) / 2));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, .46);
+  border-radius: 999px;
+  background: rgba(35, 16, 87, .56);
+  backdrop-filter: blur(9px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.portal-video-toggle:hover,
+.portal-video-toggle:focus-visible {
+  background: rgba(35, 16, 87, .84);
+}
+
+.portal-video-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.portal-video-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .portal-hero .portal-hero-inner {
+    padding-top: 60px;
+  }
+  .portal-video-toggle {
+    top: 12px;
+    right: 12px;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-video-toggle {
+    transition: none;
+  }
 }
 .portal-hero::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: .16;
   pointer-events: none;
   background-image: linear-gradient(135deg, transparent 24%, #fff 25%, transparent 26%), linear-gradient(135deg, transparent 74%, #fff 75%, transparent 76%);
@@ -1067,6 +1192,7 @@
 .portal-hero::after {
   content: '';
   position: absolute;
+  z-index: 2;
   width: 620px;
   height: 260px;
   border-radius: 50%;
@@ -1078,7 +1204,7 @@
 }
 .portal-hero-inner {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;

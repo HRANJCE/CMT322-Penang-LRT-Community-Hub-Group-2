@@ -2108,5 +2108,15 @@
     "en": "No",
     "zh": "否",
     "ms": "Tidak"
+  },
+  "Pause background video": {
+    "en": "Pause background video",
+    "zh": "暂停背景视频",
+    "ms": "Jeda video latar"
+  },
+  "Play background video": {
+    "en": "Play background video",
+    "zh": "播放背景视频",
+    "ms": "Mainkan video latar"
   }
 }
