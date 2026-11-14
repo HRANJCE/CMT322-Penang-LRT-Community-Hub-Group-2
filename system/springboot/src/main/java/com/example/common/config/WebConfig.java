@@ -17,6 +17,7 @@ public class WebConfig implements WebMvcConfigurer {
                 "/login", "/register", "/files/download/**", "/notice/selectAll", "/notice/selectPage",
                 "/notice/selectById/**", "/lrt/translation/public", "/lrt/translation/public-pins",
                 "/auth/password-reset/verify", "/auth/password-reset/confirm", "/lrt/construction/list",
-                "/lrt/construction/detail/**", "/lrt/map/public", "/error");
+                "/lrt/construction/detail/**", "/lrt/map/public",
+                "/lrt/stations/public/**", "/error");
     }
 }

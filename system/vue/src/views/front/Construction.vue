@@ -35,10 +35,16 @@
 import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
 import { autoTranslateRows } from '@/utils/autoTranslate.js';
 import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
-const keyword = ref(''), zone = ref(''), items = ref([]), loading = ref(false), error = ref('');
+const route = useRoute();
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword.slice(0, 120) : '');
+const zone = ref('');
+const items = ref([]);
+const loading = ref(false);
+const error = ref('');
 
 async function load(silent = false) {
   if (!silent) {
@@ -68,5 +74,9 @@ watch(() => language.locale, () => {
   void autoTranslateRows(items.value, 'construction');
 });
 onMounted(() => load());
+watch(() => route.query.keyword, value => {
+  keyword.value = typeof value === 'string' ? value.slice(0, 120) : '';
+  void load();
+});
 useSmartRefresh(() => load(true), { intervalMs: 30000 });
 </script>

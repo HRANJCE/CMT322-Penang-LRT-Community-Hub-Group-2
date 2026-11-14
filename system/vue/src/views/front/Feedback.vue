@@ -1,88 +1,239 @@
 <template>
-<div class="lrt-container lrt-section">
+  <div class="lrt-container lrt-section transit-feedback-page">
     <div class="page-hero">
-      <span class="lrt-kicker">{{t('YOUR VOICE MATTERS')}}</span>
-      <h1>{{t('Submit Community Feedback')}}</h1>
-      <p>{{t('Tell the project team about access difficulties, noise, safety or other construction-related impacts. This demo does not send reports to authorities.')}}</p>
+      <span class="lrt-kicker">{{ t('YOUR VOICE MATTERS') }}</span>
+      <h1>{{ t('Submit Community Feedback') }}</h1>
+      <p>{{ t('Tell the project team about access difficulties, noise, safety or other construction-related impacts. This demo does not send reports to authorities.') }}</p>
     </div>
+
     <div class="form-layout">
-      <div class="lrt-form-panel">
-        <el-alert v-if="!isUser" :title="t('Sign in with a community account to submit your feedback.')" show-icon type="info" :closable="false" class="u-mb-20" />
+      <div class="lrt-form-panel transit-feedback-panel">
+        <el-alert
+          v-if="!isUser"
+          :title="t('Sign in with a community account to submit your feedback.')"
+          show-icon
+          type="info"
+          :closable="false"
+          class="u-mb-20"
+        />
+
+        <div class="transit-form-progress">
+          <div class="transit-form-progress-label">
+            <span>{{ t('Feedback submission progress') }}</span>
+            <strong>{{ currentStep + 1 }} / 3</strong>
+          </div>
+          <el-steps :active="currentStep" finish-status="success" align-center>
+            <el-step :title="t('Issue details')" />
+            <el-step :title="t('Location and evidence')" />
+            <el-step :title="t('Review and submit')" />
+          </el-steps>
+        </div>
+
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-          <el-form-item :label="t('Issue title')" prop="title">
-            <el-input v-model="form.title" maxlength="160" show-word-limit :placeholder="t('e.g. Access to shop temporarily blocked')"/>
-          </el-form-item>
-          <div class="form-grid">
+          <section v-show="currentStep === 0" class="transit-form-stage" :aria-label="t('Issue details')">
+            <h2>{{ t('Issue details') }}</h2>
+            <p class="transit-stage-intro">{{ t('Describe the issue and choose the category.') }}</p>
+
+            <el-form-item :label="t('Issue title')" prop="title">
+              <el-input
+                v-model="form.title"
+                maxlength="160"
+                show-word-limit
+                :placeholder="t('e.g. Access to shop temporarily blocked')"
+              />
+            </el-form-item>
+
             <el-form-item :label="t('Issue category')" prop="category">
               <el-select v-model="form.category" :placeholder="t('Select a category')" class="u-full-width">
-                <el-option v-for="x in categories" :key="x.value" :label="t(x.label)" :value="x.value"/>
+                <el-option
+                  v-for="item in categories"
+                  :key="item.value"
+                  :label="t(item.label)"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
-            <el-form-item :label="t('Affected location')" prop="location">
-              <el-input v-model="form.location" maxlength="180" :placeholder="t('Street or nearby landmark')"/>
+
+            <el-form-item :label="t('Description')" prop="description">
+              <el-input
+                v-model="form.description"
+                type="textarea"
+                :rows="6"
+                maxlength="5000"
+                show-word-limit
+                :placeholder="t('What happened? When? How does it affect you?')"
+              />
             </el-form-item>
-          </div>
-          <el-form-item :label="t('Related construction notice (optional)')">
-            <el-select v-model="form.constructionId" clearable :placeholder="t('Select if applicable')" class="u-full-width">
-              <el-option v-for="c in constructions" :key="c.id" :label="content(c,'title')+' — '+content(c,'zone')" :value="c.id"/>
-            </el-select>
-          </el-form-item>
-          <el-form-item :label="t('Pin the affected location on the map')">
-            <div class="lrt-map-picker">
-              <p class="lrt-map-hint">{{t('Click on the map or drag the pin to select the exact location.')}}</p>
-              <LrtMap v-model="pin" mode="pick" height="285px" />
-              <p v-if="pin" class="lrt-map-coordinate">{{t('Selected coordinates')}}: {{Number(pin.latitude).toFixed(6)}}, {{Number(pin.longitude).toFixed(6)}}</p>
-              <el-checkbox v-model="form.showOnMap" :disabled="!pin">{{t('Share this report on the public community map')}}</el-checkbox>
-              <p class="lrt-map-hint">{{t('Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.')}}</p>
+          </section>
+
+          <section v-show="currentStep === 1" class="transit-form-stage" :aria-label="t('Location and evidence')">
+            <h2>{{ t('Location and evidence') }}</h2>
+            <p class="transit-stage-intro">{{ t('Choose the affected location, station and any evidence you wish to provide.') }}</p>
+
+            <el-form-item :label="t('Affected location')" prop="location">
+              <el-input
+                v-model="form.location"
+                maxlength="180"
+                :placeholder="t('Street or nearby landmark')"
+              />
+            </el-form-item>
+
+            <div class="station-form-selector">
+              <el-form-item :label="t('Related LRT station (optional)')">
+                <el-select
+                  v-model="form.stationCode"
+                  clearable
+                  filterable
+                  :placeholder="t('Choose the nearest station')"
+                  class="u-full-width"
+                  @change="onStationChanged"
+                >
+                  <el-option
+                    v-for="station in mutiaraStations"
+                    :key="station.code"
+                    :value="station.code"
+                    :label="`${station.code} · ${stationName(station, language.locale)}`"
+                  />
+                </el-select>
+              </el-form-item>
+
+              <el-checkbox v-model="form.shareStationPublic" :disabled="!form.stationCode">
+                {{ t('Share the feedback title and status on the station page') }}
+              </el-checkbox>
+              <p class="station-share-note">
+                {{ t('Station linking does not set GPS coordinates. Private reports are counted but report details are hidden unless you choose to share them.') }}
+              </p>
             </div>
-          </el-form-item>
-          <el-form-item :label="t('Description')" prop="description">
-            <el-input v-model="form.description" type="textarea" :rows="6" maxlength="5000" show-word-limit :placeholder="t('What happened? When? How does it affect you?')"/>
-          </el-form-item>
-          <el-form-item :label="t('Attachments')">
-            <el-upload multiple :limit="5" :http-request="uploadImage" :before-upload="validateImage" :on-exceed="onExceed"
-   :on-remove="removeImage" :on-preview="previewImage" list-type="picture" v-model:file-list="uploads"
-   :disabled="!isUser || saving" accept="image/png,image/jpeg,image/webp">
-              <el-button :disabled="!isUser || saving">{{t('Add images (max 5 MB each)')}}</el-button>
-              <template #tip>
-                <div class="el-upload__tip">{{t('Image upload privacy')}}</div>
-              </template>
-            </el-upload>
-            <el-dialog v-model="previewVisible" :title="t('Preview image')" append-to-body width="min(780px,95%)">
-              <img v-if="previewUrl" :src="previewUrl" :alt="t('Preview image')" class="u-preview-image" />
-            </el-dialog>
-          </el-form-item>
-          <div class="form-actions">
-            <el-button type="primary" size="large" :loading="saving" :disabled="uploadingCount>0" @click="submit">{{t('Submit feedback')}}</el-button>
-            <el-button @click="$router.push('/front/my-feedback')" v-if="isUser">{{t('Track my reports')}}</el-button>
+
+            <el-form-item :label="t('Related construction notice (optional)')">
+              <el-select
+                v-model="form.constructionId"
+                clearable
+                :placeholder="t('Select if applicable')"
+                class="u-full-width"
+              >
+                <el-option
+                  v-for="notice in constructions"
+                  :key="notice.id"
+                  :label="`${content(notice, 'title')} — ${content(notice, 'zone')}`"
+                  :value="notice.id"
+                />
+              </el-select>
+            </el-form-item>
+
+            <el-form-item :label="t('Pin the affected location on the map')">
+              <div class="lrt-map-picker">
+                <p class="lrt-map-hint">{{ t('Click on the map or drag the pin to select the exact location.') }}</p>
+                <LrtMap v-if="currentStep === 1" v-model="pin" mode="pick" height="285px" />
+                <p v-if="pin" class="lrt-map-coordinate">
+                  {{ t('Selected coordinates') }}:
+                  {{ Number(pin.latitude).toFixed(6) }}, {{ Number(pin.longitude).toFixed(6) }}
+                </p>
+                <el-checkbox v-model="form.showOnMap" :disabled="!pin">
+                  {{ t('Share this report on the public community map') }}
+                </el-checkbox>
+                <p class="lrt-map-hint">
+                  {{ t('Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.') }}
+                </p>
+              </div>
+            </el-form-item>
+
+            <el-form-item :label="t('Attachments')">
+              <el-upload
+                v-model:file-list="uploads"
+                multiple
+                :limit="5"
+                :http-request="uploadImage"
+                :before-upload="validateImage"
+                :on-exceed="onExceed"
+                :on-remove="removeImage"
+                :on-preview="previewImage"
+                list-type="picture"
+                :disabled="!isUser || saving"
+                accept="image/png,image/jpeg,image/webp"
+              >
+                <el-button :disabled="!isUser || saving">{{ t('Add images (max 5 MB each)') }}</el-button>
+                <template #tip>
+                  <div class="el-upload__tip">{{ t('Image upload privacy') }}</div>
+                </template>
+              </el-upload>
+            </el-form-item>
+          </section>
+
+          <section v-show="currentStep === 2" class="transit-form-stage" :aria-label="t('Review and submit')">
+            <h2>{{ t('Review and submit') }}</h2>
+            <p class="transit-stage-intro">{{ t('Check your report before submitting. You can go back without losing your entries.') }}</p>
+
+            <dl class="transit-review-list">
+              <div><dt>{{ t('Issue title') }}</dt><dd>{{ form.title }}</dd></div>
+              <div><dt>{{ t('Issue category') }}</dt><dd>{{ categoryName }}</dd></div>
+              <div><dt>{{ t('Description') }}</dt><dd class="transit-review-description">{{ form.description }}</dd></div>
+              <div><dt>{{ t('Affected location') }}</dt><dd>{{ form.location }}</dd></div>
+              <div v-if="form.stationCode"><dt>{{ t('Related LRT station (optional)') }}</dt><dd>{{ selectedStationName }}</dd></div>
+              <div v-if="pin"><dt>{{ t('Selected coordinates') }}</dt><dd>{{ Number(pin.latitude).toFixed(6) }}, {{ Number(pin.longitude).toFixed(6) }}</dd></div>
+              <div><dt>{{ t('Attachments') }}</dt><dd>{{ uploads.filter(file => file.status === 'success').length }}</dd></div>
+            </dl>
+
+            <el-alert
+              :title="t('Check sharing choices: station and map visibility are optional.')"
+              type="info"
+              :closable="false"
+              show-icon
+              class="u-mb-20"
+            />
+            <div class="transit-review-privacy">
+              <p>{{ t('Share the feedback title and status on the station page') }}: <b>{{ form.stationCode && form.shareStationPublic ? t('Yes') : t('No') }}</b></p>
+              <p>{{ t('Share this report on the public community map') }}: <b>{{ pin && form.showOnMap ? t('Yes') : t('No') }}</b></p>
+            </div>
+          </section>
+
+          <div class="transit-step-actions">
+            <el-button v-if="currentStep > 0" :disabled="saving || uploadingCount > 0" @click="currentStep -= 1">
+              {{ t('Previous step') }}
+            </el-button>
+            <el-button v-if="currentStep < 2" type="primary" :disabled="saving || uploadingCount > 0" @click="nextStep">
+              {{ t('Next step') }}
+            </el-button>
+            <el-button v-else type="primary" size="large" :loading="saving" :disabled="uploadingCount > 0" @click="submit">
+              {{ t('Submit feedback') }}
+            </el-button>
+            <el-button v-if="isUser" plain @click="router.push('/front/my-feedback')">
+              {{ t('Track my reports') }}
+            </el-button>
           </div>
         </el-form>
       </div>
-      <aside class="lrt-help-panel">
-        <h3>{{t('What happens next?')}}</h3>
+
+      <aside class="lrt-help-panel transit-feedback-help">
+        <h3>{{ t('What happens next?') }}</h3>
         <div class="help-step">
-          <b>01</b>
-          <span>{{t('Receive a reference number after submission.')}}</span>
+          <b>01</b><span>{{ t('Receive a reference number after submission.') }}</span>
         </div>
         <div class="help-step">
-          <b>02</b>
-          <span>{{t('Administrators review your report and update its status.')}}</span>
+          <b>02</b><span>{{ t('Administrators review your report and update its status.') }}</span>
         </div>
         <div class="help-step">
-          <b>03</b>
-          <span>{{t('Review replies and the status timeline in My Feedback.')}}</span>
+          <b>03</b><span>{{ t('Review replies and the status timeline in My Feedback.') }}</span>
         </div>
-        <div class="help-warning">{{t('For an immediate emergency, contact local emergency services. This classroom simulation is not an emergency reporting channel.')}}</div>
+        <div class="help-warning">
+          {{ t('For an immediate emergency, contact local emergency services. This classroom simulation is not an emergency reporting channel.') }}
+        </div>
       </aside>
     </div>
+
+    <el-dialog v-model="previewVisible" :title="t('Preview image')" append-to-body width="min(780px,95%)">
+      <img v-if="previewUrl" :src="previewUrl" :alt="t('Preview image')" class="u-preview-image" />
+    </el-dialog>
   </div>
 </template>
+
 <script setup>
-import { t, enumLabel, content, displayName } from "@/i18n/index.js";
+import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
 import { autoTranslateRows } from '@/utils/autoTranslate.js';
 import { getSessionUser } from '@/utils/authSession.js';
 import { reactive, ref, onMounted, onBeforeUnmount, computed, watch } from 'vue';
 import LrtMap from '@/components/LrtMap.vue';
+import { mutiaraStations, stationName, stationByCode } from '@/data/mutiaraStations.js';
 import { useRoute, useRouter } from 'vue-router';
 import request from '@/utils/request.js';
 import { ElMessage } from 'element-plus';
@@ -91,10 +242,83 @@ const route = useRoute(), router = useRouter(), formRef = ref(), saving = ref(fa
 const current = getSessionUser();
 const isUser = computed(() => current.role === 'USER' && !!current.token);
 const categories = [{ value: 'ROAD_ACCESS', label: 'Road access / traffic' }, { value: 'PEDESTRIAN', label: 'Pedestrian access' }, { value: 'NOISE', label: 'Construction noise' }, { value: 'BUSINESS_ACCESS', label: 'Business premises access' }, { value: 'SAFETY', label: 'Safety concern' }, { value: 'OTHER', label: 'Other' }];
-const form = reactive({ title: '', category: '', location: '', constructionId: undefined, description: '', showOnMap: false, attachmentIds: [] });
+const form = reactive({
+  title: '',
+  category: '',
+  location: '',
+  constructionId: undefined,
+  stationCode: '',
+  shareStationPublic: false,
+  description: '',
+  showOnMap: false,
+  attachmentIds: []
+});
+const currentStep = ref(0);
+
+const categoryName = computed(() => {
+  const category = categories.find(item => item.value === form.category);
+  return category ? t(category.label) : '';
+});
+
+const selectedStationName = computed(() => {
+  const station = stationByCode(form.stationCode);
+  return station ? `${station.code} · ${stationName(station, language.locale)}` : '';
+});
+
+async function nextStep() {
+  if (uploadingCount.value > 0) {
+    ElMessage.warning(t('Image upload in progress'));
+    return;
+  }
+
+  const fields = currentStep.value === 0
+    ? ['title', 'category', 'description']
+    : ['location'];
+
+  const valid = await formRef.value.validateField(fields).catch(() => false);
+  if (!valid) {
+    return;
+  }
+
+  if (currentStep.value === 1 && uploads.value.some(file => file.status === 'fail')) {
+    ElMessage.error(t('Image upload failed'));
+    return;
+  }
+
+  currentStep.value = Math.min(2, currentStep.value + 1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const lastStationLocation = ref('');
+
+function onStationChanged() {
+  if (!form.stationCode) {
+    form.shareStationPublic = false;
+    return;
+  }
+
+  const station = stationByCode(form.stationCode);
+  if (!station) {
+    form.stationCode = '';
+    form.shareStationPublic = false;
+    return;
+  }
+
+  if (!form.location.trim() || form.location === lastStationLocation.value) {
+    form.location = `${station.code} · ${stationName(station, language.locale)}`;
+    lastStationLocation.value = form.location;
+  }
+}
+
 const lastAutoLocation = ref(''), uploads = ref([]), uploadingCount = ref(0), previewVisible = ref(false), previewUrl = ref('');
 const cancelledUploadIds = new Set(), imagePreviewUrls = new Set();
 const FORM_LANGUAGE_SNAPSHOT = 'lrt322-feedback-language-snapshot';
+
+watch(() => language.locale, () => {
+  if (form.stationCode && form.location === lastStationLocation.value) {
+    onStationChanged();
+  }
+});
 
 function saveDraftForLanguageChange(event) {
   // Do not interrupt a pending upload when the map locale changes and reloads the page.
@@ -108,6 +332,7 @@ function saveDraftForLanguageChange(event) {
       path: window.location.pathname,
       savedAt: Date.now(),
       form: { ...form },
+      currentStep: currentStep.value,
       pin: pin.value,
       lastAutoLocation: lastAutoLocation.value,
       uploads: uploads.value.filter(f => f.status === 'success' && Number(f.response?.id) > 0)
@@ -134,6 +359,7 @@ function restoreDraftAfterLanguageChange() {
       Number.isFinite(Number(saved.pin.longitude)))
       pin.value = saved.pin;
     lastAutoLocation.value = saved.lastAutoLocation || '';
+    currentStep.value = Number.isInteger(saved.currentStep) ? Math.max(0, Math.min(2, saved.currentStep)) : 0;
     uploads.value = (saved.uploads || []).filter(f => Number(f.response?.id) > 0);
     for (const entry of uploads.value) {
       void request.get(`/files/feedback/${entry.response.id}`, { responseType: 'blob' }).then(blob => {
@@ -162,6 +388,13 @@ const rules = computed(() => ({ title: [{ required: true, message: t('Enter an i
 onMounted(async () => {
   window.addEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange);
   const restoredDraft = restoreDraftAfterLanguageChange();
+  if (!restoredDraft && typeof route.query.station === 'string') {
+    const station = stationByCode(route.query.station.toUpperCase());
+    if (station) {
+      form.stationCode = station.code;
+      onStationChanged();
+    }
+  }
   const lat = Number(route.query.lat), lng = Number(route.query.lng);
   if (!restoredDraft && route.query.lat != null && route.query.lng != null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)
     pin.value = { latitude: lat, longitude: lng };
@@ -285,6 +518,9 @@ function removeImage(file) {
 }
 
 async function submit() {
+  if (currentStep.value !== 2) {
+    return;
+  }
   if (uploadingCount.value > 0) {
     ElMessage.warning(t('Image upload in progress'));
     return;

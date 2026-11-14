@@ -38,17 +38,12 @@
   outline-offset: 4px;
 }
 .mgr-mark {
-  background: #fff;
-  color: #075a9d;
-  border-radius: 12px;
-  font-weight: 900;
   width: 43px;
   height: 43px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  border-radius: 12px;
+  object-fit: cover;
   flex-shrink: 0;
-  font-size: 23px;
 }
 .manager-brand-copy {
   min-width: 0;
@@ -484,3 +479,66 @@
   }
 }
 
+
+
+/* Fixed administration workspace, matching the approach used in XM-Job.
+   Header height is measured because Chinese, English and Malay can wrap differently. */
+.manager-container .manager-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1200;
+}
+
+.manager-container .manager-layout {
+  padding-top: var(--manager-header-height, 82px);
+}
+
+.manager-container .manager-main-left {
+  position: fixed;
+  top: var(--manager-header-height, 82px);
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  width: 238px;
+  height: auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.manager-container .manager-main-right {
+  grid-column: 2;
+  min-height: calc(100dvh - var(--manager-header-height, 82px));
+}
+
+@media (max-width: 1150px) {
+  .manager-container .manager-main-left {
+    width: 218px;
+  }
+}
+
+@media (max-width: 750px) {
+  /* On narrow screens the menu becomes a horizontal strip below the fixed top bar. */
+  .manager-container .manager-main-left {
+    position: sticky;
+    top: var(--manager-header-height, 82px);
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 1100;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .manager-container .manager-main-right {
+    width: 100%;
+    min-height: 0;
+  }
+}

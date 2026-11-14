@@ -1,6 +1,7 @@
 package com.example.controller;
 
 import com.example.common.Result;
+import com.example.common.MutiaraStations;
 import com.example.exception.CustomException;
 import com.example.mapper.*;
 import com.example.service.Phase5Service;
@@ -17,6 +18,9 @@ public class FeedbackController {
 
     @Resource
     private FeedbackMapper mapper;
+
+    @Resource
+    private StationFeedbackMapper stationFeedback;
 
     @Resource
     private FeedbackLocaleMapper localeMapper;
@@ -91,7 +95,20 @@ public class FeedbackController {
         row.put("constructionId", constructionId);
         row.put("userId", Phase5Service.id(request));
         mapper.create(row);
-        int id = ((Number)row.get("id")).intValue();
+        int id = ((Number) row.get("id")).intValue();
+
+        String stationCode = MutiaraStations.normalize(str(input.get("stationCode")));
+        boolean shareStationPublic = Boolean.TRUE.equals(input.get("shareStationPublic"));
+
+        if (!stationCode.isEmpty()) {
+            if (!MutiaraStations.valid(stationCode)) {
+                throw new CustomException("400", "Invalid station code");
+            }
+            stationFeedback.create(id, stationCode, shareStationPublic);
+        } else if (shareStationPublic) {
+            throw new CustomException("400", "Choose a station before sharing station feedback");
+        }
+
         Object rawLat = input.get("latitude");
         Object rawLng = input.get("longitude");
         if (rawLat != null || rawLng != null) {

@@ -6,6 +6,8 @@ import 'element-plus/dist/index.css';
 import '@/assets/css/global.css';
 import '@/assets/css/manager.css';
 import '@/assets/css/front.css';
+import '@/assets/css/purple-theme.css';
+import '@/assets/css/transit-ui.css';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { removeLegacySharedUser } from './utils/authSession.js';
 

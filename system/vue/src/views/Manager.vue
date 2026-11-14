@@ -1,9 +1,12 @@
 <template>
-  <div class="manager-container">
-    <header class="manager-header">
+  <div
+    class="manager-container"
+    :style="{ '--manager-header-height': `${managerHeaderHeight}px` }"
+  >
+    <header ref="managerHeaderRef" class="manager-header">
       <div class="manager-header-inner">
         <div class="manager-header-left" role="link" tabindex="0" @click="router.push('/manager/home')" @keydown.enter="router.push('/manager/home')">
-          <span class="mgr-mark" aria-hidden="true">🚈</span>
+          <img :src="brandLogo" alt="" class="mgr-mark" aria-hidden="true" />
           <div class="manager-brand-copy">
             <strong>{{ t('LRT Admin') }}</strong>
             <small>{{ t('Penang Mutiara Line') }}</small>
@@ -109,19 +112,51 @@ import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, L
 import { t, displayName } from '@/i18n/index.js';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import NotificationCenter from '@/components/NotificationCenter.vue';
+import brandLogo from '@/assets/lrt-brand-logo.png';
 import { getSessionUser, removeSessionUser } from '@/utils/authSession.js';
 
 const route = useRoute();
 const router = useRouter();
 const user = ref(getSessionUser());
+const managerHeaderRef = ref(null);
+const managerHeaderHeight = ref(82);
+
+let managerHeaderResizeObserver = null;
+
+function updateManagerHeaderHeight() {
+  if (!managerHeaderRef.value) {
+    return;
+  }
+
+  const height = Math.ceil(managerHeaderRef.value.getBoundingClientRect().height);
+
+  if (height > 0) {
+    managerHeaderHeight.value = height;
+  }
+}
+
 const isAdmin = computed(() => user.value.role === 'ADMIN');
 const sync = () => {
   user.value = getSessionUser();
 };
 const stopRouteHook = router.afterEach(sync);
-onMounted(() => window.addEventListener('lrt322:profile-updated', sync));
+onMounted(() => {
+  window.addEventListener('lrt322:profile-updated', sync);
+  updateManagerHeaderHeight();
+
+  if (typeof ResizeObserver !== 'undefined' && managerHeaderRef.value) {
+    managerHeaderResizeObserver = new ResizeObserver(updateManagerHeaderHeight);
+    managerHeaderResizeObserver.observe(managerHeaderRef.value);
+  } else {
+    window.addEventListener('resize', updateManagerHeaderHeight);
+  }
+});
+
 onUnmounted(() => {
   window.removeEventListener('lrt322:profile-updated', sync);
+  window.removeEventListener('resize', updateManagerHeaderHeight);
+
+  managerHeaderResizeObserver?.disconnect();
   stopRouteHook();
 });
 

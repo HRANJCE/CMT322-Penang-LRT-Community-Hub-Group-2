@@ -1,4 +1,14 @@
 {
+  "Quick services": {
+    "en": "Quick services",
+    "zh": "快捷服务",
+    "ms": "Perkhidmatan pantas"
+  },
+  "View notifications": {
+    "en": "View notifications",
+    "zh": "查看通知",
+    "ms": "Lihat pemberitahuan"
+  },
   "Home": {
     "en": "Home",
     "zh": "首页",
@@ -1833,5 +1843,270 @@
     "en": "Map unavailable. Check your internet connection.",
     "zh": "地图加载失败，请检查网络连接。",
     "ms": "Peta gagal dimuatkan. Sila semak sambungan internet."
+  },
+  "Map locations & affected areas": {
+    "en": "Map locations & affected areas",
+    "zh": "地图位置与受影响区域",
+    "ms": "Lokasi peta dan kawasan terjejas"
+  },
+  "Construction Overview Map": {
+    "en": "Construction Overview Map",
+    "zh": "施工总览线路图",
+    "ms": "Peta Gambaran Keseluruhan Pembinaan"
+  },
+  "Penang Mutiara Line route reference": {
+    "en": "Penang Mutiara Line route reference",
+    "zh": "槟城珍珠线线路参考图",
+    "ms": "Rujukan laluan Penang Mutiara Line"
+  },
+  "Route": {
+    "en": "Route",
+    "zh": "线路",
+    "ms": "Laluan"
+  },
+  "Station corridor reference": {
+    "en": "Station corridor reference",
+    "zh": "站点走廊参考",
+    "ms": "Rujukan koridor stesen"
+  },
+  "markers": {
+    "en": "markers",
+    "zh": "个标记点",
+    "ms": "penanda"
+  },
+  "Swap map and route positions": {
+    "en": "Swap map and route positions",
+    "zh": "交换地图与线路图位置",
+    "ms": "Tukar kedudukan peta dan laluan"
+  },
+  "Choose a station": {
+    "en": "Choose a station",
+    "zh": "选择站点",
+    "ms": "Pilih stesen"
+  },
+  "Zoom in": {
+    "en": "Zoom in",
+    "zh": "放大",
+    "ms": "Zum masuk"
+  },
+  "Zoom out": {
+    "en": "Zoom out",
+    "zh": "缩小",
+    "ms": "Zum keluar"
+  },
+  "Station route diagram": {
+    "en": "Station route diagram",
+    "zh": "轻轨站点线路图",
+    "ms": "Rajah laluan stesen LRT"
+  },
+  "View station details": {
+    "en": "View station details",
+    "zh": "查看站点详情",
+    "ms": "Lihat butiran stesen"
+  },
+  "Choose a station on the diagram to view details and feedback. Zoom or scroll to explore.": {
+    "en": "Choose a station on the diagram to view details and feedback. Zoom or scroll to explore.",
+    "zh": "点击线路图上的站点查看详情与反馈。可放大或滚动浏览。",
+    "ms": "Pilih stesen pada rajah untuk melihat maklumat dan maklum balas. Zum atau tatal untuk meneroka."
+  },
+  "Station information and feedback": {
+    "en": "Station information and feedback",
+    "zh": "站点信息与反馈",
+    "ms": "Maklumat dan maklum balas stesen"
+  },
+  "This planned light rail station serves the surrounding area. Exact map coordinates will be added later.": {
+    "en": "This planned light rail station serves the surrounding area. Exact map coordinates will be added later.",
+    "zh": "该轻轨规划站点服务周边区域。实际地图坐标将在后续阶段补充。",
+    "ms": "Stesen LRT yang dirancang ini menyediakan perkhidmatan kepada kawasan sekitar. Koordinat peta tepat akan ditambah kemudian."
+  },
+  "Planned station": {
+    "en": "Planned station",
+    "zh": "规划站点",
+    "ms": "Stesen dirancang"
+  },
+  "Provisional station": {
+    "en": "Provisional station",
+    "zh": "暂定站点",
+    "ms": "Stesen sementara dirancang"
+  },
+  "Related reports": {
+    "en": "Related reports",
+    "zh": "关联反馈总数",
+    "ms": "Jumlah laporan berkaitan"
+  },
+  "Unresolved reports": {
+    "en": "Unresolved reports",
+    "zh": "未解决反馈",
+    "ms": "Laporan belum selesai"
+  },
+  "Public reports": {
+    "en": "Public reports",
+    "zh": "公开反馈",
+    "ms": "Laporan awam"
+  },
+  "Public station feedback": {
+    "en": "Public station feedback",
+    "zh": "站点公开反馈",
+    "ms": "Maklum balas awam stesen"
+  },
+  "No publicly shared feedback for this station yet.": {
+    "en": "No publicly shared feedback for this station yet.",
+    "zh": "该站点暂无公开反馈。",
+    "ms": "Belum ada maklum balas awam bagi stesen ini."
+  },
+  "Translation unavailable": {
+    "en": "Translation unavailable",
+    "zh": "暂无法显示译文",
+    "ms": "Terjemahan tidak tersedia"
+  },
+  "Private feedback content is not published. Only reports explicitly shared with this station appear above.": {
+    "en": "Private feedback content is not published. Only reports explicitly shared with this station appear above.",
+    "zh": "私人反馈内容不会公开。上方仅展示提交者明确同意公开的站点反馈。",
+    "ms": "Kandungan maklum balas peribadi tidak diterbitkan. Hanya laporan yang dibenarkan untuk dikongsi dipaparkan di atas."
+  },
+  "Submit feedback for this station": {
+    "en": "Submit feedback for this station",
+    "zh": "为该站点提交反馈",
+    "ms": "Hantar maklum balas untuk stesen ini"
+  },
+  "Unable to load station feedback. Check the station database setup.": {
+    "en": "Unable to load station feedback. Check the station database setup.",
+    "zh": "无法读取站点反馈，请检查站点数据库是否完成安装。",
+    "ms": "Tidak dapat memuatkan maklum balas stesen. Sila semak persediaan pangkalan data stesen."
+  },
+  "Related LRT station (optional)": {
+    "en": "Related LRT station (optional)",
+    "zh": "关联轻轨站点（可选）",
+    "ms": "Stesen LRT berkaitan (pilihan)"
+  },
+  "Choose the nearest station": {
+    "en": "Choose the nearest station",
+    "zh": "选择附近站点",
+    "ms": "Pilih stesen berdekatan"
+  },
+  "Share the feedback title and status on the station page": {
+    "en": "Share the feedback title and status on the station page",
+    "zh": "同意在站点页面公开反馈标题及状态",
+    "ms": "Benarkan tajuk dan status maklum balas dipaparkan pada halaman stesen"
+  },
+  "Station linking does not set GPS coordinates. Private reports are counted but report details are hidden unless you choose to share them.": {
+    "en": "Station linking does not set GPS coordinates. Private reports are counted but report details are hidden unless you choose to share them.",
+    "zh": "关联站点不等于设置地图坐标。私人反馈仅计入数量，未获同意不会公开内容。",
+    "ms": "Pautan stesen tidak menetapkan koordinat GPS. Laporan peribadi dikira tetapi butirannya disembunyikan kecuali anda memilih untuk berkongsi."
+  },
+  "Close": {
+    "en": "Close",
+    "zh": "关闭",
+    "ms": "Tutup"
+  },
+  "Nearby area": {
+    "en": "Nearby area",
+    "zh": "周边地区",
+    "ms": "Kawasan berdekatan"
+  },
+  "Related station": {
+    "en": "Related station",
+    "zh": "关联站点",
+    "ms": "Stesen berkaitan"
+  },
+  "Search public construction information": {
+    "en": "Search public construction information",
+    "zh": "搜索施工动态、公告、站点及公开反馈",
+    "ms": "Cari kemas kini pembinaan, notis, stesen dan maklum balas awam"
+  },
+  "Search results": {
+    "en": "Search results",
+    "zh": "搜索结果",
+    "ms": "Hasil carian"
+  },
+  "No public information matched your search": {
+    "en": "No public information matched your search",
+    "zh": "没有找到相关公开信息",
+    "ms": "Tiada maklumat awam yang sepadan"
+  },
+  "Only public construction updates, notices, stations and public map reports are searchable here.": {
+    "en": "Only public construction updates, notices, stations and public map reports are searchable here.",
+    "zh": "此处仅搜索公开的施工动态、公告、站点和地图反馈。",
+    "ms": "Carian ini hanya meliputi kemas kini pembinaan, notis, stesen dan laporan peta awam."
+  },
+  "Station": {
+    "en": "Station",
+    "zh": "站点",
+    "ms": "Stesen"
+  },
+  "Public map feedback": {
+    "en": "Public map feedback",
+    "zh": "公开地图反馈",
+    "ms": "Maklum balas peta awam"
+  },
+  "Station quick actions": {
+    "en": "Station quick actions",
+    "zh": "站点快捷操作",
+    "ms": "Tindakan pantas stesen"
+  },
+  "Station basics": {
+    "en": "Station basics",
+    "zh": "站点资料",
+    "ms": "Maklumat stesen"
+  },
+  "Issue details": {
+    "en": "Issue details",
+    "zh": "问题描述",
+    "ms": "Butiran isu"
+  },
+  "Location and evidence": {
+    "en": "Location and evidence",
+    "zh": "位置与附件",
+    "ms": "Lokasi dan bukti"
+  },
+  "Review and submit": {
+    "en": "Review and submit",
+    "zh": "确认并提交",
+    "ms": "Semak dan hantar"
+  },
+  "Describe the issue and choose the category.": {
+    "en": "Describe the issue and choose the category.",
+    "zh": "描述遇到的问题，并选择问题类别。",
+    "ms": "Huraikan isu yang dialami dan pilih kategori."
+  },
+  "Choose the affected location, station and any evidence you wish to provide.": {
+    "en": "Choose the affected location, station and any evidence you wish to provide.",
+    "zh": "填写受影响地点、相关站点，并按需上传附件。",
+    "ms": "Pilih lokasi terjejas, stesen berkaitan dan bukti jika ada."
+  },
+  "Check your report before submitting. You can go back without losing your entries.": {
+    "en": "Check your report before submitting. You can go back without losing your entries.",
+    "zh": "提交前请核对信息；可以返回修改，已填写内容不会丢失。",
+    "ms": "Semak laporan sebelum menghantar. Anda boleh kembali mengedit tanpa kehilangan maklumat."
+  },
+  "Feedback submission progress": {
+    "en": "Feedback submission progress",
+    "zh": "反馈提交进度",
+    "ms": "Kemajuan penghantaran maklum balas"
+  },
+  "Check sharing choices: station and map visibility are optional.": {
+    "en": "Check sharing choices: station and map visibility are optional.",
+    "zh": "请核对公开选项：站点展示和地图展示均可自行选择。",
+    "ms": "Semak pilihan perkongsian: paparan stesen dan peta adalah pilihan."
+  },
+  "Previous step": {
+    "en": "Previous step",
+    "zh": "上一步",
+    "ms": "Langkah sebelumnya"
+  },
+  "Next step": {
+    "en": "Next step",
+    "zh": "下一步",
+    "ms": "Langkah seterusnya"
+  },
+  "Yes": {
+    "en": "Yes",
+    "zh": "是",
+    "ms": "Ya"
+  },
+  "No": {
+    "en": "No",
+    "zh": "否",
+    "ms": "Tidak"
   }
 }

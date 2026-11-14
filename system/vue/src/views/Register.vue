@@ -5,7 +5,7 @@
         <LanguageSwitcher />
       </div>
       <router-link class="auth-back" to="/front/home">{{t('← Back to community portal')}}</router-link>
-      <div class="auth-mark">🚈</div>
+      <img :src="brandLogo" alt="" class="auth-mark" aria-hidden="true" />
       <h1>{{t('Join the community')}}</h1>
       <p>{{t('Register to submit feedback and track your reports.')}}</p>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
@@ -46,6 +46,7 @@ import { t } from "@/i18n/index.js";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import { reactive, ref, computed } from 'vue';
 import { ElMessage } from 'element-plus';
+import brandLogo from '@/assets/lrt-brand-logo.png';
 import { useRouter } from 'vue-router';
 import request from '@/utils/request.js';
 

@@ -22,9 +22,11 @@ public interface FeedbackMapper {
             + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
-            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN "
+            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
-            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id WHERE "
+            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id "
+            + "LEFT JOIN station_feedback_link sf ON sf.feedback_id=f.id WHERE "
             + "f.user_id=#{userId} ORDER BY f.id DESC")
     List<Map<String, Object>> mine(@Param("userId") int userId);
 
@@ -33,9 +35,11 @@ public interface FeedbackMapper {
             + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
-            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap FROM community_feedback f JOIN "
+            + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
-            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id ORDER BY "
+            + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id "
+            + "LEFT JOIN station_feedback_link sf ON sf.feedback_id=f.id ORDER BY "
             + "f.id DESC")
     List<Map<String, Object>> adminList();
 
@@ -64,9 +68,11 @@ public interface FeedbackMapper {
     <script>
     SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,
     DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
-    c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap
+    c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,
+    sf.station_code AS stationCode
     FROM community_feedback f JOIN community_user c ON c.id=f.user_id
     LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id
+    LEFT JOIN station_feedback_link sf ON sf.feedback_id=f.id
     <where><if test="status != null and status != ''">AND f.status=#{status}</if>
     <if test="category != null and category != ''">AND f.category=#{category}</if>
     <if test="keyword != null and keyword != ''">AND (f.title LIKE CONCAT('%',#{keyword},'%') OR f.location LIKE CONCAT('%',#{keyword},'%') OR c.name LIKE CONCAT('%',#{keyword},'%') OR CAST(f.id AS CHAR)=#{keyword})</if></where>

@@ -49,7 +49,8 @@ const props = defineProps({
   markers: { type: Array, default: () => [] },
   modelValue: { type: Object, default: null },
   height: { type: String, default: '285px' },
-  compact: { type: Boolean, default: false }
+  compact: { type: Boolean, default: false },
+  focusMarkerId: { type: [Number, String], default: null }
 });
 const emit = defineEmits(['update:modelValue', 'report']);
 const mapEl = ref(null);
@@ -63,6 +64,7 @@ let maplibre = null;
 let map = null;
 let selectedMarker = null;
 let publicMarkers = [];
+let publicMarkerLookup = new Map();
 let popup = null;
 let resizeObserver = null;
 let active = true;
@@ -120,6 +122,7 @@ function clearPins() {
   for (const marker of publicMarkers)
     marker.remove();
   publicMarkers = [];
+  publicMarkerLookup.clear();
 }
 
 function rebuildPins() {
@@ -139,7 +142,23 @@ function rebuildPins() {
     });
     marker.getElement().addEventListener('mouseenter', () => showDetails(marker, item));
     publicMarkers.push(marker);
+    publicMarkerLookup.set(String(item.id), marker);
   }
+}
+
+function focusPublicMarker() {
+  if (!map || props.focusMarkerId == null) {
+    return;
+  }
+
+  const item = props.markers.find(entry => String(entry.id) === String(props.focusMarkerId));
+  const marker = publicMarkerLookup.get(String(props.focusMarkerId));
+  if (!item || !validPoint(item) || !marker) {
+    return;
+  }
+
+  map.flyTo({ center: lngLat(item), zoom: 15 });
+  showDetails(marker, item);
 }
 
 function drawSelected() {
@@ -201,6 +220,7 @@ async function init() {
       error.value = '';
       rebuildPins();
       drawSelected();
+      focusPublicMarker();
       if (validPoint(props.modelValue)) {
         map.jumpTo({ center: lngLat(props.modelValue), zoom: 15 });
       }
@@ -244,6 +264,7 @@ watch(styleName, next => {
 });
 watch(() => props.markers, () => {
   rebuildPins();
+  focusPublicMarker();
   if (props.mode === 'read' && map && !validPoint(props.modelValue)) {
     const first = props.markers.find(validPoint);
     if (first)
@@ -251,6 +272,7 @@ watch(() => props.markers, () => {
   }
 }, { deep: true });
 watch(() => props.modelValue, drawSelected, { deep: true });
+watch(() => props.focusMarkerId, focusPublicMarker);
 watch(() => language.locale, () => {
   rebuildPins();
   if (selectedMarker)

@@ -1,0 +1,561 @@
+/* Project 322: public transit interactions. This file deliberately extends
+   the existing Element Plus theme without changing the component library. */
+
+/* Simple navigation buttons replace the rail-marker navigation.
+   They remain legible when the interface switches among three languages. */
+.lrt-site .lrt-nav {
+  gap: clamp(8px, 1vw, 16px);
+}
+
+.lrt-site .lrt-nav > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #5d487a;
+  line-height: 1.5;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.lrt-site .lrt-nav > a:hover {
+  background: #f6f0ff;
+  color: #622caf;
+}
+
+.lrt-site .lrt-nav > a.router-link-active {
+  border: 1px solid #e1d1f7;
+  background: #f0e7ff;
+  color: #6730c1;
+}
+
+.lrt-site .lrt-nav > a:focus-visible {
+  outline: 2px solid #7441d6;
+  outline-offset: 3px;
+}
+
+/* Search and glass shortcuts are INSIDE the same purple hero banner. */
+.portal-home .portal-hero {
+    padding-bottom: 27px;
+}
+
+.portal-home .portal-hero-inner {
+    padding-bottom: 28px;
+}
+
+.transit-search {
+    position: relative;
+    z-index: 4;
+    max-width: 590px;
+    margin-top: 23px;
+}
+
+.transit-search-form {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 5px 6px 5px 17px;
+    border: 1px solid rgba(255, 255, 255, .74);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(20, 5, 52, .19);
+}
+
+.transit-search-symbol {
+    font-size: 20px;
+    color: #7651ae;
+    flex-shrink: 0;
+}
+
+.transit-search-form input {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    outline: 0;
+    padding: 9px 12px;
+    color: #281a42;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+}
+
+.transit-search-form input::placeholder {
+    color: #897a9d;
+}
+
+.transit-search-form:focus-within {
+    outline: 3px solid rgba(148, 228, 231, .6);
+}
+
+.transit-search-form > button {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #6835c4, #9560e7);
+    color: #fff;
+    padding: 10px 19px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.transit-search-results {
+    margin-top: 10px;
+    border: 1px solid #e6daf8;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(20, 5, 52, .22);
+    color: #291d40;
+}
+
+.transit-search-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee7f8;
+    font-size: 13px;
+}
+
+.transit-search-results-heading button {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: #f3edfc;
+    color: #6938b9;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+}
+
+.transit-search-list {
+    max-height: 330px;
+    overflow: auto;
+}
+
+.transit-search-result {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    padding: 12px 15px;
+    border: 0;
+    border-bottom: 1px solid #f4effa;
+    background: transparent;
+    text-align: left;
+    color: #322345;
+    cursor: pointer;
+}
+
+.transit-search-result:hover,
+.transit-search-result:focus-visible {
+    background: #f3ecfc;
+}
+
+.transit-result-type {
+    min-width: 95px;
+    max-width: 115px;
+    color: #693cb6;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.transit-result-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.transit-result-more {
+    font-size: 22px;
+    color: #9475c0;
+}
+
+.transit-search-results > small {
+    display: block;
+    padding: 11px 15px;
+    color: #82738f;
+    line-height: 1.5;
+}
+
+.transit-search-empty {
+    padding: 12px 15px;
+    margin: 0;
+    color: #665575 !important;
+}
+
+.portal-home .portal-hero-shortcuts {
+    position: relative;
+    z-index: 2;
+}
+
+.portal-hero-shortcuts .portal-quick-grid {
+    margin: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.portal-hero-shortcuts .portal-quick-item {
+    border-color: rgba(255, 255, 255, .28);
+    border-radius: 16px;
+    background: rgba(42, 16, 88, .30);
+    box-shadow: 0 10px 22px rgba(30, 9, 70, .13);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
+}
+
+.portal-hero-shortcuts .portal-quick-item:hover,
+.portal-hero-shortcuts .portal-quick-item:focus-visible {
+    background: rgba(255, 255, 255, .19);
+    border-color: rgba(255, 255, 255, .7);
+    transform: translateY(-2px);
+    outline-offset: 3px;
+}
+
+.portal-hero-shortcuts .portal-quick-item b {
+    color: #fff;
+}
+
+.portal-hero-shortcuts .portal-quick-item small {
+    color: #e9dafa;
+}
+
+.portal-notice-row.is-search-match {
+    background: #f2eaff;
+    outline: 2px solid #a67bec;
+    border-radius: 8px;
+}
+
+/* Station detail wheel: the core controls remain keyboard-focusable buttons. */
+.station-wheel {
+    position: relative;
+    width: 100%;
+    height: 292px;
+    margin: 16px 0 14px;
+    border-radius: 20px;
+    border: 1px solid #e9e0f7;
+    background: radial-gradient(circle at 50% 48%, #fff 0%, #faf6ff 55%, #f2edfb 100%);
+}
+
+.station-wheel::before {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 1px dashed #c8b5e5;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.station-wheel-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 88px;
+    height: 88px;
+    background: linear-gradient(135deg, #371466, #884bdc);
+    border: 5px solid #fff;
+    box-shadow: 0 7px 22px #4b20884a;
+    color: white;
+    border-radius: 50%;
+    font-size: 15px;
+}
+
+.station-wheel-center .el-icon {
+    font-size: 23px;
+}
+
+.station-wheel-action {
+    position: absolute;
+    width: 126px;
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 9px;
+    border: 1px solid #d9c9ec;
+    border-radius: 12px;
+    background: #fff;
+    color: #49326a;
+    box-shadow: 0 4px 14px #68429d12;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .18s, border-color .18s, transform .18s;
+}
+
+.station-wheel-action .el-icon {
+    flex-shrink: 0;
+    color: #7c42d7;
+    font-size: 17px;
+}
+
+.station-wheel-action:hover,
+.station-wheel-action:focus-visible,
+.station-wheel-action.active {
+    border-color: #9e73dc;
+    background: #eee5ff;
+}
+
+.station-wheel-action.wheel-info {
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.station-wheel-action.wheel-reports {
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+}
+
+.station-wheel-action.wheel-submit {
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.station-wheel-action.wheel-construction {
+    top: 50%;
+    left: 4px;
+    transform: translateY(-50%);
+}
+
+.station-wheel-content {
+    border: 1px solid #ece4f6;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+/* Clear, calm three-step feedback journey. */
+.transit-feedback-panel {
+    min-width: 0;
+}
+
+.transit-form-progress {
+    margin-bottom: 28px;
+    padding: 18px 12px;
+    border: 1px solid #eee4f7;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #fff, #f7f0ff);
+}
+
+.transit-form-progress-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+    font-size: 13px;
+    color: #6d5784;
+}
+
+.transit-form-progress-label strong {
+    font-size: 14px;
+    color: #6c39bd;
+}
+
+.transit-form-progress .el-step__title {
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.transit-form-stage h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    color: #34204e;
+}
+
+.transit-stage-intro {
+    margin: 0 0 24px;
+    color: #877796;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.transit-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 20px;
+    margin-top: 22px;
+    border-top: 1px solid #eee6f6;
+}
+
+.transit-step-actions .el-button {
+    margin: 0;
+}
+
+.transit-review-list {
+    border: 1px solid #eee4f5;
+    border-radius: 12px;
+    margin: 0 0 20px;
+    overflow: hidden;
+}
+
+.transit-review-list > div {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 18px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #eee9f5;
+}
+
+.transit-review-list > div:last-child {
+    border-bottom: 0;
+}
+
+.transit-review-list dt {
+    color: #7c688f;
+    font-size: 12px;
+}
+
+.transit-review-list dd {
+    color: #2c203e;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    line-height: 1.65;
+}
+
+.transit-review-privacy {
+    padding: 2px 14px;
+    border-radius: 12px;
+    background: #f8f4fd;
+    color: #5d4b6f;
+    font-size: 12px;
+}
+
+.transit-review-privacy b {
+    color: #54259c;
+}
+
+@media (max-width: 1100px) {
+    .portal-hero-shortcuts .portal-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .lrt-site .lrt-nav > a {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 13px;
+    }
+
+    .transit-search {
+        max-width: 100%;
+    }
+
+    .portal-home .portal-hero-inner {
+        padding-top: 30px;
+    }
+}
+
+@media (max-width: 530px) {
+    .portal-hero-shortcuts .portal-quick-grid {
+        gap: 10px;
+    }
+
+    .portal-hero-shortcuts .portal-quick-item {
+        padding: 12px;
+        gap: 9px;
+        min-height: 86px;
+    }
+
+    .portal-hero-shortcuts .portal-quick-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .portal-hero-shortcuts .portal-quick-item b {
+        font-size: 12px;
+    }
+
+    .portal-hero-shortcuts .portal-quick-item small {
+        font-size: 10px;
+    }
+
+    .station-wheel {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding: 13px;
+    }
+
+    .station-wheel::before {
+        display: none;
+    }
+
+    .station-wheel-center {
+        grid-column: 1 / -1;
+        justify-self: center;
+        position: static;
+        transform: none;
+        width: 72px;
+        height: 72px;
+        margin-bottom: 5px;
+    }
+
+    .station-wheel-action,
+    .station-wheel-action.wheel-info,
+    .station-wheel-action.wheel-reports,
+    .station-wheel-action.wheel-submit,
+    .station-wheel-action.wheel-construction {
+        position: static;
+        width: 100%;
+        min-height: 64px;
+        transform: none;
+        font-size: 11px;
+    }
+
+    .transit-review-list > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+    }
+
+    .transit-step-actions .el-button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .lrt-site .lrt-nav > a {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-hero-shortcuts .portal-quick-item,
+    .station-wheel-action,
+    .lrt-site .lrt-nav > a {
+        transition: none;
+    }
+}

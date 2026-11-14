@@ -5,7 +5,7 @@
         <LanguageSwitcher />
       </div>
       <router-link class="auth-back" to="/front/home">{{t('← Back to community portal')}}</router-link>
-      <div class="auth-mark">🚈</div>
+      <img :src="brandLogo" alt="" class="auth-mark" aria-hidden="true" />
       <h1>{{t('Welcome back')}}</h1>
       <p>{{t('Sign in to your community or staff account.')}}</p>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
@@ -43,6 +43,7 @@ import { ref, reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import request from '@/utils/request.js';
 import { ElMessage } from 'element-plus';
+import brandLogo from '@/assets/lrt-brand-logo.png';
 
 const router = useRouter(), formRef = ref(), loading = ref(false), form = reactive({ role: 'USER', username: '', password: '' });
 const rules = computed(() => ({ username: [{ required: true, message: t('Enter username'), trigger: 'blur' }], password: [{ required: true, message: t('Enter password'), trigger: 'blur' }] }));

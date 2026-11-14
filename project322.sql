@@ -11,7 +11,7 @@
  Target Server Version : 80040 (8.0.40)
  File Encoding         : 65001
 
- Date: 10/11/2026 18:04:44
+ Date: 14/11/2026 22:04:33
 */
 
 SET NAMES utf8mb4;
@@ -52,7 +52,7 @@ CREATE TABLE `admin`  (
   `phone` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '电话',
   `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '邮箱',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '管理员表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '管理员表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of admin
@@ -76,7 +76,7 @@ CREATE TABLE `audit_log`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_audit_actor`(`actor_role` ASC, `actor_id` ASC, `created_at` ASC) USING BTREE,
   INDEX `idx_audit_date`(`created_at` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 27 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of audit_log
@@ -95,6 +95,18 @@ INSERT INTO `audit_log` VALUES (11, 'USER', 7, 'FEEDBACK_SUBMIT', 'community_fee
 INSERT INTO `audit_log` VALUES (12, 'USER', 7, 'FEEDBACK_REPLY', 'community_feedback', 3, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 18:00:13');
 INSERT INTO `audit_log` VALUES (13, 'USER', 7, 'FEEDBACK_REPLY', 'community_feedback', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 18:00:31');
 INSERT INTO `audit_log` VALUES (14, 'ADMIN', 2, 'FEEDBACK_STATUS', 'community_feedback', 3, 'SUBMITTED -> SUBMITTED', '0:0:0:0:0:0:0:1', '2026-11-10 18:02:49');
+INSERT INTO `audit_log` VALUES (15, 'ADMIN', 2, 'ACCOUNT_CREATE', 'admin', 3, 'STAFF', '0:0:0:0:0:0:0:1', '2026-11-10 18:19:49');
+INSERT INTO `audit_log` VALUES (16, 'STAFF', 3, 'FEEDBACK_STATUS', 'community_feedback', 3, 'SUBMITTED -> CLOSED', '0:0:0:0:0:0:0:1', '2026-11-10 19:23:17');
+INSERT INTO `audit_log` VALUES (17, 'STAFF', 3, 'FEEDBACK_STATUS', 'community_feedback', 2, 'SUBMITTED -> CLOSED', '0:0:0:0:0:0:0:1', '2026-11-10 19:25:01');
+INSERT INTO `audit_log` VALUES (18, 'USER', 7, 'FEEDBACK_REPLY', 'community_feedback', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:25:34');
+INSERT INTO `audit_log` VALUES (19, 'ADMIN', 2, 'CONSTRUCTION_UPDATE', 'construction_update', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:39:34');
+INSERT INTO `audit_log` VALUES (20, 'ADMIN', 2, 'CONSTRUCTION_UPDATE', 'construction_update', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:41:14');
+INSERT INTO `audit_log` VALUES (21, 'ADMIN', 2, 'CONSTRUCTION_UPDATE', 'construction_update', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:42:50');
+INSERT INTO `audit_log` VALUES (22, 'ADMIN', 2, 'CONSTRUCTION_UPDATE', 'construction_update', 2, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:43:23');
+INSERT INTO `audit_log` VALUES (23, 'ADMIN', 2, 'NOTICE_UPDATE', 'notice', 5, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:44:08');
+INSERT INTO `audit_log` VALUES (24, 'ADMIN', 2, 'NOTICE_CREATE', 'notice', 6, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:44:35');
+INSERT INTO `audit_log` VALUES (25, 'ADMIN', 2, 'NOTICE_DELETE', 'notice', 6, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:44:47');
+INSERT INTO `audit_log` VALUES (26, 'ADMIN', 2, 'ACCOUNT_DELETE', 'admin', 3, NULL, '0:0:0:0:0:0:0:1', '2026-11-10 19:47:17');
 
 -- ----------------------------
 -- Table structure for community_feedback
@@ -124,8 +136,8 @@ CREATE TABLE `community_feedback`  (
 -- Records of community_feedback
 -- ----------------------------
 INSERT INTO `community_feedback` VALUES (1, 3, 2, 'The access route to work is blocked.', 'ROAD_ACCESS', '5.34119, 100.30174', 'I wonder when this road will be repaired? Could you open a temporary passage to facilitate our passage?', 'SUBMITTED', NULL, '2026-11-10 13:21:24', '2026-11-10 13:21:24');
-INSERT INTO `community_feedback` VALUES (2, 7, NULL, 'road damage', 'PEDESTRIAN', 'vertu', 'road damage', 'SUBMITTED', NULL, '2026-11-10 17:50:35', '2026-11-10 17:50:35');
-INSERT INTO `community_feedback` VALUES (3, 7, 1, 'road  damage', 'NOISE', 'vertu', 'road damage', 'SUBMITTED', 'hello', '2026-11-10 17:56:12', '2026-11-10 18:02:49');
+INSERT INTO `community_feedback` VALUES (2, 7, NULL, 'road damage', 'PEDESTRIAN', 'vertu', 'road damage', 'UNDER_REVIEW', 'sloved', '2026-11-10 17:50:35', '2026-11-10 19:25:34');
+INSERT INTO `community_feedback` VALUES (3, 7, 1, 'road  damage', 'NOISE', 'vertu', 'road damage', 'CLOSED', 'hello', '2026-11-10 17:56:12', '2026-11-10 19:23:17');
 
 -- ----------------------------
 -- Table structure for community_user
@@ -184,7 +196,7 @@ CREATE TABLE `construction_update`  (
 -- Records of construction_update
 -- ----------------------------
 INSERT INTO `construction_update` VALUES (1, 'DEMO: Temporary lane management near Bayan Lepas', 'Bayan Lepas', 'Jalan Sultan Azlan Shah', 'LANE_RESTRICTION', '2026-11-10 09:00:00', '2026-11-20 18:00:00', 'PLANNED', 'Sample notice for coursework demonstration only. Not an official road closure.', 'Follow official posted traffic directions; demo contains no confirmed detour.', '2026-11-06 16:37:05', '2026-11-06 16:37:05');
-INSERT INTO `construction_update` VALUES (2, 'DEMO: Pedestrian access adjustment', 'Sungai Nibong', 'Jalan Sultan Azlan Shah', 'PEDESTRIAN_ACCESS', '2026-11-14 08:00:00', '2026-11-18 18:00:00', 'PLANNED', 'Illustrative pedestrian access change for classroom simulation only.', 'Use marked pedestrian paths if instructed on site.', '2026-11-06 16:37:05', '2026-11-06 16:37:05');
+INSERT INTO `construction_update` VALUES (2, 'KISDWD', 'VERTU', ' RESAN ', 'GENERAL', '2026-11-02 00:00:00', '2026-11-11 00:00:00', 'PLANNED', 'UUUUU', '', '2026-11-06 16:37:05', '2026-11-10 19:43:23');
 
 -- ----------------------------
 -- Table structure for feedback_attachment
@@ -229,7 +241,7 @@ CREATE TABLE `feedback_history`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_history_feedback`(`feedback_id` ASC, `created_at` ASC) USING BTREE,
   CONSTRAINT `fk_history_feedback` FOREIGN KEY (`feedback_id`) REFERENCES `community_feedback` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of feedback_history
@@ -240,6 +252,9 @@ INSERT INTO `feedback_history` VALUES (3, 3, NULL, 'SUBMITTED', 'Feedback receiv
 INSERT INTO `feedback_history` VALUES (4, 3, 'SUBMITTED', 'SUBMITTED', 'huhu', 'USER', '2026-11-10 18:00:13');
 INSERT INTO `feedback_history` VALUES (5, 2, 'SUBMITTED', 'SUBMITTED', 'hurry', 'USER', '2026-11-10 18:00:31');
 INSERT INTO `feedback_history` VALUES (6, 3, 'SUBMITTED', 'SUBMITTED', 'hello', 'ADMIN', '2026-11-10 18:02:49');
+INSERT INTO `feedback_history` VALUES (7, 3, 'SUBMITTED', 'CLOSED', 'hello', 'STAFF', '2026-11-10 19:23:17');
+INSERT INTO `feedback_history` VALUES (8, 2, 'SUBMITTED', 'CLOSED', 'sloved', 'STAFF', '2026-11-10 19:25:01');
+INSERT INTO `feedback_history` VALUES (9, 2, 'CLOSED', 'UNDER_REVIEW', 'thank you', 'USER', '2026-11-10 19:25:34');
 
 -- ----------------------------
 -- Table structure for feedback_history_locale
@@ -261,6 +276,9 @@ INSERT INTO `feedback_history_locale` VALUES (3, 'en');
 INSERT INTO `feedback_history_locale` VALUES (4, 'en');
 INSERT INTO `feedback_history_locale` VALUES (5, 'en');
 INSERT INTO `feedback_history_locale` VALUES (6, 'en');
+INSERT INTO `feedback_history_locale` VALUES (7, 'en');
+INSERT INTO `feedback_history_locale` VALUES (8, 'en');
+INSERT INTO `feedback_history_locale` VALUES (9, 'en');
 
 -- ----------------------------
 -- Table structure for feedback_locale
@@ -278,7 +296,7 @@ CREATE TABLE `feedback_locale`  (
 -- Records of feedback_locale
 -- ----------------------------
 INSERT INTO `feedback_locale` VALUES (1, 'en', NULL);
-INSERT INTO `feedback_locale` VALUES (2, 'zh', NULL);
+INSERT INTO `feedback_locale` VALUES (2, 'zh', 'en');
 INSERT INTO `feedback_locale` VALUES (3, 'en', 'en');
 
 -- ----------------------------
@@ -320,11 +338,19 @@ CREATE TABLE `index_translation_cache`  (
 -- ----------------------------
 INSERT INTO `index_translation_cache` VALUES ('08533557b1a70840ce7e72c1de16b5243f567e85eaea7f97499dd318a79d8d69', 'en', 'ms', 'Saya tertanya-tanya bilakah jalan ini akan dibaiki? Bolehkah anda membuka laluan sementara untuk memudahkan kami lalu?', '2026-11-10 14:09:53');
 INSERT INTO `index_translation_cache` VALUES ('08533557b1a70840ce7e72c1de16b5243f567e85eaea7f97499dd318a79d8d69', 'en', 'zh', '我想知道这条路什么时候能修好？能不能开辟一条临时通道，方便我们通行？', '2026-11-10 14:09:40');
+INSERT INTO `index_translation_cache` VALUES ('171ad56241162694fed8445c8a776e6f932ad65c5472d167b5460a5d67c298be', 'en', 'ms', 'hello', '2026-11-13 20:36:41');
+INSERT INTO `index_translation_cache` VALUES ('171ad56241162694fed8445c8a776e6f932ad65c5472d167b5460a5d67c298be', 'en', 'zh', '你好', '2026-11-13 20:37:44');
 INSERT INTO `index_translation_cache` VALUES ('271b2a528d5c3a6c2fc6fcadb92515fd6989e7a9543b516556201ad5ab7a7911', 'en', 'ms', '555555555', '2026-11-10 05:58:35');
 INSERT INTO `index_translation_cache` VALUES ('271b2a528d5c3a6c2fc6fcadb92515fd6989e7a9543b516556201ad5ab7a7911', 'en', 'zh', '555555555', '2026-11-10 05:56:27');
 INSERT INTO `index_translation_cache` VALUES ('2bd563d53404ca82349d3aae31011eada88e509bf3061bbe3483506be6d8a3de', 'en', 'ms', 'Selamat datang kepada semua pengguna baharu!', '2026-11-10 05:58:17');
 INSERT INTO `index_translation_cache` VALUES ('2bd563d53404ca82349d3aae31011eada88e509bf3061bbe3483506be6d8a3de', 'en', 'zh', '欢迎所有新用户！', '2026-11-10 05:58:16');
+INSERT INTO `index_translation_cache` VALUES ('319cd22f98d830b8b21de688a8d35b7ed49b76176178cc8ea734f6905c7b66dd', 'en', 'ms', 'Selamat datang kepada semua pengguna baharu! HHHH', '2026-11-13 11:33:45');
+INSERT INTO `index_translation_cache` VALUES ('319cd22f98d830b8b21de688a8d35b7ed49b76176178cc8ea734f6905c7b66dd', 'en', 'zh', '欢迎所有新用户！HHHH', '2026-11-13 11:33:39');
+INSERT INTO `index_translation_cache` VALUES ('32b04eeff41248192dcf56d86fc55c9bb75448110741dea18bcf9ead841f70de', 'en', 'ms', 'VERTU', '2026-11-13 11:33:45');
+INSERT INTO `index_translation_cache` VALUES ('32b04eeff41248192dcf56d86fc55c9bb75448110741dea18bcf9ead841f70de', 'en', 'zh', 'VERTU', '2026-11-13 11:33:27');
+INSERT INTO `index_translation_cache` VALUES ('5b15093858887e269a0e79ec9ea8ff3c9f4bab6f4c59840dc4f6c013e5ef0222', 'en', 'ms', 'vertu', '2026-11-13 20:36:41');
 INSERT INTO `index_translation_cache` VALUES ('5b15093858887e269a0e79ec9ea8ff3c9f4bab6f4c59840dc4f6c013e5ef0222', 'en', 'zh', 'vertu', '2026-11-10 17:57:36');
+INSERT INTO `index_translation_cache` VALUES ('5cc459a993ce33e89387731ad62c6debaf3c951957584eab8acbb5c7a678485a', 'en', 'ms', 'kerosakan jalan', '2026-11-13 20:36:41');
 INSERT INTO `index_translation_cache` VALUES ('5cc459a993ce33e89387731ad62c6debaf3c951957584eab8acbb5c7a678485a', 'en', 'zh', '道路损坏', '2026-11-10 17:57:36');
 INSERT INTO `index_translation_cache` VALUES ('5fd7b21330869de9eea82f45461cb9e02963c22af316a18d7eaeeb553521c0cf', 'en', 'ms', '76545678', '2026-11-10 05:58:35');
 INSERT INTO `index_translation_cache` VALUES ('5fd7b21330869de9eea82f45461cb9e02963c22af316a18d7eaeeb553521c0cf', 'en', 'zh', '76545678', '2026-11-10 05:56:27');
@@ -332,17 +358,28 @@ INSERT INTO `index_translation_cache` VALUES ('66535b2d2d00d12a4de02d60c2bd8af36
 INSERT INTO `index_translation_cache` VALUES ('66535b2d2d00d12a4de02d60c2bd8af36621268757a200bcaa5bb5e63f356c82', 'en', 'zh', '66', '2026-11-10 05:56:27');
 INSERT INTO `index_translation_cache` VALUES ('68fad191752b6f48540099d479b2ca596cf1e04aaae415ee07fd6109db85d2f3', 'en', 'ms', '88888888888888', '2026-11-10 05:58:35');
 INSERT INTO `index_translation_cache` VALUES ('68fad191752b6f48540099d479b2ca596cf1e04aaae415ee07fd6109db85d2f3', 'en', 'zh', '88888888888888', '2026-11-10 05:58:25');
+INSERT INTO `index_translation_cache` VALUES ('6a8848bd9564e3833c9d6e9f87a90fa81cf73401c3c6c28acad871519d776f33', 'en', 'ms', 'sloved', '2026-11-13 20:36:41');
+INSERT INTO `index_translation_cache` VALUES ('6a8848bd9564e3833c9d6e9f87a90fa81cf73401c3c6c28acad871519d776f33', 'en', 'zh', '已解决', '2026-11-13 20:37:44');
+INSERT INTO `index_translation_cache` VALUES ('77390987cf1f0c19edc1603995159d52af4ec658e26ff6de8b24b3d5609e37f4', 'en', 'ms', 'kerosakan jalan', '2026-11-13 20:36:41');
 INSERT INTO `index_translation_cache` VALUES ('77390987cf1f0c19edc1603995159d52af4ec658e26ff6de8b24b3d5609e37f4', 'en', 'zh', '道路损坏', '2026-11-10 17:57:36');
 INSERT INTO `index_translation_cache` VALUES ('7d66bfb3233375ad2bc9222b452f1e15a9cb92500d2d7ada0ec3d367f2cec954', 'zh', 'en', 'vertu', '2026-11-10 17:56:25');
+INSERT INTO `index_translation_cache` VALUES ('7d66bfb3233375ad2bc9222b452f1e15a9cb92500d2d7ada0ec3d367f2cec954', 'zh', 'ms', 'vertu', '2026-11-13 20:36:43');
+INSERT INTO `index_translation_cache` VALUES ('858d33427539afc7b6208da06ee8b4af084f7c1a2d72f2da0890624efa27897a', 'en', 'ms', 'KISDWD', '2026-11-13 11:33:45');
+INSERT INTO `index_translation_cache` VALUES ('858d33427539afc7b6208da06ee8b4af084f7c1a2d72f2da0890624efa27897a', 'en', 'zh', 'KISDWD', '2026-11-13 11:33:27');
 INSERT INTO `index_translation_cache` VALUES ('8a3caea14e297ac255493cf4a593a778d1a0a5b8d8b5c1f83f3297db04b969be', 'en', 'ms', '6666', '2026-11-10 05:57:29');
 INSERT INTO `index_translation_cache` VALUES ('8a3caea14e297ac255493cf4a593a778d1a0a5b8d8b5c1f83f3297db04b969be', 'en', 'zh', '6666', '2026-11-10 05:56:27');
 INSERT INTO `index_translation_cache` VALUES ('9830d1fceb7b4fac9005b41ad334e3a9c0425ec1d9637fb82c9f6e18fed5672f', 'en', 'ms', 'berita baik!', '2026-11-10 05:58:17');
 INSERT INTO `index_translation_cache` VALUES ('9830d1fceb7b4fac9005b41ad334e3a9c0425ec1d9637fb82c9f6e18fed5672f', 'en', 'zh', '好消息！', '2026-11-10 05:58:16');
+INSERT INTO `index_translation_cache` VALUES ('af5d045769d354f16c6879fcef3c682b144fa2efd895546655dda4905e3aa4dd', 'en', 'ms', 'UUUUU', '2026-11-13 11:33:45');
+INSERT INTO `index_translation_cache` VALUES ('af5d045769d354f16c6879fcef3c682b144fa2efd895546655dda4905e3aa4dd', 'en', 'zh', 'UUUUU', '2026-11-13 11:33:27');
 INSERT INTO `index_translation_cache` VALUES ('b047000920fcb97add3a071a1a394b966eb4bdcde9cf12022b2631aa886f727c', 'en', 'ms', '34567', '2026-11-10 05:58:35');
 INSERT INTO `index_translation_cache` VALUES ('b047000920fcb97add3a071a1a394b966eb4bdcde9cf12022b2631aa886f727c', 'en', 'zh', '34567', '2026-11-10 05:56:27');
 INSERT INTO `index_translation_cache` VALUES ('b30412454e821ca7b2c11ac346c6f8e52346cc044ec7eb3c6e8d876ac822e9a6', 'en', 'ms', '55555', '2026-11-10 05:58:35');
 INSERT INTO `index_translation_cache` VALUES ('b30412454e821ca7b2c11ac346c6f8e52346cc044ec7eb3c6e8d876ac822e9a6', 'en', 'zh', '55555', '2026-11-10 05:56:27');
 INSERT INTO `index_translation_cache` VALUES ('d210a0e0c189a7905328945e831aaad0fbe42d6c571e95ba99067dbff768d913', 'zh', 'en', 'road damage', '2026-11-10 17:56:25');
+INSERT INTO `index_translation_cache` VALUES ('d210a0e0c189a7905328945e831aaad0fbe42d6c571e95ba99067dbff768d913', 'zh', 'ms', 'kerosakan jalan', '2026-11-13 20:36:43');
+INSERT INTO `index_translation_cache` VALUES ('e373dd131e3d70057c3a7458d79fa7be54ea7fecbb3689619e8b129797e6db50', 'en', 'ms', 'RESAN', '2026-11-13 11:33:45');
+INSERT INTO `index_translation_cache` VALUES ('e373dd131e3d70057c3a7458d79fa7be54ea7fecbb3689619e8b129797e6db50', 'en', 'zh', 'RESAN', '2026-11-13 11:33:27');
 INSERT INTO `index_translation_cache` VALUES ('f84b498b4541172a07e6ef408fb54aa71838a92537e771b5bb64466a1ed34d6a', 'en', 'ms', 'Laluan akses ke tempat kerja telah disekat.', '2026-11-10 14:09:53');
 INSERT INTO `index_translation_cache` VALUES ('f84b498b4541172a07e6ef408fb54aa71838a92537e771b5bb64466a1ed34d6a', 'en', 'zh', '通往工作的路线被封锁了。', '2026-11-10 14:09:33');
 INSERT INTO `index_translation_cache` VALUES ('fd7fb1d977c01e8ead8c4a91f89d69bd5741251ab294277809c12b95398be5db', 'en', 'ms', '5.34119, 100.30174', '2026-11-10 14:09:53');
@@ -374,16 +411,6 @@ INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'details', '仅
 INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'roadName', '苏丹阿兹兰沙路');
 INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'title', '演示：峇六拜附近临时车道管理');
 INSERT INTO `localized_content` VALUES ('construction', 1, 'zh', 'zone', '峇六拜');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'alternateRoute', 'Gunakan laluan pejalan kaki bertanda jika diarahkan di lokasi.');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'details', 'Perubahan akses pejalan kaki ini hanya untuk simulasi kelas.');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'roadName', 'Jalan Sultan Azlan Shah');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'title', 'SIMULASI: Pelarasan akses pejalan kaki');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'ms', 'zone', 'Sungai Nibong');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'alternateRoute', '如现场有指示，请使用标示的行人通道。');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'details', '仅供课堂模拟的行人通行调整示例。');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'roadName', '苏丹阿兹兰沙路');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'title', '演示：行人通道临时调整');
-INSERT INTO `localized_content` VALUES ('construction', 2, 'zh', 'zone', '双溪里蒙');
 
 -- ----------------------------
 -- Table structure for notice
@@ -395,12 +422,12 @@ CREATE TABLE `notice`  (
   `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '公告内容',
   `time` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '发布时间',
   PRIMARY KEY (`id` DESC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统公告表' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统公告表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of notice
 -- ----------------------------
-INSERT INTO `notice` VALUES (5, 'good news！', 'Welcome all new users!', '2026-11-10 05:58:03');
+INSERT INTO `notice` VALUES (5, 'good news！', 'Welcome all new users! HHHH', '2026-11-10 05:58:03');
 
 -- ----------------------------
 -- Table structure for password_reset_token
@@ -417,10 +444,28 @@ CREATE TABLE `password_reset_token`  (
   UNIQUE INDEX `uk_password_reset_hash`(`token_hash` ASC) USING BTREE,
   INDEX `idx_password_reset_user`(`user_id` ASC, `created_at` ASC) USING BTREE,
   CONSTRAINT `fk_password_reset_user` FOREIGN KEY (`user_id`) REFERENCES `community_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of password_reset_token
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for station_feedback_link
+-- ----------------------------
+DROP TABLE IF EXISTS `station_feedback_link`;
+CREATE TABLE `station_feedback_link`  (
+  `feedback_id` int NOT NULL,
+  `station_code` varchar(8) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `share_public` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`feedback_id`) USING BTREE,
+  INDEX `idx_station_feedback_code`(`station_code` ASC) USING BTREE,
+  CONSTRAINT `fk_station_feedback_case` FOREIGN KEY (`feedback_id`) REFERENCES `community_feedback` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of station_feedback_link
 -- ----------------------------
 
 -- ----------------------------
@@ -438,7 +483,7 @@ CREATE TABLE `system_notification`  (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_notification_inbox`(`recipient_role` ASC, `recipient_id` ASC, `is_read` ASC, `id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of system_notification
@@ -447,7 +492,11 @@ INSERT INTO `system_notification` VALUES (1, 'ADMIN', 2, 'New community feedback
 INSERT INTO `system_notification` VALUES (2, 'ADMIN', 2, 'New community feedback', 'Case #2: road damage', '/manager/feedback?case=2', 0, '2026-11-10 17:50:35');
 INSERT INTO `system_notification` VALUES (3, 'ADMIN', 2, 'New community feedback', 'Case #3: road  damage', '/manager/feedback?case=3', 1, '2026-11-10 17:56:12');
 INSERT INTO `system_notification` VALUES (4, 'ADMIN', 2, 'Resident replied', 'Case #3 received an additional reply', '/manager/feedback?case=3', 0, '2026-11-10 18:00:13');
-INSERT INTO `system_notification` VALUES (5, 'ADMIN', 2, 'Resident replied', 'Case #2 received an additional reply', '/manager/feedback?case=2', 0, '2026-11-10 18:00:31');
+INSERT INTO `system_notification` VALUES (5, 'ADMIN', 2, 'Resident replied', 'Case #2 received an additional reply', '/manager/feedback?case=2', 1, '2026-11-10 18:00:31');
 INSERT INTO `system_notification` VALUES (6, 'USER', 7, 'Case update', 'Case #3 status: SUBMITTED', '/front/my-feedback?case=3', 1, '2026-11-10 18:02:49');
+INSERT INTO `system_notification` VALUES (7, 'USER', 7, 'Case update', 'Case #3 status: CLOSED', '/front/my-feedback?case=3', 1, '2026-11-10 19:23:17');
+INSERT INTO `system_notification` VALUES (8, 'USER', 7, 'Case update', 'Case #2 status: CLOSED', '/front/my-feedback?case=2', 1, '2026-11-10 19:25:01');
+INSERT INTO `system_notification` VALUES (9, 'ADMIN', 2, 'Resident replied', 'Case #2 received an additional reply', '/manager/feedback?case=2', 1, '2026-11-10 19:25:34');
+INSERT INTO `system_notification` VALUES (10, 'STAFF', 3, 'Resident replied', 'Case #2 received an additional reply', '/manager/feedback?case=2', 1, '2026-11-10 19:25:34');
 
 SET FOREIGN_KEY_CHECKS = 1;

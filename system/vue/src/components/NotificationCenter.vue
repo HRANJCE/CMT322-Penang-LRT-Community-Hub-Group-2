@@ -106,9 +106,11 @@ async function visit(item) {
 onMounted(() => {
   refresh();
   window.addEventListener('lrt322:profile-updated', refresh);
+  window.addEventListener('lrt322:open-notifications', open);
 });
 onUnmounted(() => {
   window.removeEventListener('lrt322:profile-updated', refresh);
+  window.removeEventListener('lrt322:open-notifications', open);
 });
 useSmartRefresh(() => visible.value ? load() : refresh(), { intervalMs: 30000, pauseWhileEditing: false });
 </script>

@@ -15,6 +15,11 @@
         <template #default="{row}">{{enumLabel(row.category)}}</template>
       </el-table-column>
       <el-table-column prop="createdAt" :label="t('Submitted')" min-width="170"/>
+      <el-table-column :label="t('Related station')" min-width="120">
+        <template #default="{row}">
+          <span>{{ row.stationCode ? `${row.stationCode} · ${stationName(stationByCode(row.stationCode), language.locale)}` : '—' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column :label="t('Status')" min-width="140">
         <template #default="{row}">
           <el-tag :type="row.status==='RESOLVED'||row.status==='CLOSED'?'success':row.status==='SUBMITTED'?'info':'warning'">{{enumLabel(row.status)}}</el-tag>
@@ -56,6 +61,7 @@ import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AttachmentGallery from '@/components/AttachmentGallery.vue';
 import LrtMap from '@/components/LrtMap.vue';
+import { stationByCode, stationName } from '@/data/mutiaraStations.js';
 import request from '@/utils/request.js';
 import { autoTranslateFeedbackRows } from '@/utils/autoTranslate.js';
 import { ElMessage } from 'element-plus';
