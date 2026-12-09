@@ -1,8 +1,6 @@
 package com.example.common.config;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.JWTVerifier;
-import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.example.common.Constants;
 import com.example.entity.Admin;
@@ -10,6 +8,7 @@ import com.example.exception.CustomException;
 import com.example.service.AdminService;
 import com.example.service.StaffService;
 import com.example.service.CommunityUserService;
+import com.example.utils.TokenUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,6 +28,9 @@ public class JWTInterceptor implements HandlerInterceptor {
     @Resource
     private CommunityUserService users;
 
+    @Resource
+    private TokenUtils tokenUtils;
+
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
         if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
@@ -39,34 +41,42 @@ public class JWTInterceptor implements HandlerInterceptor {
             throw new CustomException("401", "Please sign in first");
         }
         try {
-            List<String> audience = JWT.decode(token).getAudience();
-            if (audience == null || audience.isEmpty()) {
+            DecodedJWT verified = tokenUtils.verifyToken(token);
+            List<String> audience = verified.getAudience();
+            if (audience == null || audience.size() != 1 || audience.get(0) == null) {
                 throw new IllegalArgumentException("No audience");
             }
-            String[] parts = audience.get(0).split("-");
+            String identity = audience.get(0);
+            String[] parts = identity.split("-", -1);
             if (parts.length != 2) {
                 throw new IllegalArgumentException("Bad token");
             }
             int id = Integer.parseInt(parts[0]);
             String role = parts[1];
-            String secret;
+            if (id <= 0) {
+                throw new IllegalArgumentException("Invalid account ID");
+            }
+            String passwordHash;
+            Admin authenticatedAccount = null;
             if (Set.of("ADMIN", "STAFF").contains(role)) {
                 Admin a = "STAFF".equals(role) ? staff.selectById(id) : admins.selectById(id);
                 if (a == null || !role.equals(a.getRole()) || a.getPassword() == null) {
                     throw new IllegalArgumentException("Account missing");
                 }
-                secret = a.getPassword();
+                passwordHash = a.getPassword();
+                authenticatedAccount = a;
             } else if ("USER".equals(role)) {
                 Map<String, Object> u = users.findById(id);
                 if (u == null || !"USER".equals(u.get("role")) || u.get("password") == null) {
                     throw new IllegalArgumentException("Account missing");
                 }
-                secret = String.valueOf(u.get("password"));
+                passwordHash = String.valueOf(u.get("password"));
             } else {
                 throw new IllegalArgumentException("Invalid role");
             }
-            JWTVerifier verifier = JWT.require(Algorithm.HMAC256(secret)).build();
-            verifier.verify(token);
+            if (!tokenUtils.matchesCredential(verified, identity, passwordHash)) {
+                throw new IllegalArgumentException("Account credential changed");
+            }
             String path = req.getRequestURI();
             String method = req.getMethod();
             boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/staff/") ||
@@ -82,6 +92,7 @@ public class JWTInterceptor implements HandlerInterceptor {
             }
             req.setAttribute("authenticatedRole", role);
             req.setAttribute("authenticatedId", id);
+            req.setAttribute("authenticatedAccount", authenticatedAccount);
             return true;
         } catch (CustomException e) {
             throw e;

@@ -25,6 +25,9 @@ public class StaffService {
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @Resource
+    private TokenUtils tokenUtils;
+
+    @Resource
     private StaffMapper staffMapper;
 
     @Resource
@@ -194,7 +197,7 @@ public class StaffService {
             dbAdmin.setPassword(encoder.encode(account.getPassword()));
             staffMapper.updateById(dbAdmin);
         }
-        String token = TokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
+        String token = tokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
         dbAdmin.setToken(token);
         return dbAdmin;
     }

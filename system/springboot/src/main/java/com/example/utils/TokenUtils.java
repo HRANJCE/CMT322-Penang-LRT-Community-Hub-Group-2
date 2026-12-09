@@ -1,75 +1,54 @@
 package com.example.utils;
 
-import cn.hutool.core.date.DateUtil;
 import com.auth0.jwt.JWT;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.example.common.Constants;
-import com.example.common.enums.RoleEnum;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.example.common.config.JwtConfig;
 import com.example.entity.Account;
-import com.example.service.AdminService;
-import com.example.service.StaffService;
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
-/**
- * Token工具类
- */
 @Component
 public class TokenUtils {
-    private static final Logger log = LoggerFactory.getLogger(TokenUtils.class);
 
-    @Resource
-    private AdminService adminService;
+    private final JwtConfig jwtConfig;
 
-    @Resource
-    private StaffService staffService;
-
-    private static AdminService staticAdminService;
-    private static StaffService staticStaffService;
-
-    @PostConstruct
-    public void init() {
-        staticAdminService = adminService;
-        staticStaffService = staffService;
+    public TokenUtils(JwtConfig jwtConfig) {
+        this.jwtConfig = jwtConfig;
     }
 
-    /**
-     * 生成JWT token
-     */
-    public static String createToken(String data, String sign) {
-        // audience是存储数据的一个媒介  存储用户ID和用户的角色  1-ADMIN
-        // 设置过期时间1天后
-        return JWT.create().withAudience(data).withExpiresAt(DateUtil.offsetDay(new Date(),
-                1)).sign(Algorithm.HMAC256(sign));
+    public String createToken(String audience, String passwordHash) {
+        return JWT.create()
+                .withAudience(audience)
+                .withExpiresAt(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)))
+                .withClaim(JwtConfig.CREDENTIAL_VERSION, jwtConfig.credentialVersion(audience, passwordHash))
+                .sign(jwtConfig.getAlgorithm());
     }
 
-    /**
-     * 获取当前登录的用户
-     */
-    public static Account getCurrentUser() {
-        try {
-            HttpServletRequest request = ((ServletRequestAttributes)RequestContextHolder.getRequestAttributes()).getRequest();
-            String token = request.getHeader(Constants.TOKEN);
-            String audience = JWT.decode(token).getAudience().get(0);
-            String[] userRole = audience.split("-");
-            Integer userId = Integer.valueOf(userRole[0]);
-            String role = userRole[1];
-            if (RoleEnum.ADMIN.name().equals(role)) {
-                return staticAdminService.selectById(userId);
-            }
-            if ("STAFF".equals(role)) {
-                return staticStaffService.selectById(userId);
-            }
-        } catch (Exception e) {
-            log.error("获取当前登录用户出错", e);
+    public DecodedJWT verifyToken(String token) {
+        DecodedJWT verified = jwtConfig.getVerifier().verify(token);
+        if (verified.getExpiresAt() == null) {
+            throw new IllegalArgumentException("Token expiry is missing");
         }
-        return null;
+        return verified;
+    }
+
+    public boolean matchesCredential(DecodedJWT token, String audience, String passwordHash) {
+        String version = token.getClaim(JwtConfig.CREDENTIAL_VERSION).asString();
+        return jwtConfig.matchesCredential(audience, passwordHash, version);
+    }
+
+    // Use the account authenticated by the interceptor, never an unverified token.
+    public static Account getCurrentUser() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
+            return null;
+        }
+        HttpServletRequest request = attributes.getRequest();
+        return request.getAttribute("authenticatedAccount") instanceof Account account ? account : null;
     }
 }

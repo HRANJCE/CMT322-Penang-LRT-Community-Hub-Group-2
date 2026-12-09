@@ -13,6 +13,9 @@ import java.util.regex.Pattern;
 public class CommunityUserService {
 
     @Resource
+    private TokenUtils tokenUtils;
+
+    @Resource
     private CommunityUserMapper users;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
     private static final Set<String> TYPES = Set.of("RESIDENT", "COMMUTER", "BUSINESS");
@@ -56,7 +59,7 @@ public class CommunityUserService {
         }
         Map<String, Object> account = new LinkedHashMap<>(found);
         account.remove("password");
-        account.put("token", TokenUtils.createToken(found.get("id") + "-USER",
+        account.put("token", tokenUtils.createToken(found.get("id") + "-USER",
                 String.valueOf(found.get("password"))));
         return account;
     }

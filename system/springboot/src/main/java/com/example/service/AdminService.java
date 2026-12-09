@@ -25,6 +25,9 @@ public class AdminService {
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @Resource
+    private TokenUtils tokenUtils;
+
+    @Resource
     private AdminMapper adminMapper;
 
     @Resource
@@ -191,7 +194,7 @@ public class AdminService {
             dbAdmin.setPassword(encoder.encode(account.getPassword()));
             adminMapper.updateById(dbAdmin);
         }
-        String token = TokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
+        String token = tokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
         dbAdmin.setToken(token);
         return dbAdmin;
     }
