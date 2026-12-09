@@ -15,3 +15,7 @@ system/files/
 Thumbs.db
 SETUP_GITHUB.txt
 *.zip
+*.lnk
+# Database files
+/database/
+/project322.sql
