@@ -3,6 +3,7 @@ package com.example.controller;
 import com.example.common.Result;
 import com.example.entity.Account;
 import com.example.service.AdminService;
+import com.example.service.StaffService;
 import com.example.service.CommunityUserService;
 import com.example.service.PasswordResetService;
 import com.example.service.Phase5Service;
@@ -18,6 +19,9 @@ public class WebController {
 
     @Resource
     private AdminService adminService;
+
+    @Resource
+    private StaffService staffService;
 
     @Resource
     private CommunityUserService communityUserService;
@@ -37,7 +41,8 @@ public class WebController {
     public Result login(@RequestBody
     Account account) {
         if (Set.of("ADMIN", "STAFF").contains(account.getRole() == null ? "" : account.getRole())) {
-            Admin admin = adminService.login(account);
+            Admin admin = "STAFF".equals(account.getRole()) ?
+                    staffService.login(account) : adminService.login(account);
             if (!account.getRole().equals(admin.getRole())) {
                 throw new CustomException("401", "Incorrect account type");
             }
@@ -69,7 +74,7 @@ public class WebController {
         if ("USER".equals(role)) {
             return Result.success(communityUserService.publicProfile(id));
         }
-        Admin row = adminService.selectById(id);
+        Admin row = "STAFF".equals(role) ? staffService.selectById(id) : adminService.selectById(id);
         if (row == null) {
             throw new CustomException("404", "Account not found");
         }
@@ -97,9 +102,13 @@ public class WebController {
                 !row.getEmail().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$"))) {
             throw new CustomException("400", "Invalid profile");
         }
-        adminService.updateById(row);
-        phase5.audit(req, "PROFILE_UPDATE", "admin", id, null);
-        Admin saved = adminService.selectById(id);
+        if ("STAFF".equals(role)) {
+            staffService.updateById(row);
+        } else {
+            adminService.updateById(row);
+        }
+        phase5.audit(req, "PROFILE_UPDATE", "STAFF".equals(role) ? "staff" : "admin", id, null);
+        Admin saved = "STAFF".equals(role) ? staffService.selectById(id) : adminService.selectById(id);
         saved.setPassword(null);
         return Result.success(saved);
     }
@@ -111,17 +120,21 @@ public class WebController {
         int id = Phase5Service.id(request);
         if ("USER".equals(role)) communityUserService.changePassword(id, account.getPassword(),
                 account.getNewPassword()); else if (Set.of("ADMIN", "STAFF").contains(role)) {
-            Admin me = adminService.selectById(id);
+            Admin me = "STAFF".equals(role) ? staffService.selectById(id) : adminService.selectById(id);
             if (me == null) {
                 throw new CustomException("404", "Account not found");
             }
             account.setUsername(me.getUsername());
             account.setRole(role);
-            adminService.updatePassword(account);
+            if ("STAFF".equals(role)) {
+                staffService.updatePassword(account);
+            } else {
+                adminService.updatePassword(account);
+            }
         } else {
             throw new CustomException("403", "Unsupported role");
         }
-        phase5.audit(request, "PASSWORD_CHANGE", role.equals("USER") ? "community_user" : "admin", id, null);
+        phase5.audit(request, "PASSWORD_CHANGE", role.equals("USER") ? "community_user" : ("STAFF".equals(role) ? "staff" : "admin"), id, null);
         return Result.success();
     }
 

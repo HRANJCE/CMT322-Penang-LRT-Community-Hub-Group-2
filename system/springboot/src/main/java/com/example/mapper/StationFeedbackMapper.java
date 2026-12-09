@@ -25,7 +25,7 @@ public interface StationFeedbackMapper {
 
     @Select("""
             SELECT COUNT(*) AS total,
-                   COALESCE(SUM(CASE WHEN l.share_public = 1 THEN 1 ELSE 0 END), 0) AS publicCount,
+                   COALESCE(SUM(CASE WHEN l.share_public = 1 AND f.publication_status = 'APPROVED' THEN 1 ELSE 0 END), 0) AS publicCount,
                    COALESCE(SUM(CASE WHEN f.status NOT IN ('RESOLVED', 'CLOSED')
                             THEN 1 ELSE 0 END), 0) AS openCount
             FROM station_feedback_link l
@@ -46,6 +46,7 @@ public interface StationFeedbackMapper {
             LEFT JOIN feedback_locale fl ON fl.feedback_id = f.id
             WHERE l.station_code = #{stationCode}
               AND l.share_public = 1
+              AND f.publication_status = 'APPROVED'
             ORDER BY f.id DESC
             LIMIT 20
             """)

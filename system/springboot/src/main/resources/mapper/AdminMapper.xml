@@ -6,14 +6,25 @@
     <select id="selectAll" resultType="com.example.entity.Admin">
         select * from `admin`
         <where>
-            <if test="name != null"> and name like concat('%', #{name}, '%')</if>
+            AND role = 'ADMIN'
+            <if test="name != null and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="role != null"> and role = #{role}</if>
         </where>
         order by id desc
     </select>
 
+    <update id="updateManaged">
+        UPDATE `admin`
+        SET name = #{row.name},
+            phone = #{row.phone},
+            email = #{row.email},
+            avatar = #{row.avatar}
+        WHERE id = #{row.id} AND role = 'ADMIN' AND role = #{role}
+    </update>
+
     <delete id="deleteById">
         delete from `admin`
-        where id = #{id}
+        where id = #{id} AND role = 'ADMIN'
     </delete>
 
     <insert id="insert" parameterType="com.example.entity.Admin" useGeneratedKeys="true" keyProperty="id">
@@ -65,7 +76,7 @@
                 role = #{role},
             </if>
         </set>
-        where id = #{id}
+        where id = #{id} AND role = 'ADMIN'
     </update>
 
 </mapper>

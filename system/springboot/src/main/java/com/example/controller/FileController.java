@@ -13,21 +13,55 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 @RestController
 @RequestMapping("/files")
 public class FileController {
-    private static final Path ROOT = storageRoot();
+    @Value("${LRT_FEEDBACK_STORAGE_DIR:}")
+    private String configuredStorageDir;
 
-    private static Path storageRoot() {
-        Path current = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
-        Path legacy = current.resolve("../files").normalize();
-        if (current.getFileName() != null && "springboot".equals(current.getFileName().toString()) &&
-                Files.isDirectory(legacy)) {
-            return legacy;
+    private Path root() {
+        if (configuredStorageDir != null && !configuredStorageDir.isBlank()) {
+            Path supplied = Paths.get(configuredStorageDir);
+            if (!supplied.isAbsolute()) {
+                throw new CustomException("500", "Invalid feedback storage directory");
+            }
+            return supplied.normalize();
         }
-        return current.resolve("files").normalize();
+        Path current = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        for (Path candidate = current; candidate != null; candidate = candidate.getParent()) {
+            if (Files.isRegularFile(candidate.resolve("project322.sql")) ||
+                    Files.isRegularFile(candidate.resolve("system/springboot/pom.xml"))) {
+                return candidate.resolve("files").toAbsolutePath().normalize();
+            }
+        }
+        return Paths.get(System.getProperty("user.home"), ".project322", "feedback-files")
+                .toAbsolutePath().normalize();
     }
+
+    private List<Path> existingLocations(String fileName) {
+        Path primary = root();
+        LinkedHashSet<Path> locations = new LinkedHashSet<>();
+        locations.add(primary.resolve(fileName));
+        Path project = primary.getParent();
+        if (project != null) {
+            locations.add(project.resolve("system/files").resolve(fileName));
+        }
+        return new ArrayList<>(locations);
+    }
+
+    private void deleteStoredFile(String fileName) {
+        for (Path path : existingLocations(fileName)) {
+            try {
+                Files.deleteIfExists(path);
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
     private static final int MAX_SIZE = 5 * 1024 * 1024;
 
     @Value("${fileBaseUrl:}")
@@ -67,13 +101,38 @@ public class FileController {
             } else {
                 throw new CustomException("400", "Only PNG, JPG and WEBP images are allowed");
             }
+            if ("image/png".equals(mime) || "image/jpeg".equals(mime)) {
+                try (ImageInputStream stream = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
+                    if (stream == null) {
+                        throw new CustomException("400", "Invalid image content");
+                    }
+                    Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
+                    if (!readers.hasNext()) {
+                        throw new CustomException("400", "Unable to decode image");
+                    }
+                    ImageReader reader = readers.next();
+                    try {
+                        reader.setInput(stream);
+                        int width = reader.getWidth(0);
+                        int height = reader.getHeight(0);
+                        if (width < 1 || height < 1 || width > 6000 || height > 6000 ||
+                                (long) width * height > 25000000L || reader.read(0) == null) {
+                            throw new CustomException("400", "Image dimensions or contents are invalid");
+                        }
+                    } finally {
+                        reader.dispose();
+                    }
+                } catch (IOException e) {
+                    throw new CustomException("400", "Image cannot be decoded");
+                }
+            }
             String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
             if (!original.matches(".*\\.(png|jpg|jpeg|webp)$")) {
                 throw new CustomException("400", "File extension does not match an image");
             }
             String fileName = UUID.randomUUID() + "." + ext;
-            Files.createDirectories(ROOT);
-            Files.write(ROOT.resolve(fileName), data, StandardOpenOption.CREATE_NEW);
+            Files.createDirectories(root());
+            Files.write(root().resolve(fileName), data, StandardOpenOption.CREATE_NEW);
             return new Saved(fileName, mime, data.length);
         } catch (IOException e) {
             throw new CustomException("500", "Unable to store image");
@@ -116,10 +175,7 @@ public class FileController {
         try {
             files.createAttachment(item);
         } catch (RuntimeException e) {
-            try {
-                Files.deleteIfExists(ROOT.resolve(saved.fileName()));
-            } catch (IOException ignored) {
-            }
+            deleteStoredFile(saved.fileName());
             throw e;
         }
         return Result.success(Map.of("id", item.get("id"), "name", item.get("originalName")));
@@ -137,11 +193,26 @@ public class FileController {
         if (files.deletePending(id, Phase5Service.id(req)) != 1) {
             throw new CustomException("404", "Image not found");
         }
-        try {
-            Files.deleteIfExists(ROOT.resolve(String.valueOf(row.get("fileName"))));
-        } catch (IOException ignored) {
-        }
+        deleteStoredFile(String.valueOf(row.get("fileName")));
         return Result.success();
+    }
+
+    @DeleteMapping("/feedback/pending/expired")
+    public Result cleanupExpired(HttpServletRequest req) {
+        if (!"ADMIN".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Administrator permission required");
+        }
+        int deleted = 0;
+        for (Map<String, Object> item : files.expiredPending(100)) {
+            int attachmentId = ((Number) item.get("id")).intValue();
+            if (files.deleteExpiredPending(attachmentId) == 1) {
+                deleteStoredFile(String.valueOf(item.get("fileName")));
+                deleted++;
+            }
+        }
+        phase5.audit(req, "FEEDBACK_CLEAN_PENDING", "feedback_attachment", null,
+                "Expired unsubmitted images removed: " + deleted);
+        return Result.success(Map.of("deleted", deleted));
     }
 
     private ResponseEntity<byte[]> read(String name, String mime) {
@@ -150,14 +221,15 @@ public class FileController {
             throw new CustomException("400", "Invalid file name");
         }
         try {
-            Path path = ROOT.resolve(name).normalize();
-            if (!path.startsWith(ROOT)) {
-                throw new CustomException("400", "Invalid file path");
+            for (Path path : existingLocations(name)) {
+                if (Files.isRegularFile(path)) {
+                    byte[] data = Files.readAllBytes(path);
+                    MediaType type = MediaType.parseMediaType(mime);
+                    return ResponseEntity.ok().contentType(type).header(HttpHeaders.CACHE_CONTROL,
+                            "private, no-store").body(data);
+                }
             }
-            byte[] data = Files.readAllBytes(path);
-            MediaType type = MediaType.parseMediaType(mime);
-            return ResponseEntity.ok().contentType(type).header(HttpHeaders.CACHE_CONTROL,
-                    "private, no-store").body(data);
+            throw new CustomException("404", "Image not found");
         } catch (IOException e) {
             throw new CustomException("404", "Image not found");
         }

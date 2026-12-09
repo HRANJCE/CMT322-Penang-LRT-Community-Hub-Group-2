@@ -2118,5 +2118,285 @@
     "en": "Play background video",
     "zh": "播放背景视频",
     "ms": "Mainkan video latar"
+  },
+  "Pending administrator approval": {
+    "en": "Pending administrator approval",
+    "zh": "等待管理员审批",
+    "ms": "Menunggu kelulusan pentadbir"
+  },
+  "Not requested": {
+    "en": "Not requested",
+    "zh": "未申请公开",
+    "ms": "Tidak dimohon"
+  },
+  "Pending public review": {
+    "en": "Pending public review",
+    "zh": "等待公开审核",
+    "ms": "Menunggu semakan penerbitan"
+  },
+  "Approved for public display": {
+    "en": "Approved for public display",
+    "zh": "已批准公开",
+    "ms": "Diluluskan untuk paparan awam"
+  },
+  "Public sharing rejected": {
+    "en": "Public sharing rejected",
+    "zh": "公开申请被拒绝",
+    "ms": "Perkongsian awam ditolak"
+  },
+  "Assigned staff": {
+    "en": "Assigned staff",
+    "zh": "经办员工",
+    "ms": "Kakitangan ditugaskan"
+  },
+  "Unassigned": {
+    "en": "Unassigned",
+    "zh": "未分派",
+    "ms": "Belum ditugaskan"
+  },
+  "Public sharing review": {
+    "en": "Public sharing review",
+    "zh": "公开信息审核",
+    "ms": "Semakan perkongsian awam"
+  },
+  "Case version": {
+    "en": "Case version",
+    "zh": "工单版本",
+    "ms": "Versi kes"
+  },
+  "Assign staff": {
+    "en": "Assign staff",
+    "zh": "分派员工",
+    "ms": "Tugaskan kakitangan"
+  },
+  "Choose staff account": {
+    "en": "Choose staff account",
+    "zh": "选择员工账号",
+    "ms": "Pilih akaun kakitangan"
+  },
+  "Save assignment": {
+    "en": "Save assignment",
+    "zh": "保存分派",
+    "ms": "Simpan penugasan"
+  },
+  "Claim and review case": {
+    "en": "Claim and review case",
+    "zh": "认领并受理工单",
+    "ms": "Tuntut dan semak kes"
+  },
+  "Staff handle assigned cases; administrators approve results and public sharing.": {
+    "en": "Staff handle assigned cases; administrators approve results and public sharing.",
+    "zh": "员工处理已认领的工单；管理员审批结果及公开申请。",
+    "ms": "Kakitangan mengendalikan kes yang ditugaskan; pentadbir meluluskan keputusan dan perkongsian awam."
+  },
+  "Review title, location and coordinates before publishing to public pages.": {
+    "en": "Review title, location and coordinates before publishing to public pages.",
+    "zh": "公开前请审核标题、位置和地图坐标。",
+    "ms": "Semak tajuk, lokasi dan koordinat sebelum diterbitkan kepada umum."
+  },
+  "Approve public sharing": {
+    "en": "Approve public sharing",
+    "zh": "批准公开",
+    "ms": "Luluskan perkongsian awam"
+  },
+  "Reject public sharing": {
+    "en": "Reject public sharing",
+    "zh": "拒绝公开",
+    "ms": "Tolak perkongsian awam"
+  },
+  "Review reason": {
+    "en": "Review reason",
+    "zh": "审核意见",
+    "ms": "Sebab semakan"
+  },
+  "Save public sharing decision": {
+    "en": "Save public sharing decision",
+    "zh": "保存公开审核决定",
+    "ms": "Simpan keputusan perkongsian awam"
+  },
+  "Review reason required for rejection": {
+    "en": "Review reason required for rejection",
+    "zh": "拒绝公开时必须填写理由",
+    "ms": "Alasan wajib untuk penolakan"
+  },
+  "Confirm resolved and close case": {
+    "en": "Confirm resolved and close case",
+    "zh": "确认问题解决并结案",
+    "ms": "Sahkan selesai dan tutup kes"
+  },
+  "Evidence will be saved with this case after you send your reply.": {
+    "en": "Evidence will be saved with this case after you send your reply.",
+    "zh": "发送回复后，追加图片将永久关联到此工单。",
+    "ms": "Imej tambahan akan dipautkan kepada kes ini selepas balasan dihantar."
+  },
+  "Add a message or attach evidence": {
+    "en": "Add a message or attach evidence",
+    "zh": "请填写补充说明或添加图片证据",
+    "ms": "Masukkan mesej atau lampirkan bukti"
+  },
+  "Unable to load image": {
+    "en": "Unable to load image",
+    "zh": "无法读取图片",
+    "ms": "Tidak dapat memuatkan imej"
+  },
+  "Retry loading": {
+    "en": "Retry loading",
+    "zh": "重试加载",
+    "ms": "Cuba muat semula"
+  },
+  "Upload evidence": {
+    "en": "Upload evidence",
+    "zh": "上传补充证据",
+    "ms": "Muat naik bukti tambahan"
+  },
+  "SUBMIT": {
+    "en": "SUBMIT",
+    "zh": "提交",
+    "ms": "Serahan"
+  },
+  "REPLY": {
+    "en": "REPLY",
+    "zh": "补充回复",
+    "ms": "Balasan"
+  },
+  "ASSIGN": {
+    "en": "ASSIGN",
+    "zh": "分派",
+    "ms": "Penugasan"
+  },
+  "CLAIM": {
+    "en": "CLAIM",
+    "zh": "认领",
+    "ms": "Tuntutan"
+  },
+  "PUBLICATION": {
+    "en": "PUBLICATION",
+    "zh": "公开审核",
+    "ms": "Semakan penerbitan"
+  },
+  "CONFIRM": {
+    "en": "CONFIRM",
+    "zh": "确认结案",
+    "ms": "Pengesahan penutupan"
+  },
+  "APPROVE": {
+    "en": "APPROVE",
+    "zh": "批准处理",
+    "ms": "Kelulusan"
+  },
+  "REJECT": {
+    "en": "REJECT",
+    "zh": "退回处理",
+    "ms": "Pemulangan untuk tindakan lanjut"
+  },
+  "STATUS": {
+    "en": "STATUS",
+    "zh": "状态处理",
+    "ms": "Kemaskini status"
+  },
+  "REQUEST_APPROVAL": {
+    "en": "REQUEST_APPROVAL",
+    "zh": "提交审批",
+    "ms": "Hantar untuk kelulusan"
+  },
+  "Loading": {
+    "en": "Loading",
+    "zh": "正在加载",
+    "ms": "Sedang dimuatkan"
+  },
+  "Remove expired pending images": {
+    "en": "Remove expired pending images",
+    "zh": "清理过期未提交图片",
+    "ms": "Padam gambar belum dihantar yang tamat tempoh"
+  },
+  "Remove images uploaded over 24 hours ago but never submitted?": {
+    "en": "Remove images uploaded over 24 hours ago but never submitted?",
+    "zh": "确定清理上传超过24小时、但未提交到工单的图片吗？",
+    "ms": "Padam gambar yang dimuat naik lebih 24 jam lalu tetapi tidak pernah dihantar?"
+  },
+  "Expired images removed: {count}": {
+    "en": "Expired images removed: {count}",
+    "zh": "已清理过期图片：{count} 张",
+    "ms": "Gambar tamat tempoh dibuang: {count}"
+  },
+  "Latest official response": {
+    "en": "Latest official response",
+    "zh": "最新官方处理回复",
+    "ms": "Maklum balas rasmi terkini"
+  },
+  "Case changed, refresh and try again": {
+    "en": "Case changed, refresh and try again",
+    "zh": "工单已被其他人更新，请刷新后重试。",
+    "ms": "Kes telah dikemas kini. Muat semula dan cuba lagi."
+  },
+  "Case not assigned to you": {
+    "en": "Case not assigned to you",
+    "zh": "此工单尚未分派给你，请先认领或联系管理员。",
+    "ms": "Kes ini belum ditugaskan kepada anda. Tuntut kes atau hubungi pentadbir."
+  },
+  "Public sharing requires administrator approval.": {
+    "en": "Public sharing requires administrator approval.",
+    "zh": "公开分享需要先经过管理员审核批准。",
+    "ms": "Perkongsian awam memerlukan kelulusan pentadbir terlebih dahulu."
+  },
+  "Staff management": {
+    "en": "Staff management",
+    "zh": "工作人员管理",
+    "ms": "Pengurusan kakitangan"
+  },
+  "Staff account details": {
+    "en": "Staff account details",
+    "zh": "工作人员账号信息",
+    "ms": "Maklumat akaun kakitangan"
+  },
+  "Administrator account details": {
+    "en": "Administrator account details",
+    "zh": "管理员账号信息",
+    "ms": "Maklumat akaun pentadbir"
+  },
+  "Add staff": {
+    "en": "Add staff",
+    "zh": "新增工作人员",
+    "ms": "Tambah kakitangan"
+  },
+  "Add administrator": {
+    "en": "Add administrator",
+    "zh": "新增管理员",
+    "ms": "Tambah pentadbir"
+  },
+  "Manage staff accounts separately from administrators.": {
+    "en": "Manage staff accounts separately from administrators.",
+    "zh": "在此单独创建和管理工作人员账号，不与管理员混合。",
+    "ms": "Cipta dan urus akaun kakitangan secara berasingan daripada pentadbir."
+  },
+  "Manage administrator accounts separately from staff.": {
+    "en": "Manage administrator accounts separately from staff.",
+    "zh": "在此单独管理管理员账号，不与工作人员混合。",
+    "ms": "Urus akaun pentadbir secara berasingan daripada kakitangan."
+  },
+  "Chinese and punctuation are supported in usernames and names.": {
+    "en": "Usernames and names can contain Chinese characters, spaces and punctuation.",
+    "zh": "用户名和姓名支持中文、空格及常见标点符号。",
+    "ms": "Nama pengguna dan nama boleh mengandungi aksara Cina, ruang dan tanda baca."
+  },
+  "Username cannot be changed after creation.": {
+    "en": "The username cannot be changed after account creation.",
+    "zh": "账号创建后不能修改登录用户名。",
+    "ms": "Nama pengguna tidak boleh diubah selepas akaun dicipta."
+  },
+  "Enter a valid account name.": {
+    "en": "Enter a valid name (no control characters).",
+    "zh": "请填写有效的用户名或姓名（不能包含控制字符）。",
+    "ms": "Masukkan nama yang sah (tanpa aksara kawalan)."
+  },
+  "Password must contain 8–72 characters.": {
+    "en": "Password must contain 8–72 characters.",
+    "zh": "密码长度必须在 8 至 72 个字符之间。",
+    "ms": "Kata laluan mestilah antara 8 hingga 72 aksara."
+  },
+  "Username already exists": {
+    "en": "This username is already in use.",
+    "zh": "该用户名已被使用，请更换。",
+    "ms": "Nama pengguna ini telah digunakan. Sila pilih nama lain."
   }
 }

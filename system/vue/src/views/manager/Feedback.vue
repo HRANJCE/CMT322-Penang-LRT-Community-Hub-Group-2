@@ -5,7 +5,10 @@
         <h2>{{t('Community Feedback')}}</h2>
         <p class="muted">{{t('Review reports, respond and track case progress.')}}</p>
       </div>
-      <el-button @click="load()">{{t('Refresh')}}</el-button>
+      <div >
+        <el-button v-if="isAdmin" @click="cleanupOldImages">{{ t('Remove expired pending images') }}</el-button>
+        <el-button @click="load()">{{t('Refresh')}}</el-button>
+      </div>
     </div>
     <div class="case-filters">
       <el-input v-model="filters.keyword" clearable :placeholder="t('Search issue, location or resident')" @keyup.enter="search" />
@@ -39,6 +42,12 @@
           <el-tag :type="['RESOLVED','CLOSED'].includes(row.status)?'success':'warning'">{{enumLabel(row.status)}}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column :label="t('Assigned staff')" min-width="120">
+        <template #default="{row}">{{ staffName(row.assignedStaffId) }}</template>
+      </el-table-column>
+      <el-table-column :label="t('Public sharing review')" min-width="130">
+        <template #default="{row}">{{ enumLabel(row.publicationStatus) }}</template>
+      </el-table-column>
       <el-table-column :label="t('Action')" width="110">
         <template #default="{row}">
           <el-button link type="primary" @click="open(row)">{{t('Process')}}</el-button>
@@ -57,46 +66,113 @@
       <LrtMap mode="read" :markers="[selected]" height="210px" />
     </div>
     <el-divider/>
-    <el-form label-position="top">
+    <el-alert :closable="false" type="info" class="u-mb-18"
+      :title="t('Staff handle assigned cases; administrators approve results and public sharing.')" />
+    <p class="muted">{{ t('Assigned staff') }}: {{ staffName(selected?.assignedStaffId) }} · {{ t('Case version') }}: {{ selected?.version }}</p>
+    <div v-if="isAdmin && !['RESOLVED','CLOSED'].includes(selected?.status)" class="u-my-16">
+      <h3>{{ t('Assign staff') }}</h3>
+      <el-select v-model="assignedStaff" clearable :placeholder="t('Choose staff account')" class="u-full-width">
+        <el-option v-for="member in staffAccounts" :key="member.id" :label="member.name || member.username" :value="member.id" />
+      </el-select>
+      <el-button class="u-mt-12" :loading="saving" @click="assignCase">{{ t('Save assignment') }}</el-button>
+    </div>
+    <div v-if="canClaim" class="u-my-16">
+      <el-button type="primary" :loading="saving" @click="claimCase">{{ t('Claim and review case') }}</el-button>
+    </div>
+    <el-form v-if="nextStatuses.length" label-position="top">
       <el-form-item :label="t('Update status')">
         <el-select v-model="status" class="u-full-width">
-          <el-option v-for="s in statuses" :key="s" :label="enumLabel(s)" :value="s" />
+          <el-option v-for="s in nextStatuses" :key="s" :label="enumLabel(s)" :value="s" />
         </el-select>
       </el-form-item>
       <el-form-item :label="t('Response to resident')">
         <el-input v-model="reply" type="textarea" :rows="4" maxlength="5000" show-word-limit />
       </el-form-item>
     </el-form>
+    <div v-if="isAdmin && selected?.publicationStatus === 'PENDING'" class="u-my-16">
+      <el-divider />
+      <h3>{{ t('Public sharing review') }}</h3>
+      <p class="muted">{{ t('Review title, location and coordinates before publishing to public pages.') }}</p>
+      <el-radio-group v-model="publicationDecision">
+        <el-radio value="APPROVED">{{ t('Approve public sharing') }}</el-radio>
+        <el-radio value="REJECTED">{{ t('Reject public sharing') }}</el-radio>
+      </el-radio-group>
+      <el-input v-model="publicationNote" type="textarea" :rows="2" maxlength="5000"
+        :placeholder="t('Review reason')" class="u-mt-12" />
+      <el-button type="primary" plain :loading="saving" class="u-mt-12" @click="savePublication">
+        {{ t('Save public sharing decision') }}
+      </el-button>
+    </div>
     <el-divider/>
     <h3>{{t('History')}}</h3>
     <el-timeline>
       <el-timeline-item v-for="h in history" :key="h.id" :timestamp="h.createdAt">
-        <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}}<p v-if="h.note">{{h.operatorRole==='USER'&&h.newStatus==='SUBMITTED'?t('Feedback received for review'):content(h,'note')}}</p>
+        <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}} #{{h.operatorId || '—'}} · {{enumLabel(h.actionType)}}<p v-if="h.note">{{h.operatorRole==='USER'&&h.newStatus==='SUBMITTED'?t('Feedback received for review'):content(h,'note')}}</p>
       </el-timeline-item>
     </el-timeline>
     <template #footer>
       <el-button @click="visible=false">{{t('Cancel')}}</el-button>
-      <el-button type="primary" :loading="saving" @click="save">{{t('Save response')}}</el-button>
+      <el-button v-if="nextStatuses.length" type="primary" :disabled="!status" :loading="saving" @click="save">{{t('Save response')}}</el-button>
     </template>
   </el-dialog>
 </template>
 <script setup>
 import { t, enumLabel, content, language } from '@/i18n/index.js';
-import { reactive, ref, onMounted, onUnmounted, watch } from 'vue';
+import { reactive, ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import LrtMap from '@/components/LrtMap.vue';
 import { stationByCode, stationName } from '@/data/mutiaraStations.js';
 import AttachmentGallery from '@/components/AttachmentGallery.vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import request from '@/utils/request.js';
+import { getSessionUser } from '@/utils/authSession.js';
 import { autoTranslateFeedbackRows } from '@/utils/autoTranslate.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
 const route = useRoute(), filters = reactive({ keyword: '', status: '', category: '' });
 const records = ref([]), loading = ref(false), total = ref(0), pageNum = ref(1), pageSize = ref(10);
 const selected = ref(null), visible = ref(false), saving = ref(false), status = ref(''), reply = ref(''), history = ref([]);
-const statuses = ['SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+const statuses = ['SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS', 'PENDING_APPROVAL', 'RESOLVED', 'CLOSED'];
+const isAdmin = computed(() => getSessionUser().role === 'ADMIN');
+const staffAccounts = ref([]), assignedStaff = ref(null);
+const publicationDecision = ref('APPROVED'), publicationNote = ref('');
+const canClaim = computed(() => selected.value?.status === 'SUBMITTED' &&
+  selected.value?.assignedStaffId == null && !isAdmin.value);
+const nextStatuses = computed(() => {
+  const row = selected.value;
+  if (!row) return [];
+  const staffId = Number(getSessionUser().id);
+  if (!isAdmin.value && (!row.assignedStaffId || Number(row.assignedStaffId) !== staffId)) return [];
+  const workflow = {
+    SUBMITTED: ['UNDER_REVIEW'],
+    UNDER_REVIEW: ['IN_PROGRESS'],
+    IN_PROGRESS: ['PENDING_APPROVAL'],
+    PENDING_APPROVAL: isAdmin.value ? ['RESOLVED', 'IN_PROGRESS'] : [],
+    RESOLVED: isAdmin.value ? ['CLOSED'] : []
+  };
+  return workflow[row.status] || [];
+});
+function staffName(id) {
+  if (id == null) return t('Unassigned');
+  const member = staffAccounts.value.find(item => Number(item.id) === Number(id));
+  return member ? (member.name || member.username) : `#${id}`;
+}
 const categories = ['ROAD_ACCESS', 'PEDESTRIAN', 'NOISE', 'BUSINESS_ACCESS', 'SAFETY', 'OTHER'];
+
+async function cleanupOldImages() {
+  try {
+    await ElMessageBox.confirm(t('Remove images uploaded over 24 hours ago but never submitted?'),
+      t('Confirm'), { type: 'warning' });
+  } catch {
+    return;
+  }
+  const response = await request.delete('/files/feedback/pending/expired');
+  if (response.code === '200') {
+    ElMessage.success(t('Expired images removed: {count}', { count: response.data?.deleted || 0 }));
+  } else {
+    ElMessage.error(response.msg);
+  }
+}
 
 async function load(silent = false) {
   if (!silent)
@@ -131,8 +207,11 @@ function clear() {
 
 async function open(row) {
   selected.value = row;
-  status.value = row.status;
-  reply.value = row.replyLang === language.locale ? (row.staffReply || '') : '';
+  status.value = '';
+  assignedStaff.value = row.assignedStaffId || null;
+  reply.value = '';
+  publicationDecision.value = 'APPROVED';
+  publicationNote.value = '';
   visible.value = true;
   const r = await request.get('/lrt/feedback/history/' + row.id);
   history.value = r.code === '200' ? r.data || [] : [];
@@ -146,16 +225,65 @@ async function save() {
   }
   saving.value = true;
   try {
-    const r = await request.put('/lrt/feedback/admin/status/' + selected.value.id, { status: status.value, reply: reply.value });
+    const r = await request.put('/lrt/feedback/admin/status/' + selected.value.id,
+      { status: status.value, reply: reply.value, version: selected.value.version });
     if (r.code === '200') {
       ElMessage.success(t('Case updated'));
       visible.value = false;
       load();
     }
-    else
+    else {
       ElMessage.error(r.msg);
+      if (String(r.code) === '409') await reloadSelected();
+    }
   }
   finally {
+    saving.value = false;
+  }
+}
+
+async function reloadSelected() {
+  const id = selected.value?.id;
+  await load(true);
+  const fresh = records.value.find(item => item.id === id);
+  if (fresh) await open(fresh);
+  else if (id) {
+    const r = await request.get('/lrt/feedback/admin/list', { params: { keyword: String(id), pageSize: 10 } });
+    const found = r.data?.records?.find(item => item.id === id);
+    if (found) await open(found);
+  }
+}
+
+async function claimCase() {
+  await performAction(`/lrt/feedback/admin/claim/${selected.value.id}`, { version: selected.value.version });
+}
+
+async function assignCase() {
+  await performAction(`/lrt/feedback/admin/assign/${selected.value.id}`,
+    { version: selected.value.version, staffId: assignedStaff.value });
+}
+
+async function savePublication() {
+  if (publicationDecision.value === 'REJECTED' && !publicationNote.value.trim()) {
+    ElMessage.warning(t('Review reason required for rejection'));
+    return;
+  }
+  await performAction(`/lrt/feedback/admin/publication/${selected.value.id}`,
+    { version: selected.value.version, decision: publicationDecision.value, note: publicationNote.value });
+}
+
+async function performAction(url, data) {
+  saving.value = true;
+  try {
+    const r = await request.put(url, data);
+    if (r.code === '200') {
+      ElMessage.success(t('Case updated'));
+      await reloadSelected();
+    } else {
+      ElMessage.error(r.msg);
+      if (String(r.code) === '409') await reloadSelected();
+    }
+  } finally {
     saving.value = false;
   }
 }
@@ -174,6 +302,10 @@ async function openQuery() {
 }
 
 async function init() {
+  if (isAdmin.value) {
+    const staffResult = await request.get('/lrt/feedback/admin/staff');
+    if (staffResult.code === '200') staffAccounts.value = staffResult.data || [];
+  }
   await load();
   await openQuery();
 }
@@ -189,3 +321,4 @@ onMounted(() => {
 onUnmounted(() => window.removeEventListener('lrt322:notification-visit', openQuery));
 useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !visible.value && !saving.value });
 </script>
+

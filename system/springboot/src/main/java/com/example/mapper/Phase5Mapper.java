@@ -5,6 +5,21 @@ import java.util.*;
 
 public interface Phase5Mapper {
 
+    @Select("SELECT COUNT(*) FROM feedback_attachment WHERE feedback_id=#{feedbackId}")
+    int attachmentCount(@Param("feedbackId") int feedbackId);
+
+    @Select("SELECT id,file_name AS fileName FROM feedback_attachment WHERE feedback_id IS NULL " +
+            "AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR) LIMIT #{limit}")
+    List<Map<String, Object>> expiredPending(@Param("limit") int limit);
+
+    @Delete("DELETE FROM feedback_attachment WHERE id=#{id} AND feedback_id IS NULL " +
+            "AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)")
+    int deleteExpiredPending(@Param("id") int id);
+
+    @Update("UPDATE feedback_attachment SET history_id=#{historyId} WHERE id=#{id} AND feedback_id=#{feedbackId}")
+    int markAttachmentHistory(@Param("id") int id, @Param("feedbackId") int feedbackId,
+            @Param("historyId") int historyId);
+
     @Select("SELECT COUNT(*) FROM feedback_attachment WHERE file_name=#{fileName}")
     int privateFilenameExists(@Param("fileName") String fileName);
 
@@ -26,7 +41,8 @@ public interface Phase5Mapper {
     int attach(@Param("feedbackId") int feedbackId, @Param("userId") int userId, @Param("id") int id);
 
     @Select("SELECT id,original_name AS originalName,mime_type AS mimeType,size_bytes AS "
-            + "sizeBytes FROM feedback_attachment WHERE feedback_id=#{feedbackId} ORDER BY id")
+            + "sizeBytes,history_id AS historyId,DATE_FORMAT(created_at,'%Y-%m-%d %H:%i') AS createdAt " +
+            "FROM feedback_attachment WHERE feedback_id=#{feedbackId} ORDER BY id")
     List<Map<String, Object>> attachments(@Param("feedbackId") int feedbackId);
 
     @Insert("INSERT INTO system_notification(recipient_role,recipient_id,title,body,target_url) "
@@ -35,9 +51,18 @@ public interface Phase5Mapper {
             @Param("title") String title, @Param("body") String body, @Param("url") String url);
 
     @Insert("INSERT INTO system_notification(recipient_role,recipient_id,title,body,target_url) "
-            + "SELECT role,id,#{title},#{body},#{url} FROM admin WHERE role IN ('ADMIN',"
-            + "'STAFF')")
+            + "SELECT role,id,#{title},#{body},#{url} FROM admin WHERE role='ADMIN' "
+            + "UNION ALL SELECT role,id,#{title},#{body},#{url} FROM staff WHERE role='STAFF'")
     int notifyTeam(@Param("title") String title, @Param("body") String body, @Param("url") String url);
+
+    @Insert("INSERT INTO system_notification(recipient_role,recipient_id,title,body,target_url) " +
+            "SELECT role,id,#{title},#{body},#{url} FROM admin WHERE role='ADMIN'")
+    int notifyAdmins(@Param("title") String title, @Param("body") String body, @Param("url") String url);
+
+    @Insert("INSERT INTO system_notification(recipient_role,recipient_id,title,body,target_url) " +
+            "SELECT role,id,#{title},#{body},#{url} FROM staff WHERE role='STAFF' AND id=#{staffId}")
+    int notifyStaff(@Param("staffId") int staffId, @Param("title") String title,
+            @Param("body") String body, @Param("url") String url);
 
     @Select("SELECT id,title,body,target_url AS targetUrl,is_read AS isRead,DATE_FORMAT("
             + "created_at,'%Y-%m-%d %H:%i') AS createdAt FROM system_notification WHERE "

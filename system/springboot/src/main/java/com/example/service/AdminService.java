@@ -1,62 +1,167 @@
 package com.example.service;
 
 import cn.hutool.core.util.ObjectUtil;
-import com.example.common.Constants;
 import com.example.common.enums.ResultCodeEnum;
-import com.example.common.enums.RoleEnum;
 import com.example.entity.Account;
 import com.example.entity.Admin;
 import com.example.exception.CustomException;
 import com.example.mapper.AdminMapper;
+import com.example.mapper.StaffMapper;
 import com.example.utils.TokenUtils;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import java.util.List;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-/**
- * 业务层方法
- */
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 @Service
 public class AdminService {
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    private boolean matches(String raw, String stored) {
-        return stored != null && (stored.startsWith("$2") ? encoder.matches(raw, stored) : stored.equals(raw));
-    }
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @Resource
     private AdminMapper adminMapper;
 
-    public void add(Admin admin) {
-        Admin dbAdmin = adminMapper.selectByUsername(admin.getUsername());
-        if (ObjectUtil.isNotNull(dbAdmin)) {
-            throw new CustomException(ResultCodeEnum.USER_EXIST_ERROR);
-        }
-        if (ObjectUtil.isEmpty(admin.getPassword())) {
-            throw new CustomException("400", "Password is required for a new administrator");
-        }
-        if (ObjectUtil.isEmpty(admin.getName())) {
-            admin.setName(admin.getUsername());
-        }
-        if (!"STAFF".equals(admin.getRole())) {
-            admin.setRole(RoleEnum.ADMIN.name());
-        }
-        if (admin.getEmail() == null || !admin.getEmail().trim().matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$") ||
-                admin.getEmail().length() > 120 || admin.getPhone() == null ||
-                admin.getPhone().length() > 32 ||
-                !admin.getPhone().replaceAll("[^0-9]", "").matches("[0-9]{6,20}")) {
-            throw new CustomException("400", "Valid email and phone are required");
-        }
-        if (admin.getPassword().length() < 8) {
-            throw new CustomException("400", "Password must contain at least 8 characters");
-        }
-        admin.setPassword(encoder.encode(admin.getPassword()));
-        adminMapper.insert(admin);
+    @Resource
+    private StaffMapper staffMapper;
+
+    private boolean matches(String raw, String stored) {
+        return raw != null && stored != null &&
+                (stored.startsWith("$2") ? encoder.matches(raw, stored) : stored.equals(raw));
     }
 
+    private void requireManagedRole(String role) {
+        if (!"ADMIN".equals(role)) {
+            throw new CustomException("400", "Invalid account role");
+        }
+    }
+
+    /**
+     * Personal names and account names may contain Unicode (including Chinese),
+     * whitespace between words, apostrophes, dashes, and other punctuation.
+     * Reject only blank values, invisible control characters, and excessive length.
+     */
+    private String validText(String raw, int min, int max, String field) {
+        if (raw == null || raw.isBlank()) {
+            throw new CustomException("400", field + " is required");
+        }
+        String value = raw.trim();
+        int length = value.codePointCount(0, value.length());
+        if (length < min || length > max ||
+                value.codePoints().anyMatch(Character::isISOControl)) {
+            throw new CustomException("400", "Invalid " + field + " length or characters");
+        }
+        return value;
+    }
+
+    private void validateContact(Admin account) {
+        String email = account.getEmail() == null ? "" : account.getEmail().trim();
+        String phone = account.getPhone() == null ? "" : account.getPhone().trim();
+
+        if (email.length() > 120 ||
+                !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") ||
+                phone.length() > 32 ||
+                !phone.matches("^[0-9()+.\\s-]{6,32}$") ||
+                !phone.replaceAll("\\D", "").matches("[0-9]{6,20}")) {
+            throw new CustomException("400", "Valid email and phone are required");
+        }
+        account.setEmail(email);
+        account.setPhone(phone);
+    }
+
+    /** Admin-created accounts. Never accept a requested role from the browser. */
+    @Transactional
+    public void addManaged(Admin account, String managedRole) {
+        requireManagedRole(managedRole);
+        account.setUsername(validText(account.getUsername(), 1, 80, "username"));
+        account.setName(validText(account.getName(), 1, 80, "name"));
+        validateContact(account);
+
+        if (account.getPassword() == null ||
+                account.getPassword().length() < 8 || account.getPassword().length() > 72) {
+            throw new CustomException("400", "Password must be 8-72 characters");
+        }
+        if (adminMapper.selectByUsername(account.getUsername()) != null ||
+                staffMapper.selectByUsername(account.getUsername()) != null) {
+            throw new CustomException(ResultCodeEnum.USER_EXIST_ERROR);
+        }
+
+        account.setId(null);
+        account.setRole(managedRole);
+        account.setPassword(encoder.encode(account.getPassword()));
+        adminMapper.insert(account);
+    }
+
+    /** Used by the account-management pages; profile edits use updateById below. */
+    public void updateManaged(Admin account, String managedRole) {
+        requireManagedRole(managedRole);
+        if (account.getId() == null || account.getId() <= 0 ||
+                adminMapper.selectByIdAndRole(account.getId(), managedRole) == null) {
+            throw new CustomException("404", "Account not found in this account group");
+        }
+        account.setName(validText(account.getName(), 1, 80, "name"));
+        validateContact(account);
+
+        // Updating an account never changes its login name, password or role.
+        account.setUsername(null);
+        account.setPassword(null);
+        account.setRole(null);
+        if (adminMapper.updateManaged(account, managedRole) != 1) {
+            throw new CustomException("409", "Account changed. Refresh and try again");
+        }
+    }
+
+    public Admin selectManagedById(Integer id, String role) {
+        requireManagedRole(role);
+        return id == null ? null : adminMapper.selectByIdAndRole(id, role);
+    }
+
+    public List<Admin> selectManagedAll(Admin query, String role) {
+        requireManagedRole(role);
+        Admin filter = query == null ? new Admin() : query;
+        filter.setRole(role);
+        return adminMapper.selectAll(filter);
+    }
+
+    public PageInfo<Admin> selectManagedPage(Admin query, int pageNum, int pageSize, String role) {
+        requireManagedRole(role);
+        Admin filter = query == null ? new Admin() : query;
+        filter.setRole(role);
+        PageHelper.startPage(Math.max(1, pageNum), Math.max(1, Math.min(pageSize, 100)));
+        return PageInfo.of(adminMapper.selectAll(filter));
+    }
+
+    public void deleteManaged(Integer id, String role) {
+        requireManagedRole(role);
+        if (id == null || adminMapper.deleteByIdAndRole(id, role) != 1) {
+            throw new CustomException("404", "Account not found in this account group");
+        }
+    }
+
+    @Transactional
+    public void deleteManagedBatch(List<Integer> ids, String role, Integer currentUserId) {
+        requireManagedRole(role);
+        if (ids == null || ids.isEmpty() || ids.size() > 100 ||
+                new HashSet<>(ids).size() != ids.size() || ids.contains(currentUserId)) {
+            throw new CustomException("400", "Invalid account selection");
+        }
+        // Validate the entire selection before deleting any row.
+        for (Integer id : ids) {
+            if (selectManagedById(id, role) == null) {
+                throw new CustomException("400", "Account selection contains another account role");
+            }
+        }
+        for (Integer id : ids) {
+            deleteManaged(id, role);
+        }
+    }
+
+    /** Personal profile edits, used for the currently signed-in account only. */
     public void updateById(Admin admin) {
         if (admin.getId() == null || adminMapper.selectById(admin.getId()) == null) {
             throw new CustomException("404", "Account not found");
@@ -67,34 +172,14 @@ public class AdminService {
         adminMapper.updateById(admin);
     }
 
-    public void deleteById(Integer id) {
-        adminMapper.deleteById(id);
-    }
-
-    public void deleteBatch(List<Integer> ids) {
-        for (Integer id : ids) {
-            adminMapper.deleteById(id);
-        }
-    }
-
     public Admin selectById(Integer id) {
         return adminMapper.selectById(id);
     }
 
-    public List<Admin> selectAll(Admin admin) {
-        return adminMapper.selectAll(admin);
-    }
-
-    public PageInfo<Admin> selectPage(Admin admin, Integer pageNum, Integer pageSize) {
-        PageHelper.startPage(pageNum, pageSize);
-        List<Admin> list = adminMapper.selectAll(admin);
-        return PageInfo.of(list);
-    }
-
-    /**
-     * 登录
-     */
     public Admin login(Account account) {
+        if (!"ADMIN".equals(account.getRole())) {
+            throw new CustomException("403", "Administrator sign-in only");
+        }
         Admin dbAdmin = adminMapper.selectByUsername(account.getUsername());
         if (ObjectUtil.isNull(dbAdmin)) {
             throw new CustomException(ResultCodeEnum.USER_NOT_EXIST_ERROR);
@@ -102,12 +187,10 @@ public class AdminService {
         if (!matches(account.getPassword(), dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
-        // Upgrade the existing template admin's plaintext password after first successful login.
         if (!dbAdmin.getPassword().startsWith("$2")) {
             dbAdmin.setPassword(encoder.encode(account.getPassword()));
             adminMapper.updateById(dbAdmin);
         }
-        // 生成token
         String token = TokenUtils.createToken(dbAdmin.getId() + "-" + dbAdmin.getRole(), dbAdmin.getPassword());
         dbAdmin.setToken(token);
         return dbAdmin;
@@ -122,9 +205,6 @@ public class AdminService {
         }
     }
 
-    /**
-     * 修改密码
-     */
     public void updatePassword(Account account) {
         Admin dbAdmin = adminMapper.selectByUsername(account.getUsername());
         if (ObjectUtil.isNull(dbAdmin)) {

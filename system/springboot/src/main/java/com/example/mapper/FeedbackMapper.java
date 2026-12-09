@@ -18,7 +18,7 @@ public interface FeedbackMapper {
     int create(Map<String, Object> input);
 
     @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,"
-            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,"
+            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,f.version,f.assigned_staff_id AS assignedStaffId,COALESCE(f.publication_status,'NOT_REQUESTED') AS publicationStatus,"
             + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
@@ -31,7 +31,7 @@ public interface FeedbackMapper {
     List<Map<String, Object>> mine(@Param("userId") int userId);
 
     @Select("SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,"
-            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,"
+            + "f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,f.version,f.assigned_staff_id AS assignedStaffId,COALESCE(f.publication_status,'NOT_REQUESTED') AS publicationStatus,"
             + "DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt, DATE_FORMAT(f.updated_at"
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
@@ -43,30 +43,64 @@ public interface FeedbackMapper {
             + "f.id DESC")
     List<Map<String, Object>> adminList();
 
-    @Select("SELECT id,user_id AS userId,status FROM community_feedback WHERE id=#{id}")
+    @Update("UPDATE community_feedback SET publication_status='PENDING' WHERE id=#{id} " +
+            "AND publication_status='NOT_REQUESTED'")
+    int requestPublication(@Param("id") int id);
+
+    @Select("SELECT id,user_id AS userId,status,version,assigned_staff_id AS assignedStaffId,publication_status AS publicationStatus FROM community_feedback WHERE id=#{id}")
     Map<String, Object> byId(@Param("id") int id);
 
-    @Update("UPDATE community_feedback SET status=#{status},staff_reply=#{reply} WHERE id=#{id}")
-    int changeStatus(@Param("id") int id, @Param("status") String status, @Param("reply") String reply);
+    @Update("UPDATE community_feedback SET status=#{status},staff_reply=#{reply},version=version+1," +
+            "approved_by=CASE WHEN #{status}='RESOLVED' THEN #{actorId} ELSE approved_by END," +
+            "approved_at=CASE WHEN #{status}='RESOLVED' THEN NOW() ELSE approved_at END " +
+            "WHERE id=#{id} AND version=#{version} AND status=#{oldStatus}")
+    int changeStatus(@Param("id") int id, @Param("oldStatus") String oldStatus,
+            @Param("status") String status, @Param("reply") String reply,
+            @Param("version") int version, @Param("actorId") int actorId);
 
-    @Insert("INSERT INTO feedback_history(feedback_id,old_status,new_status,note,operator_role) "
-            + "VALUES(#{feedbackId},#{oldStatus},#{newStatus},#{note},#{operatorRole})")
+    @Update("UPDATE community_feedback SET assigned_staff_id=#{staffId},version=version+1 " +
+            "WHERE id=#{id} AND version=#{version} AND status NOT IN ('RESOLVED','CLOSED')")
+    int assign(@Param("id") int id, @Param("staffId") Integer staffId, @Param("version") int version);
+
+    @Update("UPDATE community_feedback SET assigned_staff_id=#{staffId},status='UNDER_REVIEW',version=version+1 " +
+            "WHERE id=#{id} AND version=#{version} AND status='SUBMITTED' AND assigned_staff_id IS NULL")
+    int claim(@Param("id") int id, @Param("staffId") int staffId, @Param("version") int version);
+
+    @Select("SELECT id,username,name FROM staff WHERE role='STAFF' ORDER BY id")
+    List<Map<String, Object>> staffAccounts();
+
+    @Update("UPDATE community_feedback SET publication_status=#{status},version=version+1 " +
+            "WHERE id=#{id} AND version=#{version} AND publication_status='PENDING'")
+    int publish(@Param("id") int id, @Param("version") int version, @Param("status") String status);
+
+    @Select("SELECT (EXISTS(SELECT 1 FROM station_feedback_link WHERE feedback_id=#{id} AND share_public=1) " +
+            "OR EXISTS(SELECT 1 FROM feedback_map_pin WHERE feedback_id=#{id} AND show_on_map=1))")
+    int publicationRequested(@Param("id") int id);
+
+
+    @Insert("INSERT INTO feedback_history(feedback_id,old_status,new_status,note,operator_role,operator_id,action_type) "
+            + "VALUES(#{feedbackId},#{oldStatus},#{newStatus},#{note},#{operatorRole},#{operatorId},#{actionType})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int log(Map<String, Object> event);
 
     @Select("SELECT h.id,h.old_status AS oldStatus,h.new_status AS newStatus,h.note,"
-            + "h.operator_role AS operatorRole,DATE_FORMAT(h.created_at,'%Y-%m-%d %H:%i') AS "
+            + "h.operator_role AS operatorRole,h.operator_id AS operatorId,h.action_type AS actionType,DATE_FORMAT(h.created_at,'%Y-%m-%d %H:%i') AS "
             + "createdAt,COALESCE(hl.note_locale,'en') AS noteLang FROM feedback_history h LEFT "
             + "JOIN feedback_history_locale hl ON hl.history_id=h.id WHERE h.feedback_id=#{id} "
             + "ORDER BY h.id ASC")
     List<Map<String, Object>> history(@Param("id") int id);
 
-    @Update("UPDATE community_feedback SET status=#{status} WHERE id=#{id}")
-    int reopen(@Param("id") int id, @Param("status") String status);
+    @Update("UPDATE community_feedback SET status=#{status},version=version+1," +
+            "approved_by=CASE WHEN #{status}='UNDER_REVIEW' THEN NULL ELSE approved_by END," +
+            "approved_at=CASE WHEN #{status}='UNDER_REVIEW' THEN NULL ELSE approved_at END " +
+            "WHERE id=#{id} AND version=#{version} AND status=#{oldStatus}")
+    int residentUpdate(@Param("id") int id, @Param("oldStatus") String oldStatus,
+            @Param("status") String status, @Param("version") int version);
+
 
     @Select("""
     <script>
-    SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,
+    SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,f.version,f.assigned_staff_id AS assignedStaffId,COALESCE(f.publication_status,'NOT_REQUESTED') AS publicationStatus,
     DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
     c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,
     sf.station_code AS stationCode

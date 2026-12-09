@@ -79,6 +79,12 @@
             </el-icon>
             <span class="manager-menu-label">{{ t('Administrators') }}</span>
           </el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/manager/staff">
+            <el-icon>
+              <User />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Staff management') }}</span>
+          </el-menu-item>
           <el-menu-item v-if="isAdmin" index="/manager/audit">
             <el-icon>
               <Document />

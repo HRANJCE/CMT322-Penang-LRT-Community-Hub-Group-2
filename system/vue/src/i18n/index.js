@@ -58,7 +58,9 @@ const enums = {
   LANE_RESTRICTION: 'Lane restriction', ROAD_CLOSURE: 'Road closure', PEDESTRIAN_ACCESS: 'Pedestrian access', GENERAL: 'General',
   ROAD_ACCESS: 'Road access / traffic', PEDESTRIAN: 'Pedestrian access', NOISE: 'Construction noise', BUSINESS_ACCESS: 'Business premises access', SAFETY: 'Safety concern', OTHER: 'Other',
   PLANNED: 'Planned', ONGOING: 'Ongoing', COMPLETED: 'Completed',
-  SUBMITTED: 'Case submitted', UNDER_REVIEW: 'Under review', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved', CLOSED: 'Closed'
+  SUBMITTED: 'Case submitted', UNDER_REVIEW: 'Under review', IN_PROGRESS: 'In progress', PENDING_APPROVAL: 'Pending administrator approval', RESOLVED: 'Resolved', CLOSED: 'Closed',
+  NOT_REQUESTED: 'Not requested', PENDING: 'Pending public review', APPROVED: 'Approved for public display', REJECTED: 'Public sharing rejected',
+  SUBMIT: 'SUBMIT', REPLY: 'REPLY', ASSIGN: 'ASSIGN', CLAIM: 'CLAIM', PUBLICATION: 'PUBLICATION', CONFIRM: 'CONFIRM', APPROVE: 'APPROVE', REJECT: 'REJECT', STATUS: 'STATUS', REQUEST_APPROVAL: 'REQUEST_APPROVAL'
 };
 export const enumLabel = (key) => key == null ? '' : t(enums[String(key)] || 'Other');
 export function displayName(account) {
@@ -110,6 +112,7 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  '用户名已存在': 'Username already exists',
   'Please sign in first': 'Session expired', 'Invalid or expired session': 'Session expired',
   'Administrator permission required': 'Request failed', 'Please use a community account': 'Please log in as a community user',
   'Community account required': 'Please log in as a community user',
@@ -118,6 +121,10 @@ const apiMessages = {
   'Not your feedback': 'Request failed', 'Select status and provide a response': 'Please provide a reply',
   'Invalid type or status': 'Request failed', 'Text is too long': 'Request failed',
   'End time must follow start time': 'Request failed', 'Invalid date time': 'Request failed',
+  'The case changed. Refresh and try again': 'Case changed, refresh and try again',
+  'Refresh the case before submitting changes': 'Case changed, refresh and try again',
+  'Claim or obtain assignment to this case first': 'Case not assigned to you',
+  'A case can have up to 15 images in total': 'Image limit reached',
   '请求成功': 'Request successful', '系统异常': 'Server error',
   '操作成功': 'Operation successful', '保存成功': 'Saved successfully',
 };

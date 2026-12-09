@@ -102,6 +102,7 @@
               </el-checkbox>
               <p class="station-share-note">
                 {{ t('Station linking does not set GPS coordinates. Private reports are counted but report details are hidden unless you choose to share them.') }}
+                {{ t('Public sharing requires administrator approval.') }}
               </p>
             </div>
 
@@ -134,6 +135,7 @@
                 </el-checkbox>
                 <p class="lrt-map-hint">
                   {{ t('Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.') }}
+                  {{ t('Public sharing requires administrator approval.') }}
                 </p>
               </div>
             </el-form-item>

@@ -8,6 +8,7 @@ import com.example.common.Constants;
 import com.example.entity.Admin;
 import com.example.exception.CustomException;
 import com.example.service.AdminService;
+import com.example.service.StaffService;
 import com.example.service.CommunityUserService;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +22,9 @@ public class JWTInterceptor implements HandlerInterceptor {
 
     @Resource
     private AdminService admins;
+
+    @Resource
+    private StaffService staff;
 
     @Resource
     private CommunityUserService users;
@@ -47,7 +51,7 @@ public class JWTInterceptor implements HandlerInterceptor {
             String role = parts[1];
             String secret;
             if (Set.of("ADMIN", "STAFF").contains(role)) {
-                Admin a = admins.selectById(id);
+                Admin a = "STAFF".equals(role) ? staff.selectById(id) : admins.selectById(id);
                 if (a == null || !role.equals(a.getRole()) || a.getPassword() == null) {
                     throw new IllegalArgumentException("Account missing");
                 }
@@ -65,7 +69,8 @@ public class JWTInterceptor implements HandlerInterceptor {
             verifier.verify(token);
             String path = req.getRequestURI();
             String method = req.getMethod();
-            boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/lrt/construction/admin") ||
+            boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/staff/") ||
+                    path.startsWith("/lrt/construction/admin") ||
                     (path.startsWith("/notice/") && !"GET".equalsIgnoreCase(method)) ||
                     path.equals("/files/upload");
             boolean teamRoute = path.startsWith("/lrt/feedback/admin/");

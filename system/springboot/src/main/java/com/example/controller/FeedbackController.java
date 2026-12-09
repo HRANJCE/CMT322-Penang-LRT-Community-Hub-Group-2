@@ -36,7 +36,7 @@ public class FeedbackController {
     private static final Set<String> CATEGORIES = Set.of("ROAD_ACCESS", "PEDESTRIAN", "NOISE",
             "BUSINESS_ACCESS", "SAFETY", "OTHER");
     private static final Set<String> STATUSES = Set.of("SUBMITTED", "UNDER_REVIEW", "IN_PROGRESS",
-            "RESOLVED", "CLOSED");
+            "PENDING_APPROVAL", "RESOLVED", "CLOSED");
 
     private String lang(HttpServletRequest req) {
         String v = req.getHeader("X-Language");
@@ -51,15 +51,63 @@ public class FeedbackController {
         return val == null ? "" : val.toString().trim();
     }
 
-    private void logHistory(int id, String oldStatus, String status, String note, String role, String locale) {
+    private int version(Object raw) {
+        try {
+            int value = Integer.parseInt(str(raw));
+            if (value >= 0) {
+                return value;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        throw new CustomException("400", "Refresh the case before submitting changes");
+    }
+
+    private void requireCurrentVersion(Map<String, Object> row, Object expected) {
+        if (((Number) row.get("version")).intValue() != version(expected)) {
+            throw new CustomException("409", "The case changed. Refresh and try again");
+        }
+    }
+
+    private void conflict() {
+        throw new CustomException("409", "The case changed. Refresh and try again");
+    }
+
+    private int logHistory(int id, String oldStatus, String status, String note,
+            HttpServletRequest request, String locale, String action) {
         Map<String, Object> event = new HashMap<>();
         event.put("feedbackId", id);
         event.put("oldStatus", oldStatus);
         event.put("newStatus", status);
         event.put("note", note);
-        event.put("operatorRole", role);
+        event.put("operatorRole", Phase5Service.role(request));
+        event.put("operatorId", Phase5Service.id(request));
+        event.put("actionType", action);
         mapper.log(event);
-        localeMapper.history(((Number)event.get("id")).intValue(), locale);
+        int historyId = ((Number) event.get("id")).intValue();
+        localeMapper.history(historyId, locale);
+        return historyId;
+    }
+
+    private boolean allowed(String role, String oldStatus, String newStatus) {
+        if ("ADMIN".equals(role)) {
+            return switch (oldStatus) {
+                case "SUBMITTED" -> newStatus.equals("UNDER_REVIEW");
+                case "UNDER_REVIEW" -> newStatus.equals("IN_PROGRESS");
+                case "IN_PROGRESS" -> newStatus.equals("PENDING_APPROVAL");
+                case "PENDING_APPROVAL" -> Set.of("IN_PROGRESS", "RESOLVED").contains(newStatus);
+                case "RESOLVED" -> newStatus.equals("CLOSED");
+                default -> false;
+            };
+        }
+        if ("STAFF".equals(role)) {
+            return switch (oldStatus) {
+                case "SUBMITTED" -> newStatus.equals("UNDER_REVIEW");
+                case "UNDER_REVIEW" -> newStatus.equals("IN_PROGRESS");
+                case "IN_PROGRESS" -> newStatus.equals("PENDING_APPROVAL");
+                default -> false;
+            };
+        }
+        return false;
     }
 
     @PostMapping("/submit")
@@ -131,8 +179,12 @@ public class FeedbackController {
             throw new CustomException("400", "Select a map location before publishing");
         }
         phase5.attach(id, Phase5Service.id(request), input.get("attachmentIds"));
+        boolean wantsPublication = shareStationPublic || Boolean.TRUE.equals(input.get("showOnMap"));
+        if (wantsPublication) {
+            mapper.requestPublication(id);
+        }
         localeMapper.author(id, lang(request));
-        logHistory(id, null, "SUBMITTED", "Feedback received", "USER", "en");
+        logHistory(id, null, "SUBMITTED", "Feedback received", request, "en", "SUBMIT");
         phase5.team("New community feedback", "Case #" + id + ": " + title, id);
         phase5.audit(request, "FEEDBACK_SUBMIT", "community_feedback", id, null);
         return Result.success(Map.of("id", id));
@@ -197,21 +249,158 @@ public class FeedbackController {
         if (row == null) {
             throw new CustomException("404", "Feedback not found");
         }
-        if (((Number)row.get("userId")).intValue() != Phase5Service.id(req)) {
+        if (((Number) row.get("userId")).intValue() != Phase5Service.id(req)) {
             throw new CustomException("403", "Not your feedback");
         }
+        requireCurrentVersion(row, body.get("version"));
         String note = str(body.get("reply"));
-        if (note.isBlank() || note.length() > 5000) {
-            throw new CustomException("400", "Reply must contain 1-5000 characters");
+        if (note.length() > 5000 || (note.isBlank() && body.get("attachmentIds") == null)) {
+            throw new CustomException("400", "Add a message or attach evidence");
         }
         String old = str(row.get("status"));
-        String status = Set.of("RESOLVED", "CLOSED").contains(old) ? "UNDER_REVIEW" : old;
-        if (!old.equals(status)) {
-            mapper.reopen(id, status);
+        String status = Set.of("RESOLVED", "CLOSED").contains(old) ? "UNDER_REVIEW" :
+                "PENDING_APPROVAL".equals(old) ? "IN_PROGRESS" : old;
+        if (mapper.residentUpdate(id, old, status, version(body.get("version"))) != 1) {
+            conflict();
         }
-        logHistory(id, old, status, note, "USER", lang(req));
-        phase5.team("Resident replied", "Case #" + id + " received an additional reply", id);
-        phase5.audit(req, "FEEDBACK_REPLY", "community_feedback", id, null);
+        int eventId = logHistory(id, old, status, note.isBlank() ? "Additional evidence" : note,
+                req, note.isBlank() ? "en" : lang(req), "REPLY");
+        int attached = phase5.attachEvidence(id, Phase5Service.id(req), body.get("attachmentIds"), eventId);
+        if (note.isBlank() && attached == 0) {
+            throw new CustomException("400", "Add a message or attach evidence");
+        }
+        phase5.teamForCase(row.get("assignedStaffId") == null ? null :
+                ((Number) row.get("assignedStaffId")).intValue(),
+                "Resident replied", "Case #" + id + " received additional information", id);
+        phase5.audit(req, "FEEDBACK_REPLY", "community_feedback", id, "Evidence: " + attached);
+        return Result.success();
+    }
+
+    @PutMapping("/confirm/{id}")
+    @Transactional
+    public Result residentConfirm(@PathVariable int id, @RequestBody Map<String, Object> body,
+            HttpServletRequest req) {
+        if (!"USER".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Community account required");
+        }
+        Map<String, Object> row = mapper.byId(id);
+        if (row == null) {
+            throw new CustomException("404", "Feedback not found");
+        }
+        if (((Number) row.get("userId")).intValue() != Phase5Service.id(req)) {
+            throw new CustomException("403", "Not your feedback");
+        }
+        requireCurrentVersion(row, body.get("version"));
+        if (!"RESOLVED".equals(row.get("status"))) {
+            throw new CustomException("400", "Only resolved cases can be confirmed");
+        }
+        if (mapper.residentUpdate(id, "RESOLVED", "CLOSED", version(body.get("version"))) != 1) {
+            conflict();
+        }
+        logHistory(id, "RESOLVED", "CLOSED", "Resident confirmed resolution", req, "en", "CONFIRM");
+        phase5.team("Case confirmed", "Case #" + id + " was closed by the resident", id);
+        phase5.audit(req, "FEEDBACK_CONFIRM", "community_feedback", id, null);
+        return Result.success();
+    }
+
+    @GetMapping("/admin/staff")
+    public Result staffList(HttpServletRequest req) {
+        if (!"ADMIN".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Administrator permission required");
+        }
+        return Result.success(mapper.staffAccounts());
+    }
+
+    @PutMapping("/admin/claim/{id}")
+    @Transactional
+    public Result claim(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
+        if (!"STAFF".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Staff account required to claim cases");
+        }
+        Map<String, Object> row = mapper.byId(id);
+        if (row == null) {
+            throw new CustomException("404", "Feedback not found");
+        }
+        requireCurrentVersion(row, body.get("version"));
+        if (!"SUBMITTED".equals(row.get("status")) || row.get("assignedStaffId") != null) {
+            throw new CustomException("400", "Only unassigned submitted cases can be claimed");
+        }
+        if (mapper.claim(id, Phase5Service.id(req), version(body.get("version"))) != 1) {
+            conflict();
+        }
+        logHistory(id, "SUBMITTED", "UNDER_REVIEW", "Case accepted", req, "en", "CLAIM");
+        phase5.resident(((Number) row.get("userId")).intValue(), "Case accepted", "Case #" + id + " is under review", id);
+        phase5.audit(req, "FEEDBACK_CLAIM", "community_feedback", id, null);
+        return Result.success();
+    }
+
+    @PutMapping("/admin/assign/{id}")
+    @Transactional
+    public Result assign(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
+        if (!"ADMIN".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Administrator permission required");
+        }
+        Map<String, Object> row = mapper.byId(id);
+        if (row == null) {
+            throw new CustomException("404", "Feedback not found");
+        }
+        requireCurrentVersion(row, body.get("version"));
+        Integer staffId = null;
+        if (body.get("staffId") != null && !str(body.get("staffId")).isBlank()) {
+            try {
+                staffId = Integer.valueOf(str(body.get("staffId")));
+            } catch (NumberFormatException e) {
+                throw new CustomException("400", "Invalid staff account");
+            }
+            int target = staffId;
+            if (mapper.staffAccounts().stream().noneMatch(user -> ((Number) user.get("id")).intValue() == target)) {
+                throw new CustomException("400", "Staff account not found");
+            }
+        }
+        if (Set.of("RESOLVED", "CLOSED").contains(str(row.get("status")))) {
+            throw new CustomException("400", "Closed or resolved cases cannot be reassigned");
+        }
+        if (mapper.assign(id, staffId, version(body.get("version"))) != 1) {
+            conflict();
+        }
+        logHistory(id, str(row.get("status")), str(row.get("status")),
+                staffId == null ? "Assignment cleared" : "Assigned to staff #" + staffId,
+                req, "en", "ASSIGN");
+        phase5.notifyAssignee(staffId, "Case assigned", "Case #" + id + " was assigned to you", id);
+        phase5.audit(req, "FEEDBACK_ASSIGN", "community_feedback", id, String.valueOf(staffId));
+        return Result.success();
+    }
+
+    @PutMapping("/admin/publication/{id}")
+    @Transactional
+    public Result publication(@PathVariable int id, @RequestBody Map<String, Object> body,
+            HttpServletRequest req) {
+        if (!"ADMIN".equals(Phase5Service.role(req))) {
+            throw new CustomException("403", "Administrator permission required");
+        }
+        Map<String, Object> row = mapper.byId(id);
+        if (row == null) {
+            throw new CustomException("404", "Feedback not found");
+        }
+        requireCurrentVersion(row, body.get("version"));
+        String decision = str(body.get("decision"));
+        String note = str(body.get("note"));
+        if (!Set.of("APPROVED", "REJECTED").contains(decision) || note.length() > 5000 ||
+                ("REJECTED".equals(decision) && note.isBlank())) {
+            throw new CustomException("400", "Provide a valid publication decision and reason");
+        }
+        if (mapper.publicationRequested(id) == 0 || !"PENDING".equals(row.get("publicationStatus"))) {
+            throw new CustomException("400", "There is no pending public sharing request");
+        }
+        if (mapper.publish(id, version(body.get("version")), decision) != 1) {
+            conflict();
+        }
+        logHistory(id, str(row.get("status")), str(row.get("status")),
+                "Publication " + decision.toLowerCase(Locale.ROOT) + (note.isBlank() ? "" : ": " + note),
+                req, note.isBlank() ? "en" : lang(req), "PUBLICATION");
+        phase5.resident(((Number) row.get("userId")).intValue(), "Public sharing review",
+                "Case #" + id + " sharing: " + decision, id);
+        phase5.audit(req, "FEEDBACK_PUBLICATION", "community_feedback", id, decision);
         return Result.success();
     }
 
@@ -223,17 +412,40 @@ public class FeedbackController {
         if (old == null) {
             throw new CustomException("404", "Feedback not found");
         }
-        String status = str(body.get("status"));
+        requireCurrentVersion(old, body.get("version"));
+        String target = str(body.get("status"));
         String reply = str(body.get("reply"));
-        if (!STATUSES.contains(status) || reply.length() > 5000 || reply.isBlank()) {
-            throw new CustomException("400", "Select status and provide a response");
+        String current = str(old.get("status"));
+        String role = Phase5Service.role(req);
+        if (!STATUSES.contains(target) || !allowed(role, current, target)) {
+            throw new CustomException("403", "This role cannot make that status transition");
         }
-        mapper.changeStatus(id, status, reply);
+        if ("STAFF".equals(role) && (old.get("assignedStaffId") == null ||
+                ((Number) old.get("assignedStaffId")).intValue() != Phase5Service.id(req))) {
+            throw new CustomException("403", "Claim or obtain assignment to this case first");
+        }
+        if (reply.isBlank() || reply.length() > 5000) {
+            throw new CustomException("400", "Provide a response for the transition");
+        }
+        if (mapper.changeStatus(id, current, target, reply, version(body.get("version")), Phase5Service.id(req)) != 1) {
+            conflict();
+        }
         localeMapper.reply(id, lang(req));
-        logHistory(id, str(old.get("status")), status, reply, Phase5Service.role(req), lang(req));
-        phase5.resident(((Number)old.get("userId")).intValue(), "Case update",
-                "Case #" + id + " status: " + status, id);
-        phase5.audit(req, "FEEDBACK_STATUS", "community_feedback", id, str(old.get("status")) + " -> " + status);
+        String action = "PENDING_APPROVAL".equals(target) ? "REQUEST_APPROVAL" :
+                "PENDING_APPROVAL".equals(current) ? ("RESOLVED".equals(target) ? "APPROVE" : "REJECT") : "STATUS";
+        logHistory(id, current, target, reply, req, lang(req), action);
+        phase5.resident(((Number) old.get("userId")).intValue(), "Case update",
+                "Case #" + id + " status: " + target, id);
+        if ("PENDING_APPROVAL".equals(current) && "IN_PROGRESS".equals(target) &&
+                old.get("assignedStaffId") != null) {
+            phase5.notifyAssignee(((Number) old.get("assignedStaffId")).intValue(),
+                    "Case returned for revision", "Case #" + id + " requires more work", id);
+        }
+        if ("PENDING_APPROVAL".equals(target)) {
+            phase5.notifyAdministrators("Approval required",
+                    "Case #" + id + " is awaiting administrator approval", id);
+        }
+        phase5.audit(req, "FEEDBACK_STATUS", "community_feedback", id, current + " -> " + target);
         return Result.success();
     }
 

@@ -35,12 +35,15 @@
     <el-dialog v-model="visible" :title="t('Case #') + selected?.id + ' · ' + content(selected,'title')" width="min(640px,96%)">
       <p class="muted">{{content(selected,'location')}} · {{selected?.createdAt}}</p>
       <p class="u-pre-wrap">{{content(selected,'description')}}</p>
+      <p v-if="selected?.publicationStatus && selected.publicationStatus !== 'NOT_REQUESTED'" class="muted">
+        {{ t('Public sharing review') }}: {{ enumLabel(selected.publicationStatus) }}
+      </p>
       <div v-if="selected?.latitude != null && selected?.longitude != null" class="lrt-feedback-location-map">
         <h3>{{t('Reported location')}}</h3>
         <LrtMap mode="read" :markers="[selected]" height="220px" />
       </div>
-      <AttachmentGallery :feedback-id="selected?.id||0"/>
-      <h3>{{t('Latest staff response')}}</h3>
+      <AttachmentGallery :key="galleryRevision" :feedback-id="selected?.id||0"/>
+      <h3>{{t('Latest official response')}}</h3>
       <p class="response-box">{{selected?.staffReply ? content(selected,'staffReply') : t('No staff response yet')}}</p>
       <h3>{{t('Case history')}}</h3>
       <el-timeline>
@@ -51,7 +54,14 @@
       <el-divider/>
       <h3>{{t('Add a reply')}}</h3>
       <el-input v-model="reply" type="textarea" :rows="3" maxlength="5000" show-word-limit />
-      <el-button type="primary" :loading="saving" @click="sendReply" class="u-mt-12">{{t('Send reply / reopen case')}}</el-button>
+      <el-upload v-model:file-list="replyImages" multiple :limit="5" :http-request="uploadEvidence"
+        :before-upload="validateEvidence" :on-remove="removeEvidence" :on-exceed="imageLimit"
+        accept="image/png,image/jpeg,image/webp" list-type="picture" :disabled="saving">
+        <el-button :disabled="saving">{{t('Add images (max 5 MB each)')}}</el-button>
+      </el-upload>
+      <p class="muted">{{ t('Evidence will be saved with this case after you send your reply.') }}</p>
+      <el-button type="primary" :loading="saving" :disabled="pendingUploads > 0" @click="sendReply" class="u-mt-12">{{t('Send reply / reopen case')}}</el-button>
+      <el-button v-if="selected?.status === 'RESOLVED'" :loading="saving" @click="confirmCase" class="u-mt-12">{{t('Confirm resolved and close case')}}</el-button>
     </el-dialog>
   </div>
 </template>
@@ -67,7 +77,10 @@ import { autoTranslateFeedbackRows } from '@/utils/autoTranslate.js';
 import { ElMessage } from 'element-plus';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
-const records = ref([]), loading = ref(false), visible = ref(false), selected = ref(null), history = ref([]), reply = ref(''), saving = ref(false), route = useRoute();
+const records = ref([]), loading = ref(false), visible = ref(false), selected = ref(null);
+const history = ref([]), reply = ref(''), saving = ref(false), route = useRoute();
+const replyImages = ref([]), pendingUploads = ref(0), galleryRevision = ref(0);
+const cancelledEvidenceUploadIds = new Set();
 
 async function load(silent = false) {
   if (!silent)
@@ -90,6 +103,7 @@ async function load(silent = false) {
 
 async function open(row) {
   selected.value = row;
+  galleryRevision.value++;
   visible.value = true;
   history.value = [];
   try {
@@ -103,26 +117,124 @@ async function open(row) {
 }
 
 async function sendReply() {
-  if (!reply.value.trim())
+  if (!reply.value.trim() && !replyImages.value.some(x => x.status === 'success')) {
+    ElMessage.warning(t('Add a message or attach evidence'));
     return;
+  }
+  if (pendingUploads.value > 0 || replyImages.value.some(x => x.status === 'fail')) {
+    ElMessage.warning(t('Image upload in progress'));
+    return;
+  }
   saving.value = true;
   try {
-    const r = await request.put('/lrt/feedback/reply/' + selected.value.id, { reply: reply.value });
+    const r = await request.put('/lrt/feedback/reply/' + selected.value.id, {
+      reply: reply.value,
+      version: selected.value.version,
+      attachmentIds: replyImages.value.map(item => Number(item.response?.id)).filter(x => x > 0)
+    });
     if (r.code === '200') {
       ElMessage.success(t('Reply sent'));
       reply.value = '';
+      replyImages.value = [];
       await load();
       const next = records.value.find(x => x.id === selected.value.id);
       if (next)
         await open(next);
     }
-    else
+    else {
       ElMessage.error(r.msg);
+      if (String(r.code) === '409') await refreshCase();
+    }
   }
   finally {
     saving.value = false;
   }
 }
+
+async function refreshCase() {
+  const id = selected.value?.id;
+  await load();
+  const next = records.value.find(row => row.id === id);
+  if (next) await open(next);
+}
+
+async function confirmCase() {
+  saving.value = true;
+  try {
+    const r = await request.put(`/lrt/feedback/confirm/${selected.value.id}`,
+      { version: selected.value.version });
+    if (r.code === '200') {
+      ElMessage.success(t('Case updated'));
+      await refreshCase();
+    } else {
+      ElMessage.error(r.msg);
+      if (String(r.code) === '409') await refreshCase();
+    }
+  } finally {
+    saving.value = false;
+  }
+}
+
+function validateEvidence(file) {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      !/\.(png|jpe?g|webp)$/i.test(file.name)) {
+    ElMessage.error(t('Only PNG JPG or WEBP images'));
+    return false;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error(t('Image must be under 5 MB'));
+    return false;
+  }
+  return true;
+}
+
+function imageLimit() {
+  ElMessage.warning(t('Image limit reached'));
+}
+
+async function uploadEvidence({ file, onSuccess, onError }) {
+  pendingUploads.value++;
+  const data = new FormData();
+  data.append('file', file);
+  try {
+    const r = await request.post('/files/upload/feedback', data, { timeout: 60000 });
+    if (r.code === '200') {
+      if (cancelledEvidenceUploadIds.delete(file.uid)) {
+        await deletePendingImage(r.data?.id);
+        onError(new Error('Cancelled'));
+      } else {
+        onSuccess(r.data);
+      }
+    } else {
+      onError(new Error(r.msg || 'Upload failed'));
+    }
+  } catch (e) {
+    onError(e);
+  } finally {
+    pendingUploads.value--;
+  }
+}
+
+async function deletePendingImage(id) {
+  if (Number(id) > 0) {
+    try { await request.delete(`/files/feedback/pending/${id}`); } catch { }
+  }
+}
+
+function removeEvidence(item) {
+  if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
+  void deletePendingImage(item.response?.id);
+}
+
+watch(visible, isOpen => {
+  if (!isOpen && replyImages.value.length) {
+    for (const item of replyImages.value) {
+      if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
+      void deletePendingImage(item.response?.id);
+    }
+    replyImages.value = [];
+  }
+});
 
 async function openQuery() {
   const id = Number(route.query.case);
@@ -146,6 +258,12 @@ onMounted(() => {
   init();
   window.addEventListener('lrt322:notification-visit', openQuery);
 });
-onUnmounted(() => window.removeEventListener('lrt322:notification-visit', openQuery));
+onUnmounted(() => {
+  window.removeEventListener('lrt322:notification-visit', openQuery);
+  for (const item of replyImages.value) {
+    if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
+    void deletePendingImage(item.response?.id);
+  }
+});
 useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !visible.value && !saving.value });
 </script>

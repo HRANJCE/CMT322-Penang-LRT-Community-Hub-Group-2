@@ -9,7 +9,7 @@ public interface FeedbackMapMapper {
 
     @Select("SELECT f.id, f.title, f.location, COALESCE(fl.author_locale,'en') AS contentLang "
             + "FROM feedback_map_pin p JOIN community_feedback f ON f.id=p.feedback_id LEFT JOIN "
-            + "feedback_locale fl ON fl.feedback_id=f.id WHERE p.show_on_map=1 AND f.id=#{id}")
+            + "feedback_locale fl ON fl.feedback_id=f.id WHERE p.show_on_map=1 AND f.publication_status='APPROVED' AND f.id=#{id}")
     Map<String, Object> publicPinById(@Param("id") int id);
 
     @Insert("INSERT INTO feedback_map_pin(feedback_id,latitude,longitude,show_on_map) VALUES("
@@ -20,6 +20,6 @@ public interface FeedbackMapMapper {
     @Select("SELECT f.id, f.title, f.category, f.location, f.status, p.latitude, p.longitude, "
             + "COALESCE(fl.author_locale,'en') AS contentLang FROM feedback_map_pin p JOIN "
             + "community_feedback f ON f.id=p.feedback_id LEFT JOIN feedback_locale fl ON "
-            + "fl.feedback_id=f.id WHERE p.show_on_map=1 ORDER BY f.id DESC LIMIT 300")
+            + "fl.feedback_id=f.id WHERE p.show_on_map=1 AND f.publication_status='APPROVED' ORDER BY f.id DESC LIMIT 300")
     List<Map<String, Object>> publicPins();
 }

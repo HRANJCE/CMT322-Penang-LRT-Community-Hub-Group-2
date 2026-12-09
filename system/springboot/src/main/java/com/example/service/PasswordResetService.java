@@ -3,6 +3,7 @@ package com.example.service;
 import com.example.entity.Admin;
 import com.example.exception.CustomException;
 import com.example.mapper.AdminMapper;
+import com.example.mapper.StaffMapper;
 import com.example.mapper.CommunityUserMapper;
 import com.example.mapper.PasswordResetMapper;
 import com.example.mapper.Phase5Mapper;
@@ -34,6 +35,9 @@ public class PasswordResetService {
     private AdminMapper admins;
 
     @Resource
+    private StaffMapper staff;
+
+    @Resource
     private PasswordResetMapper resets;
 
     @Resource
@@ -41,6 +45,9 @@ public class PasswordResetService {
 
     @Resource
     private AdminService adminService;
+
+    @Resource
+    private StaffService staffService;
 
     @Resource
     private Phase5Mapper audit;
@@ -110,7 +117,7 @@ public class PasswordResetService {
             storedEmail = CommunityUserService.str(row.get("email"));
             storedPhone = CommunityUserService.str(row.get("phone"));
         } else {
-            Admin row = admins.selectByUsername(username);
+            Admin row = "STAFF".equals(role) ? staff.selectByUsername(username) : admins.selectByUsername(username);
             if (row == null || !role.equals(row.getRole())) {
                 throw new CustomException("400", "Account details do not match");
             }
@@ -152,7 +159,11 @@ public class PasswordResetService {
         if ("USER".equals(role)) {
             communityUserService.resetPassword(accountId, password);
         } else if (Set.of("ADMIN", "STAFF").contains(role)) {
-            adminService.resetPassword(accountId, role, password);
+            if ("STAFF".equals(role)) {
+                staffService.resetPassword(accountId, role, password);
+            } else {
+                adminService.resetPassword(accountId, role, password);
+            }
         } else {
             throw new CustomException("400", "Invalid reset session");
         }
@@ -160,7 +171,7 @@ public class PasswordResetService {
             throw new CustomException("400", "Reset session already used");
         }
         resets.revoke(role, accountId);
-        audit.audit(role, accountId, "PASSWORD_RESET", "USER".equals(role) ? "community_user" : "admin",
+        audit.audit(role, accountId, "PASSWORD_RESET", "USER".equals(role) ? "community_user" : ("STAFF".equals(role) ? "staff" : "admin"),
                 accountId, null, null);
     }
 }

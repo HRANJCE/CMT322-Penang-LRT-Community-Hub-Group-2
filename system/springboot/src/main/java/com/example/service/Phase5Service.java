@@ -44,16 +44,38 @@ public class Phase5Service {
         mapper.notifyTeam(title, body, "/manager/feedback?case=" + feedbackId);
     }
 
+    public void notifyAdministrators(String title, String body, int feedbackId) {
+        mapper.notifyAdmins(title, body, "/manager/feedback?case=" + feedbackId);
+    }
+
+    public void notifyAssignee(Integer assignee, String title, String body, int feedbackId) {
+        if (assignee != null) {
+            mapper.notifyStaff(assignee, title, body, "/manager/feedback?case=" + feedbackId);
+        }
+    }
+
+    public void teamForCase(Integer assignee, String title, String body, int feedbackId) {
+        notifyAdministrators(title, body, feedbackId);
+        notifyAssignee(assignee, title, body, feedbackId);
+    }
+
     public void resident(int userId, String title, String body, int feedbackId) {
         mapper.notifyOne("USER", userId, title, body, "/front/my-feedback?case=" + feedbackId);
     }
 
     public void attach(int feedbackId, int userId, Object attachments) {
+        attachEvidence(feedbackId, userId, attachments, null);
+    }
+
+    public int attachEvidence(int feedbackId, int userId, Object attachments, Integer historyId) {
         if (attachments == null) {
-            return;
+            return 0;
         }
         if (!(attachments instanceof List<?> ids) || ids.size() > 5) {
             throw new CustomException("400", "Up to 5 images per case");
+        }
+        if (mapper.attachmentCount(feedbackId) + ids.size() > 15) {
+            throw new CustomException("400", "A case can have up to 15 images in total");
         }
         Set<Integer> unique = new HashSet<>();
         for (Object v : ids) {
@@ -66,7 +88,11 @@ public class Phase5Service {
             if (!unique.add(id) || mapper.attach(feedbackId, userId, id) != 1) {
                 throw new CustomException("400", "Attachment is missing or not yours");
             }
+            if (historyId != null && mapper.markAttachmentHistory(id, feedbackId, historyId) != 1) {
+                throw new CustomException("500", "Unable to link evidence to case history");
+            }
         }
+        return unique.size();
     }
 
     public Map<String, Object> attachment(int id, HttpServletRequest request) {
