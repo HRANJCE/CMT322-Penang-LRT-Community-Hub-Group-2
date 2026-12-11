@@ -2,6 +2,7 @@ package com.example;
 
 import com.example.exception.CustomException;
 import com.example.mapper.CommunityUserMapper;
+import com.example.service.AccountUsernameService;
 import com.example.service.CommunityUserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +18,8 @@ import static org.mockito.Mockito.*;
 class CommunityUserPhase5Test {
     @Mock
     CommunityUserMapper mapper;
+    @Mock
+    AccountUsernameService accountUsernameService;
     @InjectMocks
     CommunityUserService service;
 
@@ -28,6 +31,26 @@ class CommunityUserPhase5Test {
                 "Updated", "phone", "1234", "email", "user@example.com"));
         service.updateProfile(7, input);
         verify(mapper).updateProfile(7, "Updated", "1234", "user@example.com", null);
+    }
+
+    @Test
+    void registrationClaimsUsernameAcrossAllAccountTypes() {
+        when(mapper.create(anyMap())).thenAnswer(invocation -> {
+            Map<String, Object> row = invocation.getArgument(0);
+            row.put("id", 23);
+            return 1;
+        });
+        Map<String, Object> input = new HashMap<>();
+        input.put("username", "resident23");
+        input.put("password", "valid-password");
+        input.put("name", "Resident");
+        input.put("email", "resident@example.com");
+        input.put("phone", "60123456789");
+
+        service.register(input);
+
+        verify(accountUsernameService).claim("resident23", "COMMUNITY_USER", 23);
+        verify(mapper).create(anyMap());
     }
 
     @Test

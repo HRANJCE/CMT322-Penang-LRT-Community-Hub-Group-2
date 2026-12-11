@@ -6,6 +6,7 @@ import com.example.utils.TokenUtils;
 import jakarta.annotation.Resource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -17,10 +18,14 @@ public class CommunityUserService {
 
     @Resource
     private CommunityUserMapper users;
+
+    @Resource
+    private AccountUsernameService accountUsernameService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
     private static final Set<String> TYPES = Set.of("RESIDENT", "COMMUTER", "BUSINESS");
     private static final Pattern LOGIN = Pattern.compile("[A-Za-z0-9_]{4,40}");
 
+    @Transactional
     public void register(Map<String, Object> input) {
         String username = str(input.get("username"));
         String password = input.get("password") == null ? "" : input.get("password").toString();
@@ -39,9 +44,6 @@ public class CommunityUserService {
         if (phone.length() > 32 || !phone.replaceAll("[^0-9]", "").matches("[0-9]{6,20}")) {
             throw new CustomException("400", "Valid phone is required");
         }
-        if (users.findByUsername(username) != null) {
-            throw new CustomException("400", "Username already exists");
-        }
         Map<String, Object> user = new HashMap<>();
         user.put("username", username);
         user.put("password", encoder.encode(password));
@@ -49,7 +51,10 @@ public class CommunityUserService {
         user.put("stakeholderType", stakeholder);
         user.put("email", email);
         user.put("phone", phone);
-        users.create(user);
+        if (users.create(user) != 1 || !(user.get("id") instanceof Number generatedId)) {
+            throw new CustomException("500", "Account could not be created");
+        }
+        accountUsernameService.claim(username, "COMMUNITY_USER", generatedId.intValue());
     }
 
     public Map<String, Object> login(String username, String password) {

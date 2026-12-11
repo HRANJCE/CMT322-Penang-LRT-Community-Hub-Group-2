@@ -6,7 +6,6 @@ import com.example.entity.Account;
 import com.example.entity.Admin;
 import com.example.exception.CustomException;
 import com.example.mapper.AdminMapper;
-import com.example.mapper.StaffMapper;
 import com.example.utils.TokenUtils;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -31,7 +30,7 @@ public class AdminService {
     private AdminMapper adminMapper;
 
     @Resource
-    private StaffMapper staffMapper;
+    private AccountUsernameService accountUsernameService;
 
     private boolean matches(String raw, String stored) {
         return raw != null && stored != null &&
@@ -89,15 +88,13 @@ public class AdminService {
                 account.getPassword().length() < 8 || account.getPassword().length() > 72) {
             throw new CustomException("400", "Password must be 8-72 characters");
         }
-        if (adminMapper.selectByUsername(account.getUsername()) != null ||
-                staffMapper.selectByUsername(account.getUsername()) != null) {
-            throw new CustomException(ResultCodeEnum.USER_EXIST_ERROR);
-        }
-
         account.setId(null);
         account.setRole(managedRole);
         account.setPassword(encoder.encode(account.getPassword()));
-        adminMapper.insert(account);
+        if (adminMapper.insert(account) != 1 || account.getId() == null) {
+            throw new CustomException("500", "Account could not be created");
+        }
+        accountUsernameService.claim(account.getUsername(), "ADMIN", account.getId());
     }
 
     /** Used by the account-management pages; profile edits use updateById below. */
@@ -139,11 +136,13 @@ public class AdminService {
         return PageInfo.of(adminMapper.selectAll(filter));
     }
 
+    @Transactional
     public void deleteManaged(Integer id, String role) {
         requireManagedRole(role);
         if (id == null || adminMapper.deleteByIdAndRole(id, role) != 1) {
             throw new CustomException("404", "Account not found in this account group");
         }
+        accountUsernameService.release("ADMIN", id);
     }
 
     @Transactional

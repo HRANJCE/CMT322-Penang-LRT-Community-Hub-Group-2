@@ -6,7 +6,6 @@ import com.example.entity.Account;
 import com.example.entity.Admin;
 import com.example.exception.CustomException;
 import com.example.mapper.StaffMapper;
-import com.example.mapper.AdminMapper;
 import com.example.utils.TokenUtils;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -31,7 +30,7 @@ public class StaffService {
     private StaffMapper staffMapper;
 
     @Resource
-    private AdminMapper adminMapper;
+    private AccountUsernameService accountUsernameService;
 
     private boolean matches(String raw, String stored) {
         return raw != null && stored != null &&
@@ -89,15 +88,13 @@ public class StaffService {
                 account.getPassword().length() < 8 || account.getPassword().length() > 72) {
             throw new CustomException("400", "Password must be 8-72 characters");
         }
-        if (staffMapper.selectByUsername(account.getUsername()) != null ||
-                adminMapper.selectByUsername(account.getUsername()) != null) {
-            throw new CustomException(ResultCodeEnum.USER_EXIST_ERROR);
-        }
-
         account.setId(null);
         account.setRole(managedRole);
         account.setPassword(encoder.encode(account.getPassword()));
-        staffMapper.insert(account);
+        if (staffMapper.insert(account) != 1 || account.getId() == null) {
+            throw new CustomException("500", "Account could not be created");
+        }
+        accountUsernameService.claim(account.getUsername(), "STAFF", account.getId());
     }
 
     /** Used by the account-management pages; profile edits use updateById below. */
@@ -139,6 +136,7 @@ public class StaffService {
         return PageInfo.of(staffMapper.selectAll(filter));
     }
 
+    @Transactional
     public void deleteManaged(Integer id, String role) {
         requireManagedRole(role);
         if (id != null && staffMapper.activeCaseCount(id) > 0) {
@@ -147,6 +145,7 @@ public class StaffService {
         if (id == null || staffMapper.deleteByIdAndRole(id, role) != 1) {
             throw new CustomException("404", "Account not found in this account group");
         }
+        accountUsernameService.release("STAFF", id);
     }
 
     @Transactional

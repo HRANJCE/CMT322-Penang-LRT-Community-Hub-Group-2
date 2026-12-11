@@ -3,6 +3,8 @@ package com.example.exception;
 import cn.hutool.log.Log;
 import cn.hutool.log.LogFactory;
 import com.example.common.Result;
+import com.example.common.enums.ResultCodeEnum;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +18,12 @@ public class GlobalExceptionHandler {
     @ResponseBody // 返回json串
     public Result uploadTooLarge(MaxUploadSizeExceededException e) {
         return Result.error("400", "Image must be under 5 MB");
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    @ResponseBody
+    public Result duplicateKey(DuplicateKeyException e) {
+        return Result.error(ResultCodeEnum.USER_EXIST_ERROR.code, ResultCodeEnum.USER_EXIST_ERROR.msg);
     }
 
     @ExceptionHandler(Exception.class)
