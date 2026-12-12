@@ -3,6 +3,7 @@ package com.example.controller;
 import com.example.common.Result;
 import com.example.entity.Account;
 import com.example.service.AdminService;
+import com.example.service.LoginAttemptService;
 import com.example.service.StaffService;
 import com.example.service.CommunityUserService;
 import com.example.service.PasswordResetService;
@@ -32,15 +33,26 @@ public class WebController {
     @Resource
     private Phase5Service phase5;
 
+    @Resource
+    private LoginAttemptService loginAttemptService;
+
     @GetMapping("/")
     public Result hello() {
         return Result.success("LRT Community Hub API");
     }
 
     @PostMapping("/login")
-    public Result login(@RequestBody
-    Account account) {
-        if (Set.of("ADMIN", "STAFF").contains(account.getRole() == null ? "" : account.getRole())) {
+    public Result login(@RequestBody Account account, HttpServletRequest request) {
+        String role = account.getRole() == null ? "" : account.getRole();
+        if (!Set.of("ADMIN", "STAFF", "USER").contains(role)) {
+            return Result.error("400", "Choose an account role");
+        }
+        return loginAttemptService.authenticate(account.getUsername(), request.getRemoteAddr(),
+                () -> authenticate(account));
+    }
+
+    private Result authenticate(Account account) {
+        if (Set.of("ADMIN", "STAFF").contains(account.getRole())) {
             Admin admin = "STAFF".equals(account.getRole()) ?
                     staffService.login(account) : adminService.login(account);
             if (!account.getRole().equals(admin.getRole())) {

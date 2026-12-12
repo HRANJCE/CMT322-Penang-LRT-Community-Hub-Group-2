@@ -112,6 +112,9 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  'Too many sign-in attempts. Try again later.': 'Too many sign-in attempts. Try again later.',
+  'Incorrect username or password': 'Incorrect username or password',
+  'Invalid username': 'Invalid username',
   '用户名已存在': 'Username already exists',
   'Please sign in first': 'Session expired', 'Invalid or expired session': 'Session expired',
   'Administrator permission required': 'Request failed', 'Please use a community account': 'Please log in as a community user',
