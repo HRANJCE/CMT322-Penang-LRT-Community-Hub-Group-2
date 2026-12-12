@@ -119,7 +119,8 @@ import { t, displayName } from '@/i18n/index.js';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import NotificationCenter from '@/components/NotificationCenter.vue';
 import brandLogo from '@/assets/lrt-brand-logo.png';
-import { getSessionUser, removeSessionUser } from '@/utils/authSession.js';
+import { getSessionUser } from '@/utils/authSession.js';
+import { logoutSession } from '@/utils/sessionActivity.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -170,8 +171,9 @@ function openSeparateLogin() {
   window.open(router.resolve('/login').href, '_blank', 'noopener,noreferrer');
 }
 
-function logout() {
-  removeSessionUser();
+async function logout() {
+  if (!await logoutSession())
+    return;
   router.push('/login');
 }
 </script>

@@ -14,6 +14,7 @@ import com.example.mapper.CommunityUserMapper;
 import com.example.mapper.StaffMapper;
 import com.example.service.AdminService;
 import com.example.service.AuthSessionService;
+import com.example.controller.AuthSessionController;
 import com.example.service.CommunityUserService;
 import com.example.service.StaffService;
 import com.example.utils.JwtSecret;
@@ -45,6 +46,7 @@ class JwtSecurityTest {
     private JwtConfig config;
     private TokenUtils tokens;
     private JWTInterceptor interceptor;
+    private AuthSessionService sessions;
     private AdminMapper adminMapper;
     private StaffMapper staffMapper;
     private CommunityUserMapper userMapper;
@@ -55,7 +57,8 @@ class JwtSecurityTest {
     @BeforeEach
     void setUp() throws IOException {
         config = new JwtConfig("", directory.resolve("jwt-secret").toString());
-        tokens = new TokenUtils(config, new AuthSessionService());
+        sessions = new AuthSessionService();
+        tokens = new TokenUtils(config, sessions);
         interceptor = new JWTInterceptor();
         adminMapper = mock(AdminMapper.class);
         staffMapper = mock(StaffMapper.class);
@@ -208,6 +211,37 @@ class JwtSecurityTest {
         assertArrayEquals(new byte[32], secret.signingKey());
         assertFalse(Files.exists(unused));
         assertThrows(IllegalArgumentException.class, () -> JwtSecret.load("short", unused));
+    }
+
+    @Test
+    void logoutRejectsReplayAndPreservesOtherSession() {
+        String hash = "password-hash";
+        when(userMapper.findById(7)).thenReturn(Map.of("id", 7, "role", "USER", "password", hash));
+        String first = tokens.createToken("7-USER", hash);
+        String second = tokens.createToken("7-USER", hash);
+        MockHttpServletRequest request = request(first, "/auth/session/logout");
+        request.setMethod("POST");
+        assertTrue(interceptor.preHandle(request, new MockHttpServletResponse(), new Object()));
+        AuthSessionController controller = new AuthSessionController(sessions);
+        assertEquals("200", controller.logout(request).getCode());
+        assertEquals("401", reject(first, "/account/profile").getCode());
+        assertThrows(CustomException.class, () -> controller.activity(request));
+        assertAuthenticated(second, "USER", "/account/profile");
+    }
+
+    @Test
+    void sessionEndpointsRequireVerifiedIdentity() {
+        AuthSessionController controller = new AuthSessionController(sessions);
+        MockHttpServletRequest request = request("unverified", "/auth/session/status");
+        assertEquals("401", assertThrows(CustomException.class, () -> controller.status(request)).getCode());
+        assertEquals("401", assertThrows(CustomException.class, () -> controller.activity(request)).getCode());
+        assertEquals("401", assertThrows(CustomException.class, () -> controller.logout(request)).getCode());
+        String hash = "password-hash";
+        when(userMapper.findById(7)).thenReturn(Map.of("id", 7, "role", "USER", "password", hash));
+        MockHttpServletRequest valid = request(tokens.createToken("7-USER", hash), "/auth/session/status");
+        assertTrue(interceptor.preHandle(valid, new MockHttpServletResponse(), new Object()));
+        assertEquals("200", controller.status(valid).getCode());
+        assertEquals("200", controller.activity(valid).getCode());
     }
 
     private Admin managedAccount(String role, String hash) {

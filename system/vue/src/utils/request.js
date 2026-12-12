@@ -37,7 +37,8 @@ request.interceptors.response.use(response => {
   return res;
 }, error => {
   const status = error.response?.status;
-  ElMessage.error(t(status === 404 ? 'API endpoint not found' : status >= 500 ? 'Server error' : 'Network error'));
+  if (!error.config?.silentSessionCheck)
+    ElMessage.error(t(status === 404 ? 'API endpoint not found' : status >= 500 ? 'Server error' : 'Network error'));
   return Promise.reject(error);
 });
 export default request;

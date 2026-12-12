@@ -100,7 +100,8 @@ import { ArrowDown, MoreFilled, Plus, UserFilled } from '@element-plus/icons-vue
 import { t, displayName } from '@/i18n/index.js';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import NotificationCenter from '@/components/NotificationCenter.vue';
-import { getSessionUser, removeSessionUser } from '@/utils/authSession.js';
+import { getSessionUser } from '@/utils/authSession.js';
+import { logoutSession } from '@/utils/sessionActivity.js';
 import brandLogo from '@/assets/lrt-brand-logo.png';
 
 const router = useRouter();
@@ -155,8 +156,9 @@ function openSeparateLogin() {
   window.open(router.resolve('/login').href, '_blank', 'noopener,noreferrer');
 }
 
-function logout() {
-  removeSessionUser();
+async function logout() {
+  if (!await logoutSession())
+    return;
   user.value = {};
   router.push('/front/home');
 }

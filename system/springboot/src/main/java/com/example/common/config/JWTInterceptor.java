@@ -90,6 +90,7 @@ public class JWTInterceptor implements HandlerInterceptor {
             if (teamRoute && !Set.of("ADMIN", "STAFF").contains(role)) {
                 throw new CustomException("403", "Staff access required");
             }
+            req.setAttribute("authenticatedToken", verified);
             req.setAttribute("authenticatedRole", role);
             req.setAttribute("authenticatedId", id);
             req.setAttribute("authenticatedAccount", authenticatedAccount);

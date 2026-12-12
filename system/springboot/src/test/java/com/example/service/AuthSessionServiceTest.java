@@ -16,10 +16,11 @@ class AuthSessionServiceTest {
 
     private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-01-01T00:00:00Z"));
     private AuthSessionService sessions;
+    private Clock clock;
 
     @BeforeEach
     void setUp() {
-        sessions = new AuthSessionService(new Clock() {
+        clock = new Clock() {
             @Override
             public ZoneId getZone() {
                 return ZoneOffset.UTC;
@@ -34,7 +35,8 @@ class AuthSessionServiceTest {
             public Instant instant() {
                 return now.get();
             }
-        }, 2);
+        };
+        sessions = new AuthSessionService(clock, 2);
     }
 
     @Test
@@ -101,5 +103,53 @@ class AuthSessionServiceTest {
         assertThrows(IllegalArgumentException.class, () -> sessions.register("first", "7-USER", now.get()));
         assertThrows(IllegalArgumentException.class, () -> sessions.register(null, "7-USER", now.get().plusSeconds(60)));
         assertThrows(IllegalArgumentException.class, () -> sessions.register("first", "", now.get().plusSeconds(60)));
+    }
+    @Test
+    void passiveChecksDoNotExtendIdleTimeout() {
+        Instant expiry = now.get().plusSeconds(7200);
+        sessions.register("first", "7-USER", expiry);
+        now.set(now.get().plusSeconds(1799));
+        assertTrue(sessions.isActive("first", "7-USER", expiry));
+        now.set(now.get().plusSeconds(1));
+        assertFalse(sessions.isActive("first", "7-USER", expiry));
+        assertFalse(sessions.touch("first", "7-USER", expiry));
+    }
+
+    @Test
+    void activityExtendsIdleButNotAbsoluteExpiry() {
+        Instant expiry = now.get().plusSeconds(2400);
+        sessions.register("first", "7-USER", expiry);
+        now.set(now.get().plusSeconds(1700));
+        assertTrue(sessions.touch("first", "7-USER", expiry));
+        now.set(expiry.minusSeconds(1));
+        assertTrue(sessions.isActive("first", "7-USER", expiry));
+        now.set(expiry);
+        assertFalse(sessions.touch("first", "7-USER", expiry));
+    }
+
+    @Test
+    void logoutRevokesOnlyTheCurrentSession() {
+        Instant expiry = now.get().plusSeconds(7200);
+        sessions.register("first", "7-USER", expiry);
+        sessions.register("second", "7-USER", expiry);
+        assertFalse(sessions.revoke("first", "7-ADMIN", expiry));
+        assertTrue(sessions.revoke("first", "7-USER", expiry));
+        assertFalse(sessions.isActive("first", "7-USER", expiry));
+        assertFalse(sessions.touch("first", "7-USER", expiry));
+        assertTrue(sessions.isActive("second", "7-USER", expiry));
+    }
+
+    @Test
+    void configurableTimeoutReclaimsIdleCapacity() {
+        AuthSessionService shortSessions = new AuthSessionService(clock, 1, 60);
+        assertThrows(IllegalArgumentException.class, () -> new AuthSessionService(0));
+        Instant expiry = now.get().plusSeconds(7200);
+        shortSessions.register("first", "7-USER", expiry);
+        now.set(now.get().plusSeconds(59));
+        assertTrue(shortSessions.isActive("first", "7-USER", expiry));
+        now.set(now.get().plusSeconds(1));
+        shortSessions.register("third", "7-USER", expiry);
+        assertFalse(shortSessions.isActive("first", "7-USER", expiry));
+        assertTrue(shortSessions.isActive("third", "7-USER", expiry));
     }
 }
