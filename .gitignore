@@ -1,14 +1,34 @@
+# IDE and generated files
 .idea/
 *.iml
 **/node_modules/
 **/target/
 **/dist/
 **/.vite/
-**/.env.local
-**/.env.*.local
+
+# Local configuration and credentials
+**/.env
+**/.env.*
+!system/vue/.env.development
+!system/vue/.env.production
+!system/vue/.env.example
 **/application.yml
-**/application-local.yml
+!system/springboot/src/main/resources/application.yml
+**/application-local.*
+**/database.properties
+**/jwt-secret
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Runtime uploads
+/files/
 system/files/
+
+# Logs and local archives
 *.log
 *.tmp
 .DS_Store
@@ -16,6 +36,11 @@ Thumbs.db
 SETUP_GITHUB.txt
 *.zip
 *.lnk
-# Database files
+
+# Database exports (keep versioned migration scripts)
 /database/
 /project322.sql
+**/dumps/
+**/backups/
+*.sql.bak
+*.sql.gz
