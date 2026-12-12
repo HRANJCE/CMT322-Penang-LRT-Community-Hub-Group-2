@@ -72,8 +72,7 @@ export function displayName(account) {
   // Names are user-provided. Don't assume their language or alter identities.
   return name;
 }
-// All resident/staff-authored feedback, replies and case history can be translated on demand.
-// Only the exact authored language or a verified translation is displayed on a page.
+// Show protected feedback in its original language instead of sending it outside the system.
 
 function safeLanguage(value) {
   return valid.includes(value) ? value : 'en';
@@ -106,6 +105,8 @@ export function content(row, field) {
     safeLanguage(row[field === 'staffReply' ? 'replyLang' : field === 'note' ? 'noteLang' : 'contentLang']);
   if (authored === loc && validScript(raw, loc))
     return String(raw);
+  if (row.__translationState?.[loc] === 'private')
+    return t('Original text (privacy protected): {text}', { text: raw });
   const translated = row.__translations?.[loc]?.[field];
   if (translated && validScript(translated, loc))
     return String(translated);

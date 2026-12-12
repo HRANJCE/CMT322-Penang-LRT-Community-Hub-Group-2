@@ -4,7 +4,6 @@ import com.example.common.MutiaraStations;
 import com.example.common.Result;
 import com.example.exception.CustomException;
 import com.example.mapper.StationFeedbackMapper;
-import com.example.service.IndexTranslateService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,9 +23,6 @@ public class StationController {
     @Resource
     private StationFeedbackMapper stationFeedback;
 
-    @Resource
-    private IndexTranslateService translator;
-
     /**
      * Public station overview: summary counts for linked cases, and the titles
      * of only those cases explicitly opted in for station-wide publication.
@@ -45,31 +41,16 @@ public class StationController {
         Map<String, Object> summary = stationFeedback.summary(code);
         List<Map<String, Object>> cases = stationFeedback.publicCases(code);
 
-        Map<String, Map<String, String>> translationInputs = new LinkedHashMap<>();
         for (Map<String, Object> report : cases) {
             String original = String.valueOf(report.getOrDefault("title", ""));
             String source = normalizeLocale(String.valueOf(report.get("contentLang")));
             if (containsChinese(original)) {
                 source = "zh";
             }
-            if (!source.equals(locale) && !original.isBlank()) {
-                translationInputs.computeIfAbsent(source, ignored -> new LinkedHashMap<>())
-                        .put(String.valueOf(report.get("id")), original);
-            } else {
-                report.put("displayTitle", original);
-            }
-            // Do not return untranslated authored text in an unrelated locale.
+            // Approved titles stay in their original language to protect resident data.
+            report.put("displayTitle", original);
+            report.put("privacyProtected", !source.equals(locale));
             report.remove("title");
-        }
-
-        for (Map.Entry<String, Map<String, String>> entry : translationInputs.entrySet()) {
-            Map<String, String> translated = translator.translate(entry.getValue(), entry.getKey(), locale);
-            for (Map<String, Object> report : cases) {
-                String id = String.valueOf(report.get("id"));
-                if (entry.getValue().containsKey(id)) {
-                    report.put("displayTitle", translated.getOrDefault(id, ""));
-                }
-            }
         }
 
         Map<String, Object> output = new LinkedHashMap<>();

@@ -252,7 +252,7 @@
             <h3>{{ t('Public station feedback') }}</h3>
             <div v-if="stationData.publicCases.length" class="station-case-list">
               <article v-for="report in stationData.publicCases" :key="report.id" class="station-case">
-                <b>{{ report.displayTitle || t('Translation unavailable') }}</b>
+                <b>{{ report.privacyProtected && report.displayTitle ? t('Original text (privacy protected): {text}', { text: report.displayTitle }) : (report.displayTitle || t('Translation unavailable')) }}</b>
                 <div class="station-case-meta">
                   <span>#{{ report.id }}</span>
                   <span>{{ enumLabel(report.category) }}</span>

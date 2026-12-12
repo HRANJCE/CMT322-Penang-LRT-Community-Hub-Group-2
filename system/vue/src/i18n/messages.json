@@ -2413,5 +2413,10 @@
     "en": "Invalid username",
     "zh": "用户名无效",
     "ms": "Nama pengguna tidak sah"
+  },
+  "Original text (privacy protected): {text}": {
+    "en": "Original text (privacy protected): {text}",
+    "zh": "原文（隐私保护）：{text}",
+    "ms": "Teks asal (privasi dilindungi): {text}"
   }
 }

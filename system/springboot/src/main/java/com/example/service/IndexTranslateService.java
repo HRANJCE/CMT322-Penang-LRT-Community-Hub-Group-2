@@ -19,7 +19,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 /**
- * On-demand translation with cached source/target languages. Private text is sent only for authenticated case translation requests.
+ * Translates official public content only. Resident-authored content stays local.
  */
 @Service
 public class IndexTranslateService {
@@ -61,10 +61,10 @@ public class IndexTranslateService {
         Map<String, String> hashes = new HashMap<>();
         for (var e : fields.entrySet()) {
             String sourceText = e.getValue();
-            if (sourceText == null || sourceText.isBlank() || sourceText.length() > MAX_TEXT) {
+            if (!TranslationPrivacy.canTranslatePublicText(sourceText) || sourceText.length() > MAX_TEXT) {
                 continue;
             }
-            String hash = hash(source + "\u0000" + sourceText);
+            String hash = hash("official-public-v2\u0000" + source + "\u0000" + sourceText);
             hashes.put(e.getKey(), hash);
             String existing = cache.find(hash, source, target);
             if (existing != null && !existing.isBlank()) {
@@ -178,7 +178,7 @@ public class IndexTranslateService {
             }
             return out;
         } catch (Exception e) {
-            log.warn("Index-Translate request failed ({}): {}", e.getClass().getSimpleName(), e.getMessage());
+            log.warn("Index-Translate request failed ({})", e.getClass().getSimpleName());
             return Map.of();
         } finally {
             if (acquired) {
