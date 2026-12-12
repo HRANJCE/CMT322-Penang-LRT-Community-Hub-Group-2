@@ -13,6 +13,7 @@ import com.example.mapper.AdminMapper;
 import com.example.mapper.CommunityUserMapper;
 import com.example.mapper.StaffMapper;
 import com.example.service.AdminService;
+import com.example.service.AuthSessionService;
 import com.example.service.CommunityUserService;
 import com.example.service.StaffService;
 import com.example.utils.JwtSecret;
@@ -54,7 +55,7 @@ class JwtSecurityTest {
     @BeforeEach
     void setUp() throws IOException {
         config = new JwtConfig("", directory.resolve("jwt-secret").toString());
-        tokens = new TokenUtils(config);
+        tokens = new TokenUtils(config, new AuthSessionService());
         interceptor = new JWTInterceptor();
         adminMapper = mock(AdminMapper.class);
         staffMapper = mock(StaffMapper.class);
@@ -137,31 +138,66 @@ class JwtSecurityTest {
     @Test
     void expiredOrIncompleteTokensAreRejected() {
         String version = config.credentialVersion("7-USER", "password-hash");
-        String expired = JWT.create().withAudience("7-USER")
+        String expired = JWT.create().withJWTId("expired-session").withAudience("7-USER")
                 .withClaim(JwtConfig.CREDENTIAL_VERSION, version)
                 .withExpiresAt(Date.from(Instant.now().minusSeconds(60)))
                 .sign(config.getAlgorithm());
         assertThrows(JWTVerificationException.class, () -> tokens.verifyToken(expired));
 
-        String noExpiry = JWT.create().withAudience("7-USER")
+        String noExpiry = JWT.create().withJWTId("no-expiry-session").withAudience("7-USER")
                 .withClaim(JwtConfig.CREDENTIAL_VERSION, version)
                 .sign(config.getAlgorithm());
         assertThrows(JWTVerificationException.class, () -> tokens.verifyToken(noExpiry));
 
-        String noVersion = JWT.create().withAudience("7-USER")
+        String noVersion = JWT.create().withJWTId("no-version-session").withAudience("7-USER")
                 .withExpiresAt(Date.from(Instant.now().plusSeconds(60)))
                 .sign(config.getAlgorithm());
         assertThrows(JWTVerificationException.class, () -> tokens.verifyToken(noVersion));
     }
 
     @Test
-    void localKeySurvivesRestart() throws IOException {
+    void localKeySurvivesRestartButSessionsDoNot() throws IOException {
         String token = tokens.createToken("7-ADMIN", "password-hash");
         JwtConfig restarted = new JwtConfig("", directory.resolve("jwt-secret").toString());
-        TokenUtils restartedTokens = new TokenUtils(restarted);
-        var verified = restartedTokens.verifyToken(token);
+        TokenUtils restartedTokens = new TokenUtils(restarted, new AuthSessionService());
+        assertEquals(JWT.decode(token).getId(), restarted.getVerifier().verify(token).getId());
+        assertThrows(JWTVerificationException.class, () -> restartedTokens.verifyToken(token));
+        String newToken = restartedTokens.createToken("7-ADMIN", "password-hash");
+        var verified = restartedTokens.verifyToken(newToken);
         assertTrue(restartedTokens.matchesCredential(verified, "7-ADMIN", "password-hash"));
         assertEquals(32, Base64.getDecoder().decode(Files.readString(directory.resolve("jwt-secret"))).length);
+    }
+
+    @Test
+    void repeatedSignInsHaveIndependentSessions() {
+        String hash = "password-hash";
+        when(userMapper.findById(7)).thenReturn(Map.of("id", 7, "role", "USER", "password", hash));
+        String first = tokens.createToken("7-USER", hash);
+        String second = tokens.createToken("7-USER", hash);
+        assertNotEquals(JWT.decode(first).getId(), JWT.decode(second).getId());
+        assertAuthenticated(first, "USER", "/account/profile");
+        assertAuthenticated(second, "USER", "/account/profile");
+    }
+
+    @Test
+    void signedTokenWithoutSessionIdIsRejected() {
+        String token = JWT.create().withAudience("7-USER")
+                .withClaim(JwtConfig.CREDENTIAL_VERSION, config.credentialVersion("7-USER", "hash"))
+                .withExpiresAt(Date.from(Instant.now().plusSeconds(60)))
+                .sign(config.getAlgorithm());
+        assertEquals("401", reject(token, "/account/profile").getCode());
+        verifyNoInteractions(adminMapper, staffMapper, userMapper);
+    }
+
+    @Test
+    void signedButUnregisteredSessionIsRejectedBeforeAccountLookup() {
+        String token = JWT.create().withJWTId("unregistered-session")
+                .withAudience("7-USER")
+                .withClaim(JwtConfig.CREDENTIAL_VERSION, config.credentialVersion("7-USER", "hash"))
+                .withExpiresAt(Date.from(Instant.now().plusSeconds(60)))
+                .sign(config.getAlgorithm());
+        assertEquals("401", reject(token, "/account/profile").getCode());
+        verifyNoInteractions(adminMapper, staffMapper, userMapper);
     }
 
     @Test

@@ -26,6 +26,7 @@ public class JwtConfig {
         algorithm = Algorithm.HMAC256(secret.signingKey());
         verifier = JWT.require(algorithm)
                 .withClaimPresence("exp")
+                .withClaimPresence("jti")
                 .withClaimPresence(CREDENTIAL_VERSION)
                 .build();
     }
