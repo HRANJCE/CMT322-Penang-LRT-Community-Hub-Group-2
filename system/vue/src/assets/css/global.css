@@ -394,3 +394,7 @@ input[readonly], textarea[readonly], input:disabled, textarea:disabled {
   margin-bottom: 12px !important;
 }
 
+.event-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

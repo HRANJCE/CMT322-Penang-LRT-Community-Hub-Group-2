@@ -81,6 +81,7 @@ public class JWTInterceptor implements HandlerInterceptor {
             String method = req.getMethod();
             boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/staff/") ||
                     path.startsWith("/lrt/construction/admin") ||
+                    path.startsWith("/lrt/events/admin/") ||
                     (path.startsWith("/notice/") && !"GET".equalsIgnoreCase(method)) ||
                     path.equals("/files/upload");
             boolean teamRoute = path.startsWith("/lrt/feedback/admin/");

@@ -6,6 +6,7 @@ const routes = [
   {
     path: '/front', component: () => import('@/views/Front.vue'), redirect: '/front/home', children: [
       { path: 'home', component: () => import('@/views/front/Home.vue') },
+      { path: 'events', component: () => import('@/views/front/Events.vue') },
       { path: 'construction', component: () => import('@/views/front/Construction.vue') },
       { path: 'feedback', component: () => import('@/views/front/Feedback.vue') },
       { path: 'my-feedback', meta: { requiresUser: true }, component: () => import('@/views/front/MyFeedback.vue') },
@@ -18,6 +19,7 @@ const routes = [
       { path: 'home', meta: { name: 'Dashboard' }, component: () => import('@/views/manager/Home.vue') },
       { path: 'feedback', meta: { name: 'Community Feedback' }, component: () => import('@/views/manager/Feedback.vue') },
       { path: 'construction', meta: { name: 'Construction Updates', requiresAdmin: true }, component: () => import('@/views/manager/Construction.vue') },
+      { path: 'events', meta: { name: 'Event management', requiresAdmin: true }, component: () => import('@/views/manager/Events.vue') },
       { path: 'notice', meta: { name: 'Announcements', requiresAdmin: true }, component: () => import('@/views/manager/Notice.vue') },
       { path: 'admin', meta: { name: 'Administrators', requiresAdmin: true }, component: () => import('@/views/manager/Admin.vue') },
       { path: 'staff', meta: { name: 'Staff management', requiresAdmin: true }, component: () => import('@/views/manager/Staff.vue') },

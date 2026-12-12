@@ -20,7 +20,7 @@
             <router-link to="/front/feedback">{{ t('Submit Feedback') }}</router-link>
             <router-link v-if="user.role === 'USER'" class="lrt-nav-feedback" to="/front/my-feedback">{{ t('My Feedback') }}</router-link>
             <el-dropdown class="lrt-nav-overflow" trigger="click" popper-class="lrt-menu-popper">
-              <button type="button" class="lrt-menu-trigger" :class="{ 'is-current': route.path === '/front/my-feedback' }" :aria-label="t('More')">
+              <button type="button" class="lrt-menu-trigger" :class="{ 'is-current': ['/front/my-feedback', '/front/events'].includes(route.path) }" :aria-label="t('More')">
                 <el-icon>
                   <MoreFilled />
                 </el-icon>
@@ -32,6 +32,7 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item class="lrt-overflow-construction" @click="router.push('/front/construction')">{{ t('Construction Updates') }}</el-dropdown-item>
+                  <el-dropdown-item @click="router.push('/front/events')">{{ t('Community events') }}</el-dropdown-item>
                   <el-dropdown-item class="lrt-overflow-feedback" @click="router.push('/front/feedback')">{{ t('Submit Feedback') }}</el-dropdown-item>
                   <el-dropdown-item v-if="user.role === 'USER'" @click="router.push('/front/my-feedback')">{{ t('My Feedback') }}</el-dropdown-item>
                   <el-dropdown-item v-if="['ADMIN','STAFF'].includes(user.role)" @click="router.push('/manager/home')">{{ t('Staff portal') }}</el-dropdown-item>

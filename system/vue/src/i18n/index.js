@@ -113,6 +113,12 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  'Invalid event details': 'Invalid event details',
+  'Invalid event date': 'Invalid event date',
+  'Invalid event status': 'Invalid event status',
+  'Invalid event search': 'Invalid event search',
+  'Event end must follow start': 'Event end must follow start',
+  'Event not found': 'Event not found',
   'Too many sign-in attempts. Try again later.': 'Too many sign-in attempts. Try again later.',
   'Incorrect username or password': 'Incorrect username or password',
   'Invalid username': 'Invalid username',

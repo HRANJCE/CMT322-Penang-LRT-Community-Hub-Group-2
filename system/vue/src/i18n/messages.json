@@ -2418,5 +2418,125 @@
     "en": "Original text (privacy protected): {text}",
     "zh": "原文（隐私保护）：{text}",
     "ms": "Teks asal (privasi dilindungi): {text}"
+  },
+  "Community events": {
+    "en": "Community events",
+    "zh": "社区活动",
+    "ms": "Acara komuniti"
+  },
+  "Event management": {
+    "en": "Event management",
+    "zh": "活动管理",
+    "ms": "Pengurusan acara"
+  },
+  "Browse published community events and their schedules.": {
+    "en": "Browse published community events and their schedules.",
+    "zh": "浏览已发布的社区活动及时间安排。",
+    "ms": "Lihat acara komuniti yang diterbitkan dan jadualnya."
+  },
+  "Event times use Malaysia time. Event content is shown as published.": {
+    "en": "Event times use Malaysia time. Event content is shown as published.",
+    "zh": "活动时间为马来西亚时间，活动内容按发布原文显示。",
+    "ms": "Masa acara mengikut waktu Malaysia. Kandungan acara dipaparkan seperti yang diterbitkan."
+  },
+  "Search event title or venue": {
+    "en": "Search event title or venue",
+    "zh": "搜索活动标题或地点",
+    "ms": "Cari tajuk atau lokasi acara"
+  },
+  "No matching events": {
+    "en": "No matching events",
+    "zh": "暂无符合条件的活动",
+    "ms": "Tiada acara yang sepadan"
+  },
+  "Unable to load events": {
+    "en": "Unable to load events",
+    "zh": "无法加载活动",
+    "ms": "Tidak dapat memuatkan acara"
+  },
+  "Add event": {
+    "en": "Add event",
+    "zh": "新增活动",
+    "ms": "Tambah acara"
+  },
+  "Edit event": {
+    "en": "Edit event",
+    "zh": "编辑活动",
+    "ms": "Sunting acara"
+  },
+  "Event draft": {
+    "en": "Event draft",
+    "zh": "草稿",
+    "ms": "Draf"
+  },
+  "Event published": {
+    "en": "Event published",
+    "zh": "已发布",
+    "ms": "Diterbitkan"
+  },
+  "Event cancelled": {
+    "en": "Event cancelled",
+    "zh": "已取消",
+    "ms": "Dibatalkan"
+  },
+  "Only published events are visible to the public.": {
+    "en": "Only published events are visible to the public.",
+    "zh": "只有已发布的活动对公众可见。",
+    "ms": "Hanya acara yang diterbitkan boleh dilihat oleh orang ramai."
+  },
+  "Complete event details": {
+    "en": "Complete event details",
+    "zh": "请完整填写活动信息",
+    "ms": "Lengkapkan maklumat acara"
+  },
+  "Event end must follow start": {
+    "en": "Event end must follow start",
+    "zh": "活动结束时间必须晚于开始时间",
+    "ms": "Masa tamat acara mesti selepas masa mula"
+  },
+  "Delete this event?": {
+    "en": "Delete this event?",
+    "zh": "确定删除此活动吗？",
+    "ms": "Padam acara ini?"
+  },
+  "Invalid event details": {
+    "en": "Invalid event details",
+    "zh": "活动信息无效",
+    "ms": "Maklumat acara tidak sah"
+  },
+  "Invalid event date": {
+    "en": "Invalid event date",
+    "zh": "活动时间格式无效",
+    "ms": "Format masa acara tidak sah"
+  },
+  "Invalid event status": {
+    "en": "Invalid event status",
+    "zh": "活动状态无效",
+    "ms": "Status acara tidak sah"
+  },
+  "Invalid event search": {
+    "en": "Invalid event search",
+    "zh": "活动查询条件无效",
+    "ms": "Kriteria carian acara tidak sah"
+  },
+  "Event not found": {
+    "en": "Event not found",
+    "zh": "活动不存在",
+    "ms": "Acara tidak ditemui"
+  },
+  "Event created": {
+    "en": "Event created",
+    "zh": "活动已创建",
+    "ms": "Acara dicipta"
+  },
+  "Event updated": {
+    "en": "Event updated",
+    "zh": "活动已更新",
+    "ms": "Acara dikemas kini"
+  },
+  "Event deleted": {
+    "en": "Event deleted",
+    "zh": "活动已删除",
+    "ms": "Acara dipadam"
   }
 }

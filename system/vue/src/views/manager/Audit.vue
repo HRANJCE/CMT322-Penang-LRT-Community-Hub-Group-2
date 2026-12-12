@@ -27,8 +27,8 @@ import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 import { t, enumLabel } from '@/i18n/index.js';
 
-const actions = { AVATAR_UPLOAD: 'Avatar uploaded', FEEDBACK_SUBMIT: 'Feedback submitted', FEEDBACK_REPLY: 'Feedback reply', FEEDBACK_STATUS: 'Feedback status updated', PROFILE_UPDATE: 'Profile updated', PASSWORD_CHANGE: 'Password changed', PASSWORD_RESET: 'Password reset', NOTICE_CREATE: 'Announcement created', NOTICE_UPDATE: 'Announcement updated', NOTICE_DELETE: 'Announcement deleted', ACCOUNT_CREATE: 'Account created', ACCOUNT_UPDATE: 'Account updated', ACCOUNT_DELETE: 'Account deleted', CONSTRUCTION_CREATE: 'Construction update created', CONSTRUCTION_UPDATE: 'Construction update updated', CONSTRUCTION_DELETE: 'Construction update deleted' };
-const types = { community_feedback: 'Community feedback', community_user: 'Community user', construction_update: 'Construction update', notice: 'Announcement', admin: 'Administrator account', account: 'Account' };
+const actions = { AVATAR_UPLOAD: 'Avatar uploaded', FEEDBACK_SUBMIT: 'Feedback submitted', FEEDBACK_REPLY: 'Feedback reply', FEEDBACK_STATUS: 'Feedback status updated', PROFILE_UPDATE: 'Profile updated', PASSWORD_CHANGE: 'Password changed', PASSWORD_RESET: 'Password reset', NOTICE_CREATE: 'Announcement created', NOTICE_UPDATE: 'Announcement updated', NOTICE_DELETE: 'Announcement deleted', ACCOUNT_CREATE: 'Account created', ACCOUNT_UPDATE: 'Account updated', ACCOUNT_DELETE: 'Account deleted', CONSTRUCTION_CREATE: 'Construction update created', CONSTRUCTION_UPDATE: 'Construction update updated', CONSTRUCTION_DELETE: 'Construction update deleted', EVENT_CREATE: 'Event created', EVENT_UPDATE: 'Event updated', EVENT_DELETE: 'Event deleted' };
+const types = { community_feedback: 'Community feedback', community_user: 'Community user', construction_update: 'Construction update', notice: 'Announcement', admin: 'Administrator account', account: 'Account', community_event: 'Community events' };
 
 function auditDetails(value) {
   const raw = String(value || '');
