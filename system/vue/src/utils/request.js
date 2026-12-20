@@ -17,10 +17,20 @@ request.interceptors.request.use(config => {
     config.headers.token = user.token;
   return config;
 });
-request.interceptors.response.use(response => {
+request.interceptors.response.use(async response => {
   let res = response.data;
-  if (response.config.responseType === 'blob')
-    return res;
+  if (response.config.responseType === 'blob') {
+    // Downloads may return the normal JSON error envelope.
+    if (!response.config.handleJsonBlob || !(res instanceof Blob)
+      || !res.type.toLowerCase().includes('application/json')) {
+      return res;
+    }
+    try {
+      res = JSON.parse(await res.text());
+    } catch {
+      return res;
+    }
+  }
   if (res && typeof res === 'object' && 'code' in res) {
     res.msg = apiMessage(res.msg, res.code);
     if (String(res.code) === '401' && response.config.url !== '/login') {

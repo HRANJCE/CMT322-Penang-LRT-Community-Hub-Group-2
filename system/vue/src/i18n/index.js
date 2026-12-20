@@ -113,6 +113,10 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  "Too many events to export. Narrow the filters.": "Too many events to export. Narrow the filters.",
+  "Invalid export format": "Invalid export format",
+  "Event text is too long for PDF export": "Event text is too long for PDF export",
+  "PDF font cannot display all report text. Use CSV or install a Unicode font.": "PDF font cannot display all report text. Use CSV or install a Unicode font.",
   "Invalid analytics date range": "Invalid analytics date range",
   "Event analytics data is incomplete": "Event analytics data is incomplete",
   "Event logistics database has not been initialized": "Event logistics database has not been initialized",

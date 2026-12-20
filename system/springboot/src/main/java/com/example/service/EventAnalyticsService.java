@@ -45,16 +45,45 @@ public class EventAnalyticsService {
         filters.put("limit", pageSize);
         filters.put("offset", (long) (pageNum - 1) * pageSize);
 
-        requireSchema();
-        Map<String, Object> summary = mapper.summary(filters);
-        requireCounts(summary, SUMMARY_FIELDS);
-        requireCounts(summary, COUNT_FIELDS);
+        Map<String, Object> summary = readSummary(filters);
         long total = ((Number) summary.get("totalEvents")).longValue();
         List<Map<String, Object>> rows = total == 0 ? List.of() : mapper.list(filters);
         for (Map<String, Object> row : rows) {
             requireCounts(row, COUNT_FIELDS);
         }
         return Map.of("summary", summary, "total", total, "list", rows);
+    }
+
+    public record ExportData(Map<String, Object> summary, List<Map<String, Object>> rows) {}
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public ExportData exportData(boolean admin, int viewerId, String keyword, String status,
+                                 String fromDate, String toDate, int maxRows) {
+        Map<String, Object> filters = filters(admin, viewerId, keyword, status, fromDate, toDate);
+        Map<String, Object> summary = readSummary(filters);
+        long total = ((Number) summary.get("totalEvents")).longValue();
+        if (total > maxRows) {
+            throw new CustomException("400", "Too many events to export. Narrow the filters.");
+        }
+
+        filters.put("limit", (int) total);
+        filters.put("offset", 0L);
+        List<Map<String, Object>> rows = total == 0 ? List.of() : mapper.list(filters);
+        if (rows.size() != total) {
+            throw new CustomException("500", "Event analytics data is incomplete");
+        }
+        for (Map<String, Object> row : rows) {
+            requireCounts(row, COUNT_FIELDS);
+        }
+        return new ExportData(summary, rows);
+    }
+
+    private Map<String, Object> readSummary(Map<String, Object> filters) {
+        requireSchema();
+        Map<String, Object> summary = mapper.summary(filters);
+        requireCounts(summary, SUMMARY_FIELDS);
+        requireCounts(summary, COUNT_FIELDS);
+        return summary;
     }
 
     private Map<String, Object> filters(boolean admin, int viewerId, String keyword, String status,

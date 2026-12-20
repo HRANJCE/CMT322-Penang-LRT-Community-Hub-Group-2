@@ -2978,5 +2978,45 @@
     "en": "Event analytics data is incomplete",
     "zh": "活动统计数据不完整，请检查数据库和后端版本",
     "ms": "Data analitik acara tidak lengkap. Semak pangkalan data dan versi pelayan."
+  },
+  "Export CSV": {
+    "en": "Export CSV",
+    "zh": "导出 CSV",
+    "ms": "Eksport CSV"
+  },
+  "Export PDF": {
+    "en": "Export PDF",
+    "zh": "导出 PDF",
+    "ms": "Eksport PDF"
+  },
+  "Analytics export scope": {
+    "en": "Exports include all events matching the applied filters, not just the current page. CSV up to 5000 events; PDF up to 500 events.",
+    "zh": "导出全部已筛选活动，不限当前页。CSV 最多 5000 项，PDF 最多 500 项。",
+    "ms": "Eksport semua acara yang sepadan dengan penapis, bukan halaman semasa sahaja. CSV sehingga 5000 acara, PDF sehingga 500 acara."
+  },
+  "Unable to export analytics": {
+    "en": "Unable to export analytics",
+    "zh": "无法导出活动统计",
+    "ms": "Statistik acara tidak dapat dieksport"
+  },
+  "Too many events to export. Narrow the filters.": {
+    "en": "Too many events to export. Narrow the filters.",
+    "zh": "待导出活动过多，请缩小筛选范围。",
+    "ms": "Terlalu banyak acara untuk dieksport. Kecilkan julat penapis."
+  },
+  "Invalid export format": {
+    "en": "Invalid export format",
+    "zh": "无效的导出格式",
+    "ms": "Format eksport tidak sah"
+  },
+  "Event text is too long for PDF export": {
+    "en": "Event text is too long for PDF export",
+    "zh": "活动文本过长，无法生成 PDF，请导出 CSV。",
+    "ms": "Teks acara terlalu panjang untuk PDF. Eksport CSV."
+  },
+  "PDF font cannot display all report text. Use CSV or install a Unicode font.": {
+    "en": "PDF font cannot display all report text. Use CSV or install a Unicode font.",
+    "zh": "PDF 字体无法显示部分文字，请导出 CSV 或安装 Unicode 字体。",
+    "ms": "Fon PDF tidak dapat memaparkan semua teks. Gunakan CSV atau pasang fon Unicode."
   }
 }

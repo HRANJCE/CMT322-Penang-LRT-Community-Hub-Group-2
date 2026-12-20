@@ -52,6 +52,13 @@
 
     <div v-if="summary" class="card u-dashboard-recent">
       <h3>{{ t('Event statistics') }}</h3>
+      <div class="u-mb-16">
+        <el-button type="primary" plain :disabled="loading || !!exporting"
+          :loading="exporting === 'csv'" @click="download('csv')">{{ t('Export CSV') }}</el-button>
+        <el-button type="primary" plain :disabled="loading || !!exporting"
+          :loading="exporting === 'pdf'" @click="download('pdf')">{{ t('Export PDF') }}</el-button>
+      </div>
+      <p class="u-muted-note">{{ t('Analytics export scope') }}</p>
       <el-table v-loading="loading" :data="items" stripe>
         <el-table-column prop="title" :label="t('Title')" min-width="150" />
         <el-table-column prop="venue" :label="t('Location')" min-width="130" />
@@ -84,7 +91,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ElMessage } from 'element-plus';
 import { t } from '@/i18n/index.js';
 import request from '@/utils/request.js';
 import { getSessionUser } from '@/utils/authSession.js';
@@ -101,11 +109,13 @@ const summary = ref(null);
 const items = ref([]);
 const loading = ref(false);
 const error = ref('');
+const exporting = ref('');
 const pageNum = ref(1);
 const total = ref(0);
 const pageSize = 10;
 let appliedFilters = {};
 let loadId = 0;
+let disposed = false;
 
 function percentage(value, total) {
   return total > 0 ? Math.min(100, Math.round(value / total * 100)) : 0;
@@ -158,6 +168,47 @@ async function load() {
   }
 }
 
+async function download(format) {
+  if (exporting.value || loading.value || !summary.value) return;
+  const token = getSessionUser().token;
+  exporting.value = format;
+  try {
+    const result = await request.get(`/lrt/events/analytics/export/${format}`, {
+      params: { ...appliedFilters },
+      responseType: 'blob',
+      handleJsonBlob: true,
+      timeout: 120000
+    });
+    if (disposed || token !== getSessionUser().token) return;
+
+    if (!(result instanceof Blob)) {
+      if (result?.code !== '401') {
+        ElMessage.error(result?.msg || t('Unable to export analytics'));
+      }
+      return;
+    }
+
+    const expected = format === 'csv' ? 'text/csv' : 'application/pdf';
+    if (!result.size || result.type.split(';')[0] !== expected) {
+      ElMessage.error(t('Unable to export analytics'));
+      return;
+    }
+
+    const url = URL.createObjectURL(result);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `event-analytics.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    // Network errors are displayed by the request interceptor.
+  } finally {
+    exporting.value = '';
+  }
+}
+
 function clearData() {
   summary.value = null;
   items.value = [];
@@ -165,5 +216,9 @@ function clearData() {
 }
 
 onMounted(search);
-useSmartRefresh(load, { intervalMs: 30000, enabled: () => !loading.value && !error.value });
+useSmartRefresh(load, { intervalMs: 30000, enabled: () => !loading.value && !error.value && !exporting.value });
+onBeforeUnmount(() => {
+  disposed = true;
+  loadId++;
+});
 </script>
