@@ -4,12 +4,15 @@ import com.example.exception.CustomException;
 import com.example.mapper.CommunityEventMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,35 +41,83 @@ public class CommunityEventService {
         if (pageNum < 1 || pageSize < 1 || pageSize > 50 || search.length() > 120) {
             throw new CustomException("400", "Invalid event search");
         }
+        requireRegistrationSchema();
         long total = mapper.count(status, search);
         long offset = (long) (pageNum - 1) * pageSize;
-        return Map.of("total", total, "list", mapper.list(status, search, pageSize, offset));
+        List<Map<String, Object>> rows = mapper.list(status, search, pageSize, offset);
+        for (Map<String, Object> row : rows) {
+            requireRegistrationFields(row);
+        }
+        return Map.of("total", total, "list", rows, "registrationVersion", 3);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public int add(Map<String, Object> body) {
         Map<String, Object> row = validate(body);
+        requireRegistrationSchema();
         mapper.create(row);
-        return ((Number) row.get("id")).intValue();
+        int id = ((Number) row.get("id")).intValue();
+        verifySavedRegistration(id, row);
+        return id;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void update(int id, Map<String, Object> body) {
         Map<String, Object> row = validate(body);
         requireEvent(id);
+        int active = mapper.activeCount(id);
+        if ((int) row.get("capacity") < active) {
+            throw new CustomException("409", "Capacity cannot be below current registrations");
+        }
+        if (active > 0 && "DRAFT".equals(row.get("status"))) {
+            throw new CustomException("409", "Cancel the event instead of returning it to draft");
+        }
         row.put("id", id);
         mapper.update(row);
+        verifySavedRegistration(id, row);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void delete(int id) {
         requireEvent(id);
+        if (mapper.registrationCount(id) > 0) {
+            throw new CustomException("409", "Events with registration records cannot be deleted");
+        }
         mapper.delete(id);
     }
 
-    private void requireEvent(int id) {
-        if (id <= 0 || mapper.lockById(id) == null) {
+    void requireEvent(int id) {
+        if (id <= 0) {
             throw new CustomException("404", "Event not found");
+        }
+        requireRegistrationSchema();
+        if (mapper.lockById(id) == null) {
+            throw new CustomException("404", "Event not found");
+        }
+    }
+
+    void requireRegistrationSchema() {
+        if (mapper.registrationSchemaColumnCount() != 8) {
+            throw new CustomException("503", "Event registration database has not been initialized");
+        }
+    }
+
+    private void verifySavedRegistration(int id, Map<String, Object> expected) {
+        // Read the stored settings before reporting a successful save.
+        Map<String, Object> saved = mapper.registrationDetails(id);
+        requireRegistrationFields(saved);
+        if (((Number) saved.get("capacity")).intValue() != (int) expected.get("capacity")
+                || !Objects.equals(saved.get("registrationDeadline"), expected.get("registrationDeadline"))) {
+            throw new CustomException("500", "Event registration settings were not saved");
+        }
+    }
+
+    static void requireRegistrationFields(Map<String, Object> row) {
+        if (row == null || !(row.get("capacity") instanceof Number capacity)
+                || !(row.get("registeredCount") instanceof Number)
+                || !(row.get("registrationOpen") instanceof Number)
+                || (capacity.intValue() > 0 && !(row.get("registrationDeadline") instanceof String))) {
+            throw new CustomException("500", "Event registration data is incomplete");
         }
     }
 
@@ -89,8 +140,32 @@ public class CommunityEventService {
         }
         row.put("startTime", start.format(DATE_FORMAT));
         row.put("endTime", end.format(DATE_FORMAT));
+        int capacity = capacity(body);
+        row.put("capacity", capacity);
+        if (capacity > 0) {
+            if (!(body.get("registrationDeadline") instanceof String deadlineText) || deadlineText.isBlank()) {
+                throw new CustomException("400", "Registration deadline must not follow event start");
+            }
+            LocalDateTime deadline = date(body, "registrationDeadline");
+            if (deadline.isAfter(start)) {
+                throw new CustomException("400", "Registration deadline must not follow event start");
+            }
+            row.put("registrationDeadline", deadline.format(DATE_FORMAT));
+        } else {
+            row.put("registrationDeadline", null);
+        }
         row.put("status", status);
         return row;
+    }
+
+    private int capacity(Map<String, Object> body) {
+        Object value = body.getOrDefault("capacity", 0);
+        if (!(value instanceof Number number)
+                || number.doubleValue() != number.intValue()
+                || number.intValue() < 0 || number.intValue() > 100000) {
+            throw new CustomException("400", "Invalid event capacity");
+        }
+        return number.intValue();
     }
 
     private String text(Map<String, Object> body, String key, int maxLength) {

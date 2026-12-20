@@ -2538,5 +2538,160 @@
     "en": "Event deleted",
     "zh": "活动已删除",
     "ms": "Acara dipadam"
+  },
+  "My registrations": {
+    "en": "My registrations",
+    "zh": "我的报名",
+    "ms": "Pendaftaran saya"
+  },
+  "Registration deadline": {
+    "en": "Registration deadline",
+    "zh": "报名截止时间",
+    "ms": "Tarikh tutup pendaftaran"
+  },
+  "Registered / capacity": {
+    "en": "Registered / capacity",
+    "zh": "已报名 / 人数上限",
+    "ms": "Berdaftar / Kapasiti"
+  },
+  "Register for event": {
+    "en": "Register for event",
+    "zh": "报名参加",
+    "ms": "Daftar untuk acara"
+  },
+  "Sign in to register": {
+    "en": "Sign in to register",
+    "zh": "登录后报名",
+    "ms": "Log masuk untuk mendaftar"
+  },
+  "Registration not enabled": {
+    "en": "Registration not enabled",
+    "zh": "未开放报名",
+    "ms": "Pendaftaran tidak diaktifkan"
+  },
+  "Event is full": {
+    "en": "Event is full",
+    "zh": "活动名额已满",
+    "ms": "Kapasiti acara penuh"
+  },
+  "Event registration is closed": {
+    "en": "Event registration is closed",
+    "zh": "活动报名已关闭",
+    "ms": "Pendaftaran acara ditutup"
+  },
+  "Registration cancelled": {
+    "en": "Registration cancelled",
+    "zh": "已取消报名",
+    "ms": "Pendaftaran dibatalkan"
+  },
+  "Registered for event": {
+    "en": "Registered for event",
+    "zh": "已报名",
+    "ms": "Berdaftar untuk acara"
+  },
+  "Registration time": {
+    "en": "Registration time",
+    "zh": "报名时间",
+    "ms": "Masa pendaftaran"
+  },
+  "Cancel registration": {
+    "en": "Cancel registration",
+    "zh": "取消报名",
+    "ms": "Batalkan pendaftaran"
+  },
+  "Cancel this registration?": {
+    "en": "Cancel this registration?",
+    "zh": "确定取消本次报名吗？",
+    "ms": "Batalkan pendaftaran ini?"
+  },
+  "Registration successful": {
+    "en": "Registration successful",
+    "zh": "报名成功",
+    "ms": "Pendaftaran berjaya"
+  },
+  "Unable to load registrations": {
+    "en": "Unable to load registrations",
+    "zh": "无法加载报名记录",
+    "ms": "Tidak dapat memuatkan pendaftaran"
+  },
+  "Registrations": {
+    "en": "Registrations",
+    "zh": "报名名单",
+    "ms": "Senarai pendaftaran"
+  },
+  "Event capacity": {
+    "en": "Event capacity",
+    "zh": "活动人数上限",
+    "ms": "Kapasiti acara"
+  },
+  "Set capacity to zero to disable registration.": {
+    "en": "Set capacity to zero to disable registration.",
+    "zh": "人数设为 0 则关闭报名。",
+    "ms": "Tetapkan kapasiti kepada sifar untuk menutup pendaftaran."
+  },
+  "Invalid event capacity": {
+    "en": "Invalid event capacity",
+    "zh": "活动人数上限无效",
+    "ms": "Kapasiti acara tidak sah"
+  },
+  "Registration deadline must not follow event start": {
+    "en": "Registration deadline must not follow event start",
+    "zh": "报名截止时间必须填写且不得晚于活动开始时间",
+    "ms": "Tarikh tutup mesti diisi dan tidak boleh selepas acara bermula"
+  },
+  "Cancellation time": {
+    "en": "Cancellation time",
+    "zh": "取消时间",
+    "ms": "Masa pembatalan"
+  },
+  "Capacity cannot be below current registrations": {
+    "en": "Capacity cannot be below current registrations",
+    "zh": "人数上限不能少于已报名人数",
+    "ms": "Kapasiti tidak boleh kurang daripada jumlah pendaftaran semasa"
+  },
+  "Cancel the event instead of returning it to draft": {
+    "en": "Cancel the event instead of returning it to draft",
+    "zh": "已有报名，请取消活动而不是退回草稿",
+    "ms": "Batalkan acara dan jangan kembalikan kepada draf"
+  },
+  "Events with registration records cannot be deleted": {
+    "en": "Events with registration records cannot be deleted",
+    "zh": "存在报名记录的活动不能删除",
+    "ms": "Acara yang mempunyai rekod pendaftaran tidak boleh dipadam"
+  },
+  "Already registered for this event": {
+    "en": "Already registered for this event",
+    "zh": "您已报名该活动",
+    "ms": "Anda sudah mendaftar untuk acara ini"
+  },
+  "Registration cancellation is closed": {
+    "en": "Registration cancellation is closed",
+    "zh": "活动已开始，无法取消报名",
+    "ms": "Acara sudah bermula, pembatalan ditutup"
+  },
+  "Active registration not found": {
+    "en": "Active registration not found",
+    "zh": "未找到有效报名记录",
+    "ms": "Pendaftaran aktif tidak ditemui"
+  },
+  "Event registration backend is out of date": {
+    "en": "Event registration backend is out of date",
+    "zh": "活动报名接口未更新，请重新构建并启动后端。",
+    "ms": "Antara muka pendaftaran acara belum dikemas kini. Bina semula dan mulakan pelayan belakang."
+  },
+  "Event registration data is incomplete": {
+    "en": "Event registration data is incomplete",
+    "zh": "活动报名数据不完整，请检查数据库及后端。",
+    "ms": "Data pendaftaran acara tidak lengkap. Semak pangkalan data dan pelayan belakang."
+  },
+  "Event registration settings were not saved": {
+    "en": "Event registration settings were not saved",
+    "zh": "报名人数或截止时间未成功保存。",
+    "ms": "Kapasiti atau tarikh tutup pendaftaran gagal disimpan."
+  },
+  "Event registration database has not been initialized": {
+    "en": "Event registration database is not ready. Run community_event_registration_migration.sql first.",
+    "zh": "活动报名数据库尚未初始化。请完整执行 community_event_registration_migration.sql。",
+    "ms": "Pangkalan data pendaftaran acara belum disediakan. Jalankan community_event_registration_migration.sql dahulu."
   }
 }

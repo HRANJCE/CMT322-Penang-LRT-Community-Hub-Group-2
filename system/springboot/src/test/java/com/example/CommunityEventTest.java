@@ -28,6 +28,7 @@ class CommunityEventTest {
     @BeforeEach
     void setUp() {
         mapper = mock(CommunityEventMapper.class);
+        when(mapper.registrationSchemaColumnCount()).thenReturn(8);
         events = new CommunityEventService();
         ReflectionTestUtils.setField(events, "mapper", mapper);
         controller = new CommunityEventController();
@@ -42,6 +43,10 @@ class CommunityEventTest {
                 "endTime", "2027-01-15 11:00:00", "status", "DRAFT"));
     }
 
+    private Map<String, Object> registrationFields() {
+        return Map.of("capacity", 0, "registeredCount", 0L, "registrationOpen", 0);
+    }
+
     private MockHttpServletRequest request(String role) {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute("authenticatedRole", role);
@@ -52,10 +57,13 @@ class CommunityEventTest {
     @Test
     void publicListOnlyRequestsPublishedEvents() {
         when(mapper.count("PUBLISHED", "Hall")).thenReturn(1L);
-        when(mapper.list("PUBLISHED", "Hall", 10, 10L)).thenReturn(List.of(Map.of("id", 3)));
+        Map<String, Object> row = new HashMap<>(registrationFields());
+        row.put("id", 3);
+        when(mapper.list("PUBLISHED", "Hall", 10, 10L)).thenReturn(List.of(row));
         Map<?, ?> result = (Map<?, ?>) controller.listPublic(" Hall ", 2, 10).getData();
         assertEquals(1L, result.get("total"));
-        assertEquals(List.of(Map.of("id", 3)), result.get("list"));
+        assertEquals(List.of(row), result.get("list"));
+        assertEquals(3, result.get("registrationVersion"));
         verify(mapper).list("PUBLISHED", "Hall", 10, 10L);
     }
 
@@ -91,6 +99,7 @@ class CommunityEventTest {
             row.put("id", 7);
             return 1;
         });
+        when(mapper.registrationDetails(7)).thenReturn(registrationFields());
         Map<String, Object> body = event();
         body.put("id", 99);
         body.put("createdBy", 99);
@@ -132,6 +141,7 @@ class CommunityEventTest {
     @Test
     void updateUsesPathIdAndRecordsAudit() {
         when(mapper.lockById(3)).thenReturn(3);
+        when(mapper.registrationDetails(3)).thenReturn(registrationFields());
         Map<String, Object> body = event();
         body.put("id", 9);
         body.put("status", "PUBLISHED");

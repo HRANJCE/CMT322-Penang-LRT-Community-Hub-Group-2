@@ -113,6 +113,20 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  'Event registration database has not been initialized': 'Event registration database has not been initialized',
+  'Event registration data is incomplete': 'Event registration data is incomplete',
+  'Event registration settings were not saved': 'Event registration settings were not saved',
+  'Invalid event capacity': 'Invalid event capacity',
+  'Registration deadline must not follow event start': 'Registration deadline must not follow event start',
+  'Capacity cannot be below current registrations': 'Capacity cannot be below current registrations',
+  'Cancel the event instead of returning it to draft': 'Cancel the event instead of returning it to draft',
+  'Events with registration records cannot be deleted': 'Events with registration records cannot be deleted',
+  'Already registered for this event': 'Already registered for this event',
+  'Event registration is closed': 'Event registration is closed',
+  'Event is full': 'Event is full',
+  'Registration cancellation is closed': 'Registration cancellation is closed',
+  'Active registration not found': 'Active registration not found',
+
   'Invalid event details': 'Invalid event details',
   'Invalid event date': 'Invalid event date',
   'Invalid event status': 'Invalid event status',

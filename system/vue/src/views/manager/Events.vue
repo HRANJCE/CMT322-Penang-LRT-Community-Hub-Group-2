@@ -10,7 +10,7 @@
       <el-button type="warning" plain @click="reset">{{ t('Reset') }}</el-button>
     </div>
     <div class="card u-mb-xs">
-      <el-button type="primary" plain @click="openForm()">{{ t('Add event') }}</el-button>
+      <el-button type="primary" plain :disabled="!registrationReady || loading" @click="openForm()">{{ t('Add event') }}</el-button>
       <el-alert v-if="error" :title="error" type="warning" :closable="false" />
     </div>
     <div class="card u-mb-xs">
@@ -26,9 +26,13 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="t('Actions')" width="150" fixed="right">
+        <el-table-column :label="t('Registered / capacity')" min-width="130">
+          <template #default="{ row }">{{ row.registeredCount }} / {{ row.capacity }}</template>
+        </el-table-column>
+        <el-table-column :label="t('Actions')" width="235" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" link @click="openForm(row)">{{ t('Edit') }}</el-button>
+            <el-button type="primary" link @click="openRoster(row)">{{ t('Registrations') }}</el-button>
             <el-button type="danger" link :disabled="saving" @click="remove(row)">{{ t('Delete') }}</el-button>
           </template>
         </el-table-column>
@@ -57,6 +61,14 @@
         <el-form-item :label="t('End time')" required>
           <el-date-picker v-model="form.endTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" />
         </el-form-item>
+        <el-form-item :label="t('Event capacity')" required>
+          <el-input-number v-model="form.capacity" :min="0" :max="100000" :precision="0" />
+          <p class="u-muted-note">{{ t('Set capacity to zero to disable registration.') }}</p>
+        </el-form-item>
+        <el-form-item v-if="form.capacity > 0" :label="t('Registration deadline')" required>
+          <el-date-picker v-model="form.registrationDeadline" type="datetime"
+            format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" />
+        </el-form-item>
         <el-form-item :label="t('Status')" required>
           <el-select v-model="form.status">
             <el-option v-for="value in statuses" :key="value" :label="statusLabel(value)" :value="value" />
@@ -69,6 +81,25 @@
         <el-button type="primary" :loading="saving" @click="save">{{ t('Save') }}</el-button>
       </template>
     </el-dialog>
+    <el-dialog v-model="rosterVisible" :title="t('Registrations') + ' · ' + rosterEvent?.title" width="min(960px,94vw)">
+      <p>{{ t('Registered / capacity') }}: {{ rosterEvent?.registeredCount }} / {{ rosterEvent?.capacity }}</p>
+      <el-alert v-if="rosterError" :title="rosterError" type="warning" :closable="false" />
+      <el-table v-loading="rosterLoading" :data="rosterItems" stripe>
+        <el-table-column prop="username" :label="t('Username')" min-width="130" />
+        <el-table-column prop="name" :label="t('Name')" min-width="130" />
+        <el-table-column :label="t('Status')" min-width="145">
+          <template #default="{ row }">
+            <el-tag :type="row.registrationStatus === 'REGISTERED' ? 'success' : 'info'">
+              {{ t(row.registrationStatus === 'REGISTERED' ? 'Registered for event' : 'Registration cancelled') }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="registeredAt" :label="t('Registration time')" min-width="165" />
+        <el-table-column prop="cancelledAt" :label="t('Cancellation time')" min-width="165" />
+      </el-table>
+      <el-pagination v-if="rosterTotal > pageSize" v-model:current-page="rosterPage" :page-size="pageSize"
+        :total="rosterTotal" layout="prev, pager, next" @current-change="loadRoster" />
+    </el-dialog>
   </div>
 </template>
 
@@ -77,6 +108,7 @@ import { ref, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { t } from '@/i18n/index.js';
 import request from '@/utils/request.js';
+import { hasRegistrationData, hasRegistrationVersion } from '@/utils/eventRegistration.js';
 
 const statuses = ['DRAFT', 'PUBLISHED', 'CANCELLED'];
 const statusKeys = { DRAFT: 'Event draft', PUBLISHED: 'Event published', CANCELLED: 'Event cancelled' };
@@ -89,21 +121,71 @@ const pageSize = 10;
 const total = ref(0);
 const loading = ref(false);
 const saving = ref(false);
+const registrationReady = ref(false);
 const error = ref('');
 const formVisible = ref(false);
 const form = ref({});
 let loadId = 0;
+const rosterVisible = ref(false);
+const rosterLoading = ref(false);
+const rosterEvent = ref(null);
+const rosterItems = ref([]);
+const rosterError = ref('');
+const rosterPage = ref(1);
+const rosterTotal = ref(0);
+let rosterLoadId = 0;
+
+function openRoster(row) {
+  rosterEvent.value = row;
+  rosterPage.value = 1;
+  rosterVisible.value = true;
+  void loadRoster();
+}
+
+async function loadRoster() {
+  const id = ++rosterLoadId;
+  rosterLoading.value = true;
+  rosterItems.value = [];
+  rosterError.value = '';
+  try {
+    const res = await request.get(`/lrt/events/admin/registrations/${rosterEvent.value.id}`, {
+      params: { pageNum: rosterPage.value, pageSize }
+    });
+    if (id !== rosterLoadId) return;
+    if (res.code === '200') {
+      rosterItems.value = res.data.list;
+      rosterTotal.value = res.data.total;
+    } else {
+      rosterTotal.value = 0;
+      rosterError.value = res.msg;
+    }
+  } catch {
+    if (id !== rosterLoadId) return;
+    rosterTotal.value = 0;
+    rosterError.value = t('Unable to load registrations');
+  } finally {
+    if (id === rosterLoadId) rosterLoading.value = false;
+  }
+}
 
 async function load() {
   const id = ++loadId;
   loading.value = true;
+  registrationReady.value = false;
   error.value = '';
   try {
     const res = await request.get('/lrt/events/admin/list', {
       params: { status: status.value || '', keyword: keyword.value.trim(), pageNum: pageNum.value, pageSize }
     });
     if (id !== loadId) return;
+    if (res.code === '200' && !hasRegistrationData(res.data)) {
+      items.value = [];
+      total.value = 0;
+      error.value = t('Event registration backend is out of date');
+      return;
+    }
     if (res.code === '200') {
+      registrationReady.value = true;
       items.value = res.data.list;
       total.value = res.data.total;
       const lastPage = Math.max(1, Math.ceil(total.value / pageSize));
@@ -138,14 +220,15 @@ function reset() {
 }
 
 function openForm(row) {
-  if (saving.value) return;
-  form.value = row ? { ...row } : { title: '', venue: '', description: '', startTime: '', endTime: '', status: 'DRAFT' };
+  if (saving.value || !registrationReady.value) return;
+  form.value = row ? { ...row } : { title: '', venue: '', description: '', startTime: '', endTime: '', capacity: 0, registrationDeadline: '', status: 'DRAFT' };
   formVisible.value = true;
 }
 
 async function save() {
-  if (saving.value) return;
-  const body = { ...form.value };
+  if (saving.value || !registrationReady.value) return;
+  const { id, title, venue, description, startTime, endTime, status, capacity, registrationDeadline } = form.value;
+  const body = { title, venue, description, startTime, endTime, status, capacity, registrationDeadline };
   if (!body.title.trim() || !body.venue.trim() || !body.description.trim() || !body.startTime || !body.endTime) {
     ElMessage.warning(t('Complete event details'));
     return;
@@ -154,12 +237,27 @@ async function save() {
     ElMessage.warning(t('Event end must follow start'));
     return;
   }
+  if (!Number.isInteger(body.capacity) || body.capacity < 0 || body.capacity > 100000) {
+    ElMessage.warning(t('Invalid event capacity'));
+    return;
+  }
+  if (body.capacity > 0 && (!body.registrationDeadline || body.registrationDeadline > body.startTime)) {
+    ElMessage.warning(t('Registration deadline must not follow event start'));
+    return;
+  }
   saving.value = true;
   try {
-    const res = body.id ? await request.put(`/lrt/events/admin/update/${body.id}`, body)
+    const res = id ? await request.put(`/lrt/events/admin/update/${id}`, body)
       : await request.post('/lrt/events/admin/add', body);
     if (res.code !== '200') {
       ElMessage.error(res.msg);
+      return;
+    }
+    if (!hasRegistrationVersion(res.data)) {
+      ElMessage.error(t('Event registration backend is out of date'));
+      registrationReady.value = false;
+      formVisible.value = false;
+      await load();
       return;
     }
     ElMessage.success(t('Saved successfully'));

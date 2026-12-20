@@ -6,6 +6,7 @@ import com.example.service.CommunityEventService;
 import com.example.service.Phase5Service;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,26 +40,26 @@ public class CommunityEventController {
     }
 
     @PostMapping("/admin/add")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result add(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         requireAdmin(request);
         int id = events.add(body);
         phase5.audit(request, "EVENT_CREATE", "community_event", id, null);
-        return Result.success();
+        return Result.success(Map.of("id", id, "registrationVersion", 3));
     }
 
     @PutMapping("/admin/update/{id}")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result update(@PathVariable int id, @RequestBody Map<String, Object> body,
                          HttpServletRequest request) {
         requireAdmin(request);
         events.update(id, body);
         phase5.audit(request, "EVENT_UPDATE", "community_event", id, null);
-        return Result.success();
+        return Result.success(Map.of("id", id, "registrationVersion", 3));
     }
 
     @DeleteMapping("/admin/delete/{id}")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Result delete(@PathVariable int id, HttpServletRequest request) {
         requireAdmin(request);
         events.delete(id);
