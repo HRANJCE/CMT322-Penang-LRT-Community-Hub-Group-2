@@ -28,6 +28,13 @@ public interface StaffMapper {
             + "AND status NOT IN ('RESOLVED','CLOSED')")
     int activeCaseCount(@Param("id") int id);
 
+    @Select("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
+            + "AND table_name='community_event_committee'")
+    int committeeTableCount();
+
+    @Select("SELECT COUNT(*) FROM community_event_committee WHERE staff_id=#{id}")
+    int committeeAssignmentCount(@Param("id") int id);
+
     @Delete("DELETE FROM `staff` WHERE id=#{id} AND role=#{role}")
     int deleteByIdAndRole(@Param("id") int id, @Param("role") String role);
 

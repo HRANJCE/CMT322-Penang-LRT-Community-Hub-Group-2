@@ -142,6 +142,10 @@ public class StaffService {
         if (id != null && staffMapper.activeCaseCount(id) > 0) {
             throw new CustomException("400", "Reassign this staff member's active cases before deletion");
         }
+        if (id != null && staffMapper.committeeTableCount() > 0
+                && staffMapper.committeeAssignmentCount(id) > 0) {
+            throw new CustomException("409", "Remove this staff member from event committees before deletion");
+        }
         if (id == null || staffMapper.deleteByIdAndRole(id, role) != 1) {
             throw new CustomException("404", "Account not found in this account group");
         }

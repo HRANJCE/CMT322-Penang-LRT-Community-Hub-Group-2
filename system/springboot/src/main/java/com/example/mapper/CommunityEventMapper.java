@@ -69,6 +69,13 @@ public interface CommunityEventMapper {
     @Select("SELECT COUNT(*) FROM community_event_registration WHERE event_id=#{id}")
     int registrationCount(@Param("id") int id);
 
+    @Select("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
+            + "AND table_name='community_event_committee'")
+    int committeeTableCount();
+
+    @Select("SELECT COUNT(*) FROM community_event_committee WHERE event_id=#{id}")
+    int committeeMemberCount(@Param("id") int id);
+
     @Delete("DELETE FROM community_event WHERE id=#{id}")
     int delete(@Param("id") int id);
 }

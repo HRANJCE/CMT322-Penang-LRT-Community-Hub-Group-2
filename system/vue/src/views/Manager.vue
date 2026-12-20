@@ -73,6 +73,12 @@
             </el-icon>
             <span class="manager-menu-label">{{ t('Event management') }}</span>
           </el-menu-item>
+          <el-menu-item index="/manager/event-logistics">
+            <el-icon>
+              <Tickets />
+            </el-icon>
+            <span class="manager-menu-label">{{ t('Event logistics') }}</span>
+          </el-menu-item>
           <el-menu-item v-if="isAdmin" index="/manager/notice">
             <el-icon>
               <Bell />
@@ -120,7 +126,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, Lock, Document, Calendar } from '@element-plus/icons-vue';
+import { ArrowDown, HomeFilled, Guide, ChatLineSquare, Bell, UserFilled, User, Lock, Document, Calendar, Tickets } from '@element-plus/icons-vue';
 import { t, displayName } from '@/i18n/index.js';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import NotificationCenter from '@/components/NotificationCenter.vue';

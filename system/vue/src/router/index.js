@@ -20,6 +20,7 @@ const routes = [
       { path: 'feedback', meta: { name: 'Community Feedback' }, component: () => import('@/views/manager/Feedback.vue') },
       { path: 'construction', meta: { name: 'Construction Updates', requiresAdmin: true }, component: () => import('@/views/manager/Construction.vue') },
       { path: 'events', meta: { name: 'Event management', requiresAdmin: true }, component: () => import('@/views/manager/Events.vue') },
+      { path: 'event-logistics', meta: { name: 'Event logistics' }, component: () => import('@/views/manager/EventLogistics.vue') },
       { path: 'notice', meta: { name: 'Announcements', requiresAdmin: true }, component: () => import('@/views/manager/Notice.vue') },
       { path: 'admin', meta: { name: 'Administrators', requiresAdmin: true }, component: () => import('@/views/manager/Admin.vue') },
       { path: 'staff', meta: { name: 'Staff management', requiresAdmin: true }, component: () => import('@/views/manager/Staff.vue') },

@@ -113,6 +113,22 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  "Event logistics database has not been initialized": "Event logistics database has not been initialized",
+  "Invalid committee or task details": "Invalid committee or task details",
+  "Select a valid staff member": "Select a valid staff member",
+  "Staff member already belongs to this committee": "Staff member already belongs to this committee",
+  "Select a committee member for this event": "Select a committee member for this event",
+  "Reassign or remove this member's tasks first": "Reassign or remove this member's tasks first",
+  "Event committee access required": "Event committee access required",
+  "Invalid task status": "Invalid task status",
+  "Invalid task category": "Invalid task category",
+  "Invalid task due time": "Invalid task due time",
+  "Event task not found": "Event task not found",
+  "Only the assigned staff member can update this task": "Only the assigned staff member can update this task",
+  "Staff access required": "Staff access required",
+  "Remove event committee members before deleting the event": "Remove event committee members before deleting the event",
+  "Remove this staff member from event committees before deletion": "Remove this staff member from event committees before deletion",
+
   'Event registration database has not been initialized': 'Event registration database has not been initialized',
   'Event registration data is incomplete': 'Event registration data is incomplete',
   'Event registration settings were not saved': 'Event registration settings were not saved',

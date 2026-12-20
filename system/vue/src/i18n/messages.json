@@ -2693,5 +2693,215 @@
     "en": "Event registration database is not ready. Run community_event_registration_migration.sql first.",
     "zh": "活动报名数据库尚未初始化。请完整执行 community_event_registration_migration.sql。",
     "ms": "Pangkalan data pendaftaran acara belum disediakan. Jalankan community_event_registration_migration.sql dahulu."
+  },
+  "Event logistics": {
+    "en": "Event logistics",
+    "zh": "活动后勤管理",
+    "ms": "Logistik acara"
+  },
+  "Open logistics board": {
+    "en": "Open logistics board",
+    "zh": "查看后勤看板",
+    "ms": "Buka papan logistik"
+  },
+  "Event committee": {
+    "en": "Event committee",
+    "zh": "活动委员会",
+    "ms": "Jawatankuasa acara"
+  },
+  "Committee responsibility": {
+    "en": "Committee responsibility",
+    "zh": "委员会职责",
+    "ms": "Tanggungjawab jawatankuasa"
+  },
+  "Staff member": {
+    "en": "Staff member",
+    "zh": "工作人员",
+    "ms": "Ahli kakitangan"
+  },
+  "Add committee member": {
+    "en": "Add committee member",
+    "zh": "添加委员会成员",
+    "ms": "Tambah ahli jawatankuasa"
+  },
+  "Edit committee member": {
+    "en": "Edit committee member",
+    "zh": "编辑委员会成员",
+    "ms": "Edit ahli jawatankuasa"
+  },
+  "Remove": {
+    "en": "Remove",
+    "zh": "移除",
+    "ms": "Alih keluar"
+  },
+  "Remove this committee member?": {
+    "en": "Remove this committee member?",
+    "zh": "确定移除此委员会成员？",
+    "ms": "Alih keluar ahli jawatankuasa ini?"
+  },
+  "Logistics tasks": {
+    "en": "Logistics tasks",
+    "zh": "后勤任务",
+    "ms": "Tugasan logistik"
+  },
+  "My event tasks": {
+    "en": "My event tasks",
+    "zh": "我的活动任务",
+    "ms": "Tugasan acara saya"
+  },
+  "Add logistics task": {
+    "en": "Add logistics task",
+    "zh": "新增后勤任务",
+    "ms": "Tambah tugasan logistik"
+  },
+  "Edit logistics task": {
+    "en": "Edit logistics task",
+    "zh": "编辑后勤任务",
+    "ms": "Edit tugasan logistik"
+  },
+  "Delete this logistics task?": {
+    "en": "Delete this logistics task?",
+    "zh": "确定删除此后勤任务？",
+    "ms": "Padam tugasan logistik ini?"
+  },
+  "Task due time": {
+    "en": "Task due time",
+    "zh": "任务截止时间",
+    "ms": "Masa akhir tugasan"
+  },
+  "Task pending": {
+    "en": "Task pending",
+    "zh": "待处理",
+    "ms": "Belum dimulakan"
+  },
+  "Task in progress": {
+    "en": "Task in progress",
+    "zh": "进行中",
+    "ms": "Sedang dijalankan"
+  },
+  "Task completed": {
+    "en": "Task completed",
+    "zh": "已完成",
+    "ms": "Selesai"
+  },
+  "Task venue": {
+    "en": "Task venue",
+    "zh": "场地安排",
+    "ms": "Pengurusan tempat"
+  },
+  "Task equipment": {
+    "en": "Task equipment",
+    "zh": "设备物资",
+    "ms": "Peralatan dan bekalan"
+  },
+  "Task communication": {
+    "en": "Task communication",
+    "zh": "沟通协调",
+    "ms": "Komunikasi dan penyelarasan"
+  },
+  "Task safety": {
+    "en": "Task safety",
+    "zh": "安全保障",
+    "ms": "Keselamatan"
+  },
+  "Task transport": {
+    "en": "Task transport",
+    "zh": "交通运输",
+    "ms": "Pengangkutan"
+  },
+  "Task other": {
+    "en": "Task other",
+    "zh": "其他",
+    "ms": "Lain-lain"
+  },
+  "Add a committee member before assigning tasks.": {
+    "en": "Add a committee member before assigning tasks.",
+    "zh": "请先添加委员会成员，再分配任务。",
+    "ms": "Tambah ahli jawatankuasa sebelum mengagihkan tugasan."
+  },
+  "Unable to load event logistics": {
+    "en": "Unable to load event logistics",
+    "zh": "无法加载活动后勤数据",
+    "ms": "Tidak dapat memuatkan logistik acara"
+  },
+  "Event logistics database has not been initialized": {
+    "en": "Event logistics database has not been initialized",
+    "zh": "活动后勤数据库尚未初始化，请完整执行 community_event_logistics_migration.sql。",
+    "ms": "Pangkalan data logistik acara belum tersedia. Jalankan community_event_logistics_migration.sql dahulu."
+  },
+  "Invalid committee or task details": {
+    "en": "Invalid committee or task details",
+    "zh": "请填写有效的委员会成员或任务信息",
+    "ms": "Isi maklumat ahli atau tugasan yang sah"
+  },
+  "Select a valid staff member": {
+    "en": "Select a valid staff member",
+    "zh": "请选择有效的工作人员",
+    "ms": "Pilih ahli kakitangan yang sah"
+  },
+  "Staff member already belongs to this committee": {
+    "en": "Staff member already belongs to this committee",
+    "zh": "该工作人员已加入此委员会",
+    "ms": "Kakitangan ini sudah menjadi ahli jawatankuasa"
+  },
+  "Select a committee member for this event": {
+    "en": "Select a committee member for this event",
+    "zh": "请选择本活动的委员会成员",
+    "ms": "Pilih ahli jawatankuasa untuk acara ini"
+  },
+  "Reassign or remove this member's tasks first": {
+    "en": "Reassign or remove this member's tasks first",
+    "zh": "请先重新分配或删除该成员的任务",
+    "ms": "Agihkan semula atau padam tugasan ahli ini dahulu"
+  },
+  "Event committee access required": {
+    "en": "Event committee access required",
+    "zh": "您不是该活动的委员会成员",
+    "ms": "Anda bukan ahli jawatankuasa acara ini"
+  },
+  "Invalid task status": {
+    "en": "Invalid task status",
+    "zh": "任务状态无效",
+    "ms": "Status tugasan tidak sah"
+  },
+  "Invalid task category": {
+    "en": "Invalid task category",
+    "zh": "任务类别无效",
+    "ms": "Kategori tugasan tidak sah"
+  },
+  "Invalid task due time": {
+    "en": "Invalid task due time",
+    "zh": "任务截止时间无效",
+    "ms": "Masa akhir tugasan tidak sah"
+  },
+  "Event task not found": {
+    "en": "Event task not found",
+    "zh": "活动任务不存在",
+    "ms": "Tugasan acara tidak ditemui"
+  },
+  "Only the assigned staff member can update this task": {
+    "en": "Only the assigned staff member can update this task",
+    "zh": "只有任务负责人可以更新进度",
+    "ms": "Hanya kakitangan yang ditugaskan boleh mengemas kini tugasan ini"
+  },
+  "Staff access required": {
+    "en": "Staff access required",
+    "zh": "需要工作人员权限",
+    "ms": "Akses kakitangan diperlukan"
+  },
+  "Remove event committee members before deleting the event": {
+    "en": "Remove event committee members before deleting the event",
+    "zh": "删除活动前请先移除委员会成员",
+    "ms": "Alih keluar ahli jawatankuasa sebelum memadam acara"
+  },
+  "Remove this staff member from event committees before deletion": {
+    "en": "Remove this staff member from event committees before deletion",
+    "zh": "删除账号前请先将该工作人员从活动委员会移除",
+    "ms": "Alih keluar kakitangan ini daripada jawatankuasa acara sebelum memadam akaun"
+  },
+  "Task times use Malaysia time.": {
+    "en": "Task times use Malaysia time.",
+    "zh": "任务时间使用马来西亚当地时间。",
+    "ms": "Masa tugasan menggunakan waktu Malaysia."
   }
 }

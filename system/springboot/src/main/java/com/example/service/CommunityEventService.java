@@ -83,6 +83,9 @@ public class CommunityEventService {
         if (mapper.registrationCount(id) > 0) {
             throw new CustomException("409", "Events with registration records cannot be deleted");
         }
+        if (mapper.committeeTableCount() > 0 && mapper.committeeMemberCount(id) > 0) {
+            throw new CustomException("409", "Remove event committee members before deleting the event");
+        }
         mapper.delete(id);
     }
 

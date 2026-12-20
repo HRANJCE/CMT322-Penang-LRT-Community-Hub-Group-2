@@ -84,7 +84,8 @@ public class JWTInterceptor implements HandlerInterceptor {
                     path.startsWith("/lrt/events/admin/") ||
                     (path.startsWith("/notice/") && !"GET".equalsIgnoreCase(method)) ||
                     path.equals("/files/upload");
-            boolean teamRoute = path.startsWith("/lrt/feedback/admin/");
+            boolean teamRoute = path.startsWith("/lrt/feedback/admin/")
+                    || path.startsWith("/lrt/events/logistics/");
             if (adminOnly && !"ADMIN".equals(role)) {
                 throw new CustomException("403", "Administrator permission required");
             }
