@@ -2903,5 +2903,80 @@
     "en": "Task times use Malaysia time.",
     "zh": "任务时间使用马来西亚当地时间。",
     "ms": "Masa tugasan menggunakan waktu Malaysia."
+  },
+  "Event analytics": {
+    "en": "Event analytics",
+    "zh": "活动数据统计",
+    "ms": "Analitik acara"
+  },
+  "Analytics staff scope": {
+    "en": "Only your assigned events are shown; committee and task totals cover your own assignments.",
+    "zh": "仅显示您参与的活动；委员会和任务统计仅包含您自己的分配。",
+    "ms": "Hanya acara yang anda sertai dipaparkan; statistik jawatankuasa dan tugasan terhad kepada penugasan anda."
+  },
+  "Analytics registration scope": {
+    "en": "Filtered events use Malaysia start dates. Registration records are not attendance; records for cancelled events are counted by their registration status.",
+    "zh": "统计范围为筛选后的活动（按马来西亚当地开始日期）。报名记录不代表实际签到；已取消活动的报名记录仍计入相应报名状态。",
+    "ms": "Statistik meliputi acara yang ditapis mengikut tarikh mula waktu Malaysia. Pendaftaran bukan rekod kehadiran; rekod acara yang dibatalkan kekal dikira mengikut status pendaftaran."
+  },
+  "All event statuses": {
+    "en": "All event statuses",
+    "zh": "全部活动状态",
+    "ms": "Semua status acara"
+  },
+  "Event start date": {
+    "en": "Event start date",
+    "zh": "活动开始日期",
+    "ms": "Tarikh mula acara"
+  },
+  "Start date": {
+    "en": "Start date",
+    "zh": "起始日期",
+    "ms": "Tarikh awal"
+  },
+  "End date": {
+    "en": "End date",
+    "zh": "截止日期",
+    "ms": "Tarikh akhir"
+  },
+  "Total events": {
+    "en": "Total events",
+    "zh": "活动总数",
+    "ms": "Jumlah acara"
+  },
+  "Cancelled registrations": {
+    "en": "Cancelled registrations",
+    "zh": "已取消报名数",
+    "ms": "Pendaftaran dibatalkan"
+  },
+  "Committee assignments": {
+    "en": "Committee assignments",
+    "zh": "委员会分配数",
+    "ms": "Bilangan penugasan jawatankuasa"
+  },
+  "Event statistics": {
+    "en": "Event statistics",
+    "zh": "活动统计明细",
+    "ms": "Butiran statistik acara"
+  },
+  "Task completion": {
+    "en": "Task completion",
+    "zh": "任务完成数 / 总数",
+    "ms": "Tugasan selesai / jumlah"
+  },
+  "Unable to load event analytics": {
+    "en": "Unable to load event analytics",
+    "zh": "无法加载活动统计数据",
+    "ms": "Statistik acara tidak dapat dimuatkan"
+  },
+  "Invalid analytics date range": {
+    "en": "Invalid analytics date range",
+    "zh": "活动统计日期范围无效",
+    "ms": "Julat tarikh analitik acara tidak sah"
+  },
+  "Event analytics data is incomplete": {
+    "en": "Event analytics data is incomplete",
+    "zh": "活动统计数据不完整，请检查数据库和后端版本",
+    "ms": "Data analitik acara tidak lengkap. Semak pangkalan data dan versi pelayan."
   }
 }

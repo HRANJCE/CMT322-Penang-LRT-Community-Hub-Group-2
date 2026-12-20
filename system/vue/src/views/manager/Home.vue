@@ -21,6 +21,7 @@
         <span>{{t('Awaiting resolution')}}</span>
       </div>
     </div>
+    <EventAnalytics v-if="user.role === 'ADMIN' || user.role === 'STAFF'" />
     <div class="card u-dashboard-recent">
       <h3>{{t('Recent construction updates')}}</h3>
       <el-table :data="construction.slice(0,5)">
@@ -40,6 +41,7 @@
 <script setup>
 import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
 import { ref, onMounted, watch } from 'vue';
+import EventAnalytics from '@/components/EventAnalytics.vue';
 import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 import { autoTranslateRows } from '@/utils/autoTranslate.js';

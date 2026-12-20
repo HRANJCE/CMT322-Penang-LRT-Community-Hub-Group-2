@@ -113,6 +113,8 @@ export function content(row, field) {
   return pendingText(row, loc);
 }
 const apiMessages = {
+  "Invalid analytics date range": "Invalid analytics date range",
+  "Event analytics data is incomplete": "Event analytics data is incomplete",
   "Event logistics database has not been initialized": "Event logistics database has not been initialized",
   "Invalid committee or task details": "Invalid committee or task details",
   "Select a valid staff member": "Select a valid staff member",
