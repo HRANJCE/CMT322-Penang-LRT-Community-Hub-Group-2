@@ -76,6 +76,29 @@ class IndexTranslateServiceTest {
     }
 
     @Test
+    void numericOfficialFieldsSkipCacheAndNetwork() {
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        var service = create(mapper, "http://127.0.0.1:1/not-running");
+        var numbers = Map.of("1_title", "888888888888888", "1_content", "34567",
+                "2_title", "000123", "2_content", "１２３４５");
+        assertTrue(service.translateOfficial(numbers, "zh").isEmpty());
+        assertTrue(service.translateOfficial(numbers, "ms").isEmpty());
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void mixedOfficialFieldsStillTranslateText() {
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        when(mapper.find(anyString(), eq("en"), eq("ms"))).thenReturn("Berita baik!");
+        var service = create(mapper, "http://127.0.0.1:1/not-running");
+        var result = service.translateOfficial(Map.of("1_title", "Good news!",
+                "1_content", "76545678", "2_title", "34567"), "ms");
+        assertEquals(Map.of("1_title", "Berita baik!"), result);
+        verify(mapper, times(1)).find(anyString(), eq("en"), eq("ms"));
+        verify(mapper, never()).save(anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
     void upstreamFailureLeavesEmptyTranslationRatherThanLeakingEnglish() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/v1/chat/completions", (exchange) -> {

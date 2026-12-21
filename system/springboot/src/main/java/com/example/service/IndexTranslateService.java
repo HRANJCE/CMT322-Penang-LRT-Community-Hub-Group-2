@@ -70,6 +70,10 @@ public class IndexTranslateService {
         Map<String, String> hashes = new HashMap<>();
         for (var e : fields.entrySet()) {
             String sourceText = e.getValue();
+            // Skip numeric-only official fields without calling the cache or external API.
+            if (official && sourceText != null && sourceText.strip().matches("[0-9\uFF10-\uFF19]+")) {
+                continue;
+            }
             boolean safe = official ? TranslationPrivacy.canTranslateOfficialText(sourceText)
                     : TranslationPrivacy.canTranslatePublicText(sourceText);
             if (!safe || sourceText.length() > MAX_TEXT) {

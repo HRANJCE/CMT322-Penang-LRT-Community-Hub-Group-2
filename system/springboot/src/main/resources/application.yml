@@ -1,14 +1,15 @@
 server:
-  port: 9095
+  port: "${LRT_SERVER_PORT:${lrt.server.port:9095}}"
 
 spring:
   config:
-    import: "optional:file:${user.home}/.lrt-community-hub/database.properties"
+    # Each computer keeps its own database credentials outside the project.
+    import: "optional:file:${LRT_DB_CONFIG_FILE:${user.home}/.lrt-community-hub/database.properties}"
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: "${LRT_DB_USERNAME:${lrt.db.username:root}}"
     password: "${LRT_DB_PASSWORD:${lrt.db.password:}}"
-    url: jdbc:mysql://localhost:3306/project322?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2b8&allowPublicKeyRetrieval=true
+    url: "${LRT_DB_URL:${lrt.db.url}}"
 
 mybatis:
   configuration:
@@ -20,8 +21,18 @@ logging:
   level:
     com.example.mapper: INFO
 
-fileBaseUrl: http://localhost:${server.port}
+# Local development keeps the original URL. Override it when using another host.
+fileBaseUrl: "${LRT_FILE_BASE_URL:${lrt.file.base-url:http://localhost:${server.port}}}"
 
 lrt:
+  db:
+    host: localhost
+    port: 3306
+    name: project322
+    # Keep the existing local development connection options.
+    url: "jdbc:mysql://${LRT_DB_HOST:${lrt.db.host}}:${LRT_DB_PORT:${lrt.db.port}}/${LRT_DB_NAME:${lrt.db.name}}?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2b8&allowPublicKeyRetrieval=true"
   cors:
     allowed-origins: "${LRT_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}"
+  jwt:
+    # Keep the existing per-user signing key; generate it only if missing.
+    secret-file: "${LRT_JWT_SECRET_FILE:${user.home}/.lrt-community-hub/jwt-secret}"

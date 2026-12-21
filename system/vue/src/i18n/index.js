@@ -82,6 +82,11 @@ function validScript(value, locale) {
   return locale === 'zh' || !/[\u3400-\u9fff]/.test(String(value));
 }
 
+// Numbers are independent of the selected language.
+export function isNumericText(value) {
+  return /^[0-9\uFF10-\uFF19]+$/.test(String(value ?? '').trim());
+}
+
 function pendingText(row, locale) {
   return t(row?.__translationState?.[locale] === 'failed'
     ? 'Automatic translation failed' : 'Translating content...');
@@ -92,6 +97,8 @@ export function content(row, field) {
   const loc = language.locale;
   if (['title', 'details', 'zone', 'roadName', 'alternateRoute', 'content'].includes(field) &&
     ('titleZh' in row || 'contentZh' in row || 'titleMs' in row || 'contentMs' in row)) {
+    if (isNumericText(row[field]))
+      return String(row[field]);
     const suffix = loc === 'zh' ? 'Zh' : 'Ms';
     const raw = loc === 'en' ? row[field] : row[field + suffix];
     if (!raw) {

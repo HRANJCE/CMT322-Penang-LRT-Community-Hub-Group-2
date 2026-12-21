@@ -1,6 +1,6 @@
 import request from '@/utils/request.js';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { language, t } from '@/i18n/index.js';
+import { isNumericText, language, t } from '@/i18n/index.js';
 
 const fields = {
   notice: ['title', 'content'],
@@ -21,6 +21,12 @@ function authored(row, field) {
 function needsTranslation(row, field, locale) {
   return !!String(row?.[field] || '').trim() && authored(row, field) !== locale &&
     !String(row?.__translations?.[locale]?.[field] || '').trim();
+}
+
+function needsOfficialTranslation(row, field, locale, suffix) {
+  const raw = row?.[field];
+  return locale !== 'en' && !!String(raw ?? '').trim() && !isNumericText(raw) &&
+    !String(row[field + suffix] || '').trim();
 }
 
 function writeTranslation(row, locale, field, value) {
@@ -50,7 +56,7 @@ export async function autoTranslateRows(rows, type) {
       return false;
     return fields[type].some(field => type === 'pin'
       ? needsTranslation(row, field, locale)
-      : locale !== 'en' && row[field] && !String(row[field + suffix] || '').trim());
+      : needsOfficialTranslation(row, field, locale, suffix));
   });
   const endpoint = type === 'pin' ? '/lrt/translation/public-pins' : '/lrt/translation/public';
   for (let i = 0; i < needed.length; i += 10) {
@@ -67,12 +73,13 @@ export async function autoTranslateRows(rows, type) {
         for (const field of fields[type]) {
           if (type === 'pin')
             writeTranslation(row, locale, field, values[field]);
-          else if (!String(row[field + suffix] || '').trim() && String(values[field + suffix] || '').trim())
+          else if (needsOfficialTranslation(row, field, locale, suffix) &&
+            String(values[field + suffix] || '').trim())
             row[field + suffix] = values[field + suffix];
         }
         const failed = fields[type].some(field => type === 'pin'
           ? needsTranslation(row, field, locale)
-          : locale !== 'en' && row[field] && !String(row[field + suffix] || '').trim());
+          : needsOfficialTranslation(row, field, locale, suffix));
         markState(row, locale, failed ? (type === 'pin' ? 'private' : 'failed') : 'complete');
       }
     }
