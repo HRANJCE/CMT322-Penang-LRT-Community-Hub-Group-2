@@ -4,6 +4,7 @@ import com.example.controller.EventAnalyticsController;
 import com.example.exception.CustomException;
 import com.example.mapper.CommunityEventMapper;
 import com.example.mapper.EventAnalyticsMapper;
+import com.example.mapper.EventAttendanceMapper;
 import com.example.mapper.EventLogisticsMapper;
 import com.example.service.EventAnalyticsService;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +38,9 @@ class EventAnalyticsTest {
         ReflectionTestUtils.setField(analytics, "mapper", mapper);
         ReflectionTestUtils.setField(analytics, "eventMapper", events);
         ReflectionTestUtils.setField(analytics, "logisticsMapper", logistics);
+        EventAttendanceMapper attendance = mock(EventAttendanceMapper.class);
+        when(attendance.schemaColumns()).thenReturn(6);
+        ReflectionTestUtils.setField(analytics, "attendanceMapper", attendance);
         controller = new EventAnalyticsController();
         ReflectionTestUtils.setField(controller, "analytics", analytics);
         when(events.registrationSchemaColumnCount()).thenReturn(8);
@@ -48,6 +52,7 @@ class EventAnalyticsTest {
         counts.put("capacity", capacity);
         counts.put("registeredCount", registered);
         counts.put("cancelledCount", 0L);
+        counts.put("checkedInCount", 0L);
         counts.put("committeeCount", 0L);
         counts.put("taskCount", 0L);
         counts.put("pendingCount", 0L);

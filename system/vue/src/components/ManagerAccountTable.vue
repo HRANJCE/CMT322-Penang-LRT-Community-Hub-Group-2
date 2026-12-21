@@ -412,35 +412,3 @@ useSmartRefresh(load, {
   enabled: () => !dialogVisible.value && !selectedIds.value.length && !loading.value
 });
 </script>
-
-<style scoped>
-.manager-account-intro {
-  margin-bottom: 16px;
-  padding: 22px 26px;
-}
-
-.manager-account-intro h2 {
-  margin: 0 0 8px;
-  font-size: 22px;
-}
-
-.manager-account-intro p {
-  margin: 0;
-  color: #756489;
-  line-height: 1.6;
-}
-
-.manager-account-hint {
-  display: block;
-  color: #806c97;
-  line-height: 1.5;
-  padding-top: 5px;
-}
-
-.manager-account-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-</style>

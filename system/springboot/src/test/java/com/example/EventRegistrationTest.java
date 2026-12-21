@@ -4,6 +4,8 @@ import com.example.controller.EventRegistrationController;
 import com.example.exception.CustomException;
 import com.example.mapper.CommunityEventMapper;
 import com.example.mapper.EventRegistrationMapper;
+import com.example.mapper.EventAttendanceMapper;
+import com.example.service.EventAttendanceService;
 import com.example.service.CommunityEventService;
 import com.example.service.EventRegistrationService;
 import com.example.service.Phase5Service;
@@ -40,6 +42,8 @@ class EventRegistrationTest {
         ReflectionTestUtils.setField(registrations, "events", events);
         ReflectionTestUtils.setField(registrations, "eventMapper", eventMapper);
         ReflectionTestUtils.setField(registrations, "mapper", mapper);
+        ReflectionTestUtils.setField(registrations, "attendanceMapper", mock(EventAttendanceMapper.class));
+        ReflectionTestUtils.setField(registrations, "attendance", mock(EventAttendanceService.class));
         controller = new EventRegistrationController();
         ReflectionTestUtils.setField(controller, "registrations", registrations);
         ReflectionTestUtils.setField(controller, "phase5", mock(Phase5Service.class));
@@ -143,6 +147,34 @@ class EventRegistrationTest {
         assertEquals("403", assertThrows(CustomException.class,
                 () -> controller.roster(4, 1, 10, request("STAFF", 27))).getCode());
         assertEquals("400", assertThrows(CustomException.class, () -> registrations.mine(27, 1, 51)).getCode());
+    }
+
+    @Test
+    void personalStatusUsesAuthenticatedOwnerAndBoundsBatch() {
+        var rows = List.<Map<String,Object>>of(Map.of("eventId", 4, "registrationStatus", "REGISTERED"));
+        when(mapper.personalStatus(27,List.of(4,5))).thenReturn(rows);
+        var response = new org.springframework.mock.web.MockHttpServletResponse();
+        var req = request("USER",27);
+        req.setParameter("userId","99");
+        assertEquals(rows,controller.status(List.of(4,5,4),req,response).getData());
+        assertEquals("no-store",response.getHeader("Cache-Control"));
+        verify(mapper).personalStatus(27,List.of(4,5));
+        verify(mapper,never()).personalStatus(eq(99),anyList());
+        assertEquals("403",assertThrows(CustomException.class,()->controller.status(List.of(4),request("STAFF",4),response)).getCode());
+        assertEquals("400",assertThrows(CustomException.class,()->registrations.status(27,List.of())).getCode());
+        assertEquals("400",assertThrows(CustomException.class,()->registrations.status(27,List.of(-1))).getCode());
+        assertEquals("400",assertThrows(CustomException.class,()->registrations.status(27,java.util.Collections.nCopies(51,4))).getCode());
+    }
+
+    @Test
+    void personalStatusMapperBindsIdsAsParameters() {
+        var config = new org.apache.ibatis.session.Configuration();
+        config.addMapper(EventRegistrationMapper.class);
+        var sql = config.getMappedStatement(EventRegistrationMapper.class.getName()+".personalStatus")
+                .getBoundSql(Map.of("userId",27,"eventIds",List.of(4,5)));
+        assertTrue(sql.getSql().contains("r.user_id=?"));
+        assertEquals(3,sql.getParameterMappings().size());
+        assertFalse(sql.getSql().contains("pass_token"));
     }
 
     @Test

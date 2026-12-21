@@ -122,6 +122,15 @@ export function content(row, field) {
     return String(raw);
 }
 const apiMessages = {
+  "Attendance database has not been initialized": "Attendance database has not been initialized",
+  "Event is not published": "Event is not published",
+  "Event check-in is not open": "Event check-in is not open",
+  "Pass is not valid for this event": "Pass is not valid for this event",
+  "Event attendance access denied": "Event attendance access denied",
+  "Checked-in registration cannot be cancelled": "Checked-in registration cannot be cancelled",
+  "Invalid event pass": "Invalid event pass",
+  "Please log in": "Please log in",
+
   "Too many events to export. Narrow the filters.": "Too many events to export. Narrow the filters.",
   "Invalid export format": "Invalid export format",
   "Event text is too long for PDF export": "Event text is too long for PDF export",

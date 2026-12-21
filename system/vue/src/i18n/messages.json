@@ -3048,5 +3048,260 @@
     "en": "Feedback and replies may be automatically translated by a third-party service after screening. Avoid including passwords, identity documents or unnecessary personal information. The original stays private under existing case permissions.",
     "zh": "反馈和回复可能经过筛查后由第三方服务自动翻译。请勿填写密码、证件或不必要的个人资料。原文仍受现有工单访问权限保护。",
     "ms": "Maklum balas dan balasan mungkin diterjemahkan secara automatik oleh perkhidmatan pihak ketiga selepas saringan. Elakkan kata laluan, dokumen pengenalan atau maklumat peribadi yang tidak diperlukan. Teks asal kekal tertakluk pada kebenaran akses kes."
+  },
+  "Event attendance": {
+    "en": "Event attendance",
+    "zh": "活动签到",
+    "ms": "Kehadiran acara"
+  },
+  "Electronic pass": {
+    "en": "Electronic pass",
+    "zh": "电子通行证",
+    "ms": "Pas elektronik"
+  },
+  "Actual attendance": {
+    "en": "Actual attendance",
+    "zh": "实际出席",
+    "ms": "Kehadiran sebenar"
+  },
+  "Not checked in": {
+    "en": "Not checked in",
+    "zh": "未签到",
+    "ms": "Belum daftar masuk"
+  },
+  "Checked in": {
+    "en": "Checked in",
+    "zh": "已签到",
+    "ms": "Sudah daftar masuk"
+  },
+  "Personal QR code": {
+    "en": "Personal QR code",
+    "zh": "个人专属二维码",
+    "ms": "Kod QR peribadi"
+  },
+  "Present this pass to authorized event staff during the event.": {
+    "en": "Present this pass to authorized event staff during the event.",
+    "zh": "活动期间，请向有权限的工作人员出示此通行证。",
+    "ms": "Tunjukkan pas ini kepada petugas acara yang diberi kuasa semasa acara."
+  },
+  "Keep your personal pass private.": {
+    "en": "Keep your personal pass private.",
+    "zh": "请妥善保管个人通行证，不要分享给他人。",
+    "ms": "Simpan pas peribadi anda dan jangan kongsikannya."
+  },
+  "Save QR code": {
+    "en": "Save QR code",
+    "zh": "保存二维码",
+    "ms": "Simpan kod QR"
+  },
+  "Unable to load event pass": {
+    "en": "Unable to load event pass",
+    "zh": "无法加载活动通行证",
+    "ms": "Gagal memuatkan pas acara"
+  },
+  "Scan an attendee’s personal pass to record actual attendance.": {
+    "en": "Scan an attendee’s personal pass to record actual attendance.",
+    "zh": "扫描参与者个人通行证，记录实际出席情况。",
+    "ms": "Imbas pas peribadi peserta untuk merekod kehadiran sebenar."
+  },
+  "Check-in open": {
+    "en": "Check-in open",
+    "zh": "签到开放",
+    "ms": "Daftar masuk dibuka"
+  },
+  "Check-in closed": {
+    "en": "Check-in closed",
+    "zh": "签到未开放或已结束",
+    "ms": "Daftar masuk ditutup"
+  },
+  "Scan QR code": {
+    "en": "Scan QR code",
+    "zh": "扫描二维码",
+    "ms": "Imbas kod QR"
+  },
+  "Scan QR image": {
+    "en": "Scan QR image",
+    "zh": "识别二维码图片",
+    "ms": "Imbas imej kod QR"
+  },
+  "Enter personal pass code": {
+    "en": "Enter personal pass code",
+    "zh": "输入个人通行码",
+    "ms": "Masukkan kod pas peribadi"
+  },
+  "Check in": {
+    "en": "Check in",
+    "zh": "签到",
+    "ms": "Daftar masuk"
+  },
+  "Check-in time": {
+    "en": "Check-in time",
+    "zh": "签到时间",
+    "ms": "Masa daftar masuk"
+  },
+  "Checked in by": {
+    "en": "Checked in by",
+    "zh": "签到操作人",
+    "ms": "Direkod oleh"
+  },
+  "Attendance records": {
+    "en": "Attendance records",
+    "zh": "实际出席记录",
+    "ms": "Rekod kehadiran"
+  },
+  "Point the camera at the personal QR code.": {
+    "en": "Point the camera at the personal QR code.",
+    "zh": "将摄像头对准个人二维码。",
+    "ms": "Halakan kamera ke kod QR peribadi."
+  },
+  "Restart camera": {
+    "en": "Restart camera",
+    "zh": "重启摄像头",
+    "ms": "Mulakan semula kamera"
+  },
+  "Unable to load attendance": {
+    "en": "Unable to load attendance",
+    "zh": "无法加载出席记录",
+    "ms": "Gagal memuatkan rekod kehadiran"
+  },
+  "Invalid event pass": {
+    "en": "Invalid event pass",
+    "zh": "无效的活动通行证",
+    "ms": "Pas acara tidak sah"
+  },
+  "Already checked in": {
+    "en": "Already checked in",
+    "zh": "该参与者已经签到，无需重复操作",
+    "ms": "Peserta sudah daftar masuk"
+  },
+  "Check-in successful": {
+    "en": "Check-in successful",
+    "zh": "签到成功",
+    "ms": "Daftar masuk berjaya"
+  },
+  "Unable to check in": {
+    "en": "Unable to check in",
+    "zh": "签到失败，请重试",
+    "ms": "Gagal daftar masuk, sila cuba lagi"
+  },
+  "Camera requires HTTPS or localhost. Use a QR image or pass code instead.": {
+    "en": "Camera requires HTTPS or localhost. Use a QR image or pass code instead.",
+    "zh": "摄像头需要 HTTPS 或 localhost。可改用图片识别或通行码。",
+    "ms": "Kamera memerlukan HTTPS atau localhost. Gunakan imej QR atau kod pas."
+  },
+  "Camera unavailable. Allow camera access or use a QR image.": {
+    "en": "Camera unavailable. Allow camera access or use a QR image.",
+    "zh": "摄像头不可用，请允许摄像头访问或改用图片识别。",
+    "ms": "Kamera tidak tersedia. Benarkan akses kamera atau gunakan imej QR."
+  },
+  "Choose a QR image under 12 MB": {
+    "en": "Choose a QR image under 12 MB",
+    "zh": "请选择小于 12 MB 的二维码图片",
+    "ms": "Pilih imej QR di bawah 12 MB"
+  },
+  "No QR code found in image": {
+    "en": "No QR code found in image",
+    "zh": "图片中未识别出二维码",
+    "ms": "Tiada kod QR dijumpai dalam imej"
+  },
+  "Attendance database has not been initialized": {
+    "en": "Attendance database has not been initialized",
+    "zh": "出席记录数据库尚未初始化，请执行签到迁移 SQL",
+    "ms": "Pangkalan data kehadiran belum dimulakan"
+  },
+  "Event is not published": {
+    "en": "Event is not published",
+    "zh": "活动尚未发布或已取消",
+    "ms": "Acara belum diterbitkan atau dibatalkan"
+  },
+  "Event check-in is not open": {
+    "en": "Event check-in is not open",
+    "zh": "活动签到尚未开放或已结束",
+    "ms": "Daftar masuk acara belum dibuka atau telah tamat"
+  },
+  "Pass is not valid for this event": {
+    "en": "Pass is not valid for this event",
+    "zh": "该通行证无效、已取消报名或不属于此活动",
+    "ms": "Pas tidak sah, pendaftaran dibatalkan atau bukan untuk acara ini"
+  },
+  "Event attendance access denied": {
+    "en": "Event attendance access denied",
+    "zh": "你没有此活动的签到权限",
+    "ms": "Anda tiada akses kehadiran untuk acara ini"
+  },
+  "Checked-in registration cannot be cancelled": {
+    "en": "Checked-in registration cannot be cancelled",
+    "zh": "已签到的报名不能取消",
+    "ms": "Pendaftaran yang sudah daftar masuk tidak boleh dibatalkan"
+  },
+  "Please log in": {
+    "en": "Please log in",
+    "zh": "请登录",
+    "ms": "Sila log masuk"
+  },
+  "Event check-in recorded": {
+    "en": "Event check-in recorded",
+    "zh": "活动签到记录",
+    "ms": "Daftar masuk acara direkodkan"
+  },
+  "My events": {
+    "en": "My events",
+    "zh": "我参与的活动",
+    "ms": "Aktiviti saya"
+  },
+  "Personal information": {
+    "en": "Personal information",
+    "zh": "个人信息",
+    "ms": "Maklumat peribadi"
+  },
+  "View my QR code": {
+    "en": "View my QR code",
+    "zh": "查看我的二维码",
+    "ms": "Lihat kod QR saya"
+  },
+  "Registration status unavailable": {
+    "en": "Unable to load your registration status",
+    "zh": "无法加载您的报名状态",
+    "ms": "Status pendaftaran anda tidak dapat dimuatkan"
+  },
+  "You can reopen this same QR code at any time from My events.": {
+    "en": "You can reopen this same QR code at any time from My events.",
+    "zh": "可随时在「我参与的活动」中再次查看此二维码。",
+    "ms": "Anda boleh melihat semula kod QR yang sama dalam Aktiviti saya pada bila-bila masa."
+  },
+  "Event time": {
+    "en": "Event time",
+    "zh": "活动时间",
+    "ms": "Masa aktiviti"
+  },
+  "View attendance records": {
+    "en": "View attendance records",
+    "zh": "查看签到记录",
+    "ms": "Lihat rekod kehadiran"
+  },
+  "Administrators can view attendance records. Assigned staff perform check-in.": {
+    "en": "Administrators can view attendance records. Assigned staff perform check-in.",
+    "zh": "管理员可以查看签到记录，由活动工作人员负责扫码签到。",
+    "ms": "Pentadbir boleh melihat rekod kehadiran. Kakitangan yang ditugaskan menjalankan daftar masuk."
+  },
+  "Retry": {
+    "en": "Retry",
+    "zh": "重试",
+    "ms": "Cuba lagi"
+  },
+  "Event times use Malaysia time. Event content is translated automatically when available.": {
+    "en": "Event times use Malaysia time. Event content is translated automatically when available.",
+    "zh": "活动时间为马来西亚时间，活动内容将自动翻译。",
+    "ms": "Masa aktiviti mengikut waktu Malaysia. Kandungan aktiviti diterjemahkan secara automatik apabila tersedia."
+  },
+  "Translating event content": {
+    "en": "Translating event content…",
+    "zh": "正在翻译活动内容…",
+    "ms": "Kandungan aktiviti sedang diterjemahkan…"
+  },
+  "Event translation unavailable; showing original text": {
+    "en": "Some translations are unavailable; original text is shown.",
+    "zh": "部分译文暂不可用，已保留原文。",
+    "ms": "Sesetengah terjemahan tidak tersedia; teks asal dipaparkan."
   }
 }

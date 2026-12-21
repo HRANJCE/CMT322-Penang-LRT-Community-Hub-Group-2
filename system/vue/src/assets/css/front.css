@@ -1691,3 +1691,115 @@
   width: 100%;
   pointer-events: none;
 }
+
+/* Personal center and registered events */
+.personal-center {
+  display: grid;
+  grid-template-columns: minmax(175px, 220px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.personal-center-nav {
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.personal-center-nav a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 12px;
+  text-decoration: none;
+  border-radius: 8px;
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+
+.personal-center-nav a:hover {
+  background: var(--el-color-primary-light-9);
+}
+
+.personal-center-nav a.personal-center-active,
+.personal-center-nav a.personal-center-active:hover {
+  background: var(--el-color-primary);
+  color: white;
+}
+
+.personal-center-content {
+  min-width: 0;
+}
+
+.personal-center-content .u-profile-panel {
+  margin: 0 auto !important;
+}
+
+.my-events-panel {
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.my-events-heading {
+  margin: 0;
+}
+
+.my-events-heading h2 {
+  margin: 0 auto 0 0;
+}
+
+.my-event-card {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+/* Personal center and public pages on narrow screens */
+@media (max-width: 767px) {
+  .personal-center {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .personal-center-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px;
+  }
+  .personal-center-nav a {
+    justify-content: center;
+    padding: 10px 6px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .my-events-panel {
+    padding: 12px;
+  }
+  .my-event-card {
+    padding: 12px;
+  }
+  .lrt-site .lrt-container {
+    padding-inline: 14px;
+  }
+  .lrt-auth-page {
+    box-sizing: border-box;
+    padding: 14px;
+  }
+  .lrt-auth-box {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .lrt-site .lrt-container {
+    padding-inline: 10px;
+  }
+  .lrt-site .page-hero h1 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+  .lrt-site .lrt-guest-actions {
+    flex-wrap: wrap;
+  }
+}

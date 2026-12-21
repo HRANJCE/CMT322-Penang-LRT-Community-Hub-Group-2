@@ -48,6 +48,12 @@
     </header>
     <div class="manager-layout">
       <aside class="manager-main-left" :aria-label="t('Pages')">
+        <nav class="manager-mobile-navigation">
+          <label for="manager-mobile-page">{{ t('Pages') }}</label>
+          <select id="manager-mobile-page" :value="route.path" @change="router.push($event.target.value)">
+            <option v-for="page in mobilePages" :key="page.path" :value="page.path">{{ t(page.label) }}</option>
+          </select>
+        </nav>
         <el-menu :default-active="route.path" router>
           <el-menu-item index="/manager/home">
             <el-icon>
@@ -78,6 +84,10 @@
               <Tickets />
             </el-icon>
             <span class="manager-menu-label">{{ t('Event logistics') }}</span>
+          </el-menu-item>
+          <el-menu-item index="/manager/attendance">
+            <el-icon><Tickets /></el-icon>
+            <span class="manager-menu-label">{{ t('Event attendance') }}</span>
           </el-menu-item>
           <el-menu-item v-if="isAdmin" index="/manager/notice">
             <el-icon>
@@ -155,6 +165,20 @@ function updateManagerHeaderHeight() {
 }
 
 const isAdmin = computed(() => user.value.role === 'ADMIN');
+const mobilePages = computed(() => [
+  { path: '/manager/home', label: 'Dashboard' },
+  { path: '/manager/construction', label: 'Construction Updates', admin: true },
+  { path: '/manager/feedback', label: 'Feedback Cases' },
+  { path: '/manager/events', label: 'Event management', admin: true },
+  { path: '/manager/event-logistics', label: 'Event logistics' },
+  { path: '/manager/attendance', label: 'Event attendance' },
+  { path: '/manager/notice', label: 'Announcements', admin: true },
+  { path: '/manager/admin', label: 'Administrators', admin: true },
+  { path: '/manager/staff', label: 'Staff management', admin: true },
+  { path: '/manager/audit', label: 'Audit log', admin: true },
+  { path: '/manager/person', label: 'My Profile' },
+  { path: '/manager/password', label: 'Change Password' }
+].filter(item => !item.admin || isAdmin.value));
 const sync = () => {
   user.value = getSessionUser();
 };

@@ -4,30 +4,42 @@
       <span class="lrt-kicker">{{ t('PUBLIC INFORMATION') }}</span>
       <h1>{{ t('Community events') }}</h1>
       <p>{{ t('Browse published community events and their schedules.') }}</p>
-      <p>{{ t('Event times use Malaysia time. Event content is shown as published.') }}</p>
+      <p>{{ t('Event times use Malaysia time. Event content is translated automatically when available.') }}</p>
     </div>
     <div class="filter-panel">
       <el-input v-model="keyword" class="u-max-w-360" maxlength="120" clearable
         :placeholder="t('Search event title or venue')" @keyup.enter="search" />
       <el-button type="primary" @click="search">{{ t('Search') }}</el-button>
       <el-button @click="reset">{{ t('Reset') }}</el-button>
-      <el-button v-if="isUser" type="primary" plain @click="openMine">{{ t('My registrations') }}</el-button>
+      <el-button v-if="isUser" type="primary" plain @click="$router.push('/front/person/activities')">{{ t('My events') }}</el-button>
     </div>
     <el-alert v-if="error" :title="error" type="warning" :closable="false" class="u-mb-16" />
+    <div v-if="statusError" class="event-actions u-mb-16">
+      <el-alert :title="statusError" type="warning" :closable="false" />
+      <el-button @click="load">{{ t('Retry') }}</el-button>
+    </div>
     <div v-loading="loading" class="lrt-list">
-      <article v-for="event in items" :key="event.id" class="update-row">
-        <h2>{{ event.title }}</h2>
-        <div class="update-meta">
-          <span>{{ t('Location') }}: {{ event.venue }}</span>
-          <span>{{ event.startTime }} – {{ event.endTime }}</span>
+      <article v-for="event in items" :key="event.id" class="update-row event-summary">
+        <h2 class="event-summary-title">{{ eventText(event, 'title') }}</h2>
+        <div class="event-meta-grid">
+          <div class="event-meta-chip"><span>{{ t('Location') }}</span><strong>{{ eventText(event, 'venue') }}</strong></div>
+          <div class="event-meta-chip"><span>{{ t('Event time') }}</span><strong>{{ event.startTime }} – {{ event.endTime }}</strong></div>
         </div>
-        <p class="event-description">{{ event.description }}</p>
-        <div v-if="event.capacity > 0" class="update-meta">
-          <span>{{ t('Registration deadline') }}: {{ event.registrationDeadline }}</span>
-          <span>{{ t('Registered / capacity') }}: {{ event.registeredCount }} / {{ event.capacity }}</span>
+        <p class="event-summary-description event-description">{{ eventText(event, 'description') }}</p>
+        <p v-if="translationState(event)" class="u-muted-note" aria-live="polite">
+          {{ t(translationState(event) === 'pending' ? 'Translating event content' : 'Event translation unavailable; showing original text') }}
+        </p>
+        <div v-if="event.capacity > 0" class="event-meta-grid">
+          <div class="event-meta-chip"><span>{{ t('Registration deadline') }}</span><strong>{{ event.registrationDeadline }}</strong></div>
+          <div class="event-meta-chip"><span>{{ t('Registered / capacity') }}</span><strong>{{ event.registeredCount }} / {{ event.capacity }}</strong></div>
         </div>
-        <div class="u-mt-12">
-          <el-button v-if="event.registrationOpen && isUser" type="primary"
+        <div class="event-actions">
+          <template v-if="isUser && registered(event)">
+            <el-tag type="success">{{ t(personal[event.id]?.checkedInAt ? 'Checked in' : 'Registered for event') }}</el-tag>
+            <el-button type="primary" @click="passDialog.open(event.id)">{{ t('View my QR code') }}</el-button>
+          </template>
+          <el-button v-else-if="isUser && !statusReady" disabled>{{ t(statusError ? 'Registration status unavailable' : 'Loading') }}</el-button>
+          <el-button v-else-if="event.registrationOpen && isUser" type="primary"
             :disabled="saving" @click="register(event)">{{ t('Register for event') }}</el-button>
           <el-button v-else-if="event.registrationOpen && !user.token" type="primary"
             @click="$router.push('/login')">{{ t('Sign in to register') }}</el-button>
@@ -39,59 +51,40 @@
     </div>
     <el-pagination v-if="total > pageSize" v-model:current-page="pageNum" :page-size="pageSize"
       :total="total" layout="prev, pager, next" background @current-change="load" />
-    <el-dialog v-model="mineVisible" :title="t('My registrations')" width="min(960px,94vw)">
-      <el-alert v-if="mineError" :title="mineError" type="warning" :closable="false" />
-      <el-table v-loading="mineLoading" :data="mineItems" stripe>
-        <el-table-column prop="title" :label="t('Title')" min-width="150" />
-        <el-table-column prop="startTime" :label="t('Start time')" min-width="165" />
-        <el-table-column :label="t('Status')" min-width="155">
-          <template #default="{ row }">
-            <el-tag :type="row.registrationStatus === 'CANCELLED' || row.eventStatus === 'CANCELLED' ? 'info' : 'success'">
-              {{ t(row.registrationStatus === 'CANCELLED' ? 'Registration cancelled'
-                : row.eventStatus === 'CANCELLED' ? 'Event cancelled' : 'Registered for event') }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="registeredAt" :label="t('Registration time')" min-width="165" />
-        <el-table-column :label="t('Actions')" min-width="155">
-          <template #default="{ row }">
-            <el-button v-if="row.canCancel" type="danger" link :disabled="saving"
-              @click="cancelRegistration(row)">{{ t('Cancel registration') }}</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-pagination v-if="mineTotal > pageSize" v-model:current-page="minePage" :page-size="pageSize"
-        :total="mineTotal" layout="prev, pager, next" @current-change="loadMine" />
-    </el-dialog>
+    <EventPassDialog ref="passDialog" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ElMessage } from 'element-plus';
 import { getSessionUser } from '@/utils/authSession.js';
 import { t } from '@/i18n/index.js';
 import request from '@/utils/request.js';
 import { hasRegistrationData } from '@/utils/eventRegistration.js';
+import EventPassDialog from '@/components/EventPassDialog.vue';
+import { useEventTranslations } from '@/utils/useEventTranslations.js';
 
 const keyword = ref('');
 const items = ref([]);
 const pageNum = ref(1);
-const pageSize = 10;
 const total = ref(0);
 const loading = ref(false);
 const error = ref('');
-let loadId = 0;
+const { eventText, translationState } = useEventTranslations(() => items.value);
+const pageSize = 10;
 const user = getSessionUser();
 const isUser = user.token && user.role === 'USER';
 const saving = ref(false);
-const mineVisible = ref(false);
-const mineLoading = ref(false);
-const mineItems = ref([]);
-const mineError = ref('');
-const minePage = ref(1);
-const mineTotal = ref(0);
-let mineLoadId = 0;
+const passDialog = ref(null);
+const personal = ref({});
+const statusReady = ref(!isUser);
+const statusError = ref('');
+let loadId = 0;
+
+function registered(event) {
+  return personal.value[event.id]?.registrationStatus === 'REGISTERED';
+}
 
 function registrationLabel(event) {
   if (event.capacity === 0) return 'Registration not enabled';
@@ -100,73 +93,18 @@ function registrationLabel(event) {
 }
 
 async function register(event) {
-  if (saving.value) return;
+  if (saving.value || !statusReady.value || registered(event)) return;
   saving.value = true;
   try {
-    const res = await request.post(`/lrt/events/registration/${event.id}`);
+    const res = await request.post('/lrt/events/registration/' + event.id);
     if (res.code === '200') {
+      personal.value = { ...personal.value, [event.id]: { registrationStatus: 'REGISTERED' } };
       ElMessage.success(t('Registration successful'));
-      openMine();
-    } else {
-      ElMessage.warning(res.msg);
-    }
+      void passDialog.value?.open(event.id);
+    } else ElMessage.warning(res.msg);
     await load();
-  } catch {
-    // Network errors are handled by the request interceptor.
-  } finally {
-    saving.value = false;
-  }
-}
-
-function openMine() {
-  minePage.value = 1;
-  mineVisible.value = true;
-  void loadMine();
-}
-
-async function loadMine() {
-  const id = ++mineLoadId;
-  mineLoading.value = true;
-  mineError.value = '';
-  try {
-    const res = await request.get('/lrt/events/registration/mine', {
-      params: { pageNum: minePage.value, pageSize }
-    });
-    if (id !== mineLoadId) return;
-    if (res.code === '200') {
-      mineItems.value = res.data.list;
-      mineTotal.value = res.data.total;
-    } else {
-      mineError.value = res.msg;
-      mineItems.value = [];
-      mineTotal.value = 0;
-    }
-  } catch {
-    if (id !== mineLoadId) return;
-    mineItems.value = [];
-    mineTotal.value = 0;
-    mineError.value = t('Unable to load registrations');
-  } finally {
-    if (id === mineLoadId) mineLoading.value = false;
-  }
-}
-
-async function cancelRegistration(row) {
-  try {
-    await ElMessageBox.confirm(t('Cancel this registration?'), t('Confirm'), { type: 'warning' });
-  } catch {
-    return;
-  }
-  if (saving.value) return;
-  saving.value = true;
-  try {
-    const res = await request.delete(`/lrt/events/registration/${row.eventId}`);
-    if (res.code === '200') ElMessage.success(t('Registration cancelled'));
-    else ElMessage.warning(res.msg);
-    await Promise.all([loadMine(), load()]);
-  } catch {
-    // Network errors are handled by the request interceptor.
-  } finally {
+  } catch { /* request interceptor handles transport errors */ }
+  finally {
     saving.value = false;
   }
 }
@@ -175,30 +113,46 @@ async function load() {
   const id = ++loadId;
   loading.value = true;
   error.value = '';
+  statusError.value = '';
+  statusReady.value = !isUser;
+  personal.value = {};
   try {
     const res = await request.get('/lrt/events/public/list', {
       params: { keyword: keyword.value.trim(), pageNum: pageNum.value, pageSize }
     });
     if (id !== loadId) return;
-    if (res.code === '200' && !hasRegistrationData(res.data)) {
+    if (res.code !== '200' || !hasRegistrationData(res.data)) {
       items.value = [];
       total.value = 0;
-      error.value = t('Event registration backend is out of date');
+      error.value = res.code !== '200' ? res.msg : t('Event registration backend is out of date');
       return;
     }
-    if (res.code === '200') {
-      items.value = res.data.list;
-      total.value = res.data.total;
-    } else {
-      items.value = [];
-      total.value = 0;
-      error.value = res.msg;
+    items.value = res.data.list;
+    total.value = res.data.total;
+    if (!isUser || !items.value.length) {
+      statusReady.value = true;
+      return;
+    }
+    try {
+      const result = await request.get('/lrt/events/registration/status', {
+        params: { eventIds: items.value.map(e => e.id).join(',') }
+      });
+      if (id !== loadId) return;
+      if (result.code !== '200' || !Array.isArray(result.data)) {
+        statusError.value = result.msg || t('Registration status unavailable');
+        return;
+      }
+      personal.value = Object.fromEntries(result.data.map(r => [r.eventId, r]));
+      statusReady.value = true;
+    } catch {
+      if (id === loadId) statusError.value = t('Registration status unavailable');
     }
   } catch {
-    if (id !== loadId) return;
-    items.value = [];
-    total.value = 0;
-    error.value = t('Unable to load events');
+    if (id === loadId) {
+      items.value = [];
+      total.value = 0;
+      error.value = t('Unable to load events');
+    }
   } finally {
     if (id === loadId) loading.value = false;
   }
@@ -213,6 +167,8 @@ function reset() {
   keyword.value = '';
   search();
 }
-
 onMounted(load);
+onBeforeUnmount(() => {
+  ++loadId;
+});
 </script>

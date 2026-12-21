@@ -4,6 +4,7 @@ import com.example.controller.EventAnalyticsExportController;
 import com.example.exception.CustomException;
 import com.example.mapper.CommunityEventMapper;
 import com.example.mapper.EventAnalyticsMapper;
+import com.example.mapper.EventAttendanceMapper;
 import com.example.mapper.EventLogisticsMapper;
 import com.example.service.EventAnalyticsExportService;
 import com.example.service.EventAnalyticsService;
@@ -48,6 +49,9 @@ class EventAnalyticsExportTest {
         ReflectionTestUtils.setField(analytics, "mapper", mapper);
         ReflectionTestUtils.setField(analytics, "eventMapper", events);
         ReflectionTestUtils.setField(analytics, "logisticsMapper", logistics);
+        EventAttendanceMapper attendance = mock(EventAttendanceMapper.class);
+        when(attendance.schemaColumns()).thenReturn(6);
+        ReflectionTestUtils.setField(analytics, "attendanceMapper", attendance);
         exports = new EventAnalyticsExportService();
         phase5 = mock(Phase5Service.class);
         controller = new EventAnalyticsExportController();
@@ -61,6 +65,7 @@ class EventAnalyticsExportTest {
         row.put("capacity", 5L);
         row.put("registeredCount", 2L);
         row.put("cancelledCount", 1L);
+        row.put("checkedInCount", 1L);
         row.put("committeeCount", 1L);
         row.put("taskCount", 3L);
         row.put("pendingCount", 1L);

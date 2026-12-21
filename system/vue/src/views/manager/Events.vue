@@ -15,8 +15,12 @@
     </div>
     <div class="card u-mb-xs">
       <el-table v-loading="loading" :data="items" stripe>
-        <el-table-column prop="title" :label="t('Title')" min-width="180" />
-        <el-table-column prop="venue" :label="t('Location')" min-width="150" />
+        <el-table-column :label="t('Title')" min-width="180">
+          <template #default="{ row }">{{ eventText(row, 'title') }}</template>
+        </el-table-column>
+        <el-table-column :label="t('Location')" min-width="150">
+          <template #default="{ row }">{{ eventText(row, 'venue') }}</template>
+        </el-table-column>
         <el-table-column prop="startTime" :label="t('Start time')" min-width="175" />
         <el-table-column prop="endTime" :label="t('End time')" min-width="175" />
         <el-table-column :label="t('Status')" min-width="115">
@@ -81,7 +85,7 @@
         <el-button type="primary" :loading="saving" @click="save">{{ t('Save') }}</el-button>
       </template>
     </el-dialog>
-    <el-dialog v-model="rosterVisible" :title="t('Registrations') + ' · ' + rosterEvent?.title" width="min(960px,94vw)">
+    <el-dialog v-model="rosterVisible" :title="t('Registrations') + ' · ' + eventText(rosterEvent, 'title')" width="min(960px,94vw)">
       <p>{{ t('Registered / capacity') }}: {{ rosterEvent?.registeredCount }} / {{ rosterEvent?.capacity }}</p>
       <el-alert v-if="rosterError" :title="rosterError" type="warning" :closable="false" />
       <el-table v-loading="rosterLoading" :data="rosterItems" stripe>
@@ -95,6 +99,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="registeredAt" :label="t('Registration time')" min-width="165" />
+        <el-table-column :label="t('Actual attendance')" min-width="165">
+          <template #default="{ row }">{{ row.checkedInAt || t('Not checked in') }}</template>
+        </el-table-column>
         <el-table-column prop="cancelledAt" :label="t('Cancellation time')" min-width="165" />
       </el-table>
       <el-pagination v-if="rosterTotal > pageSize" v-model:current-page="rosterPage" :page-size="pageSize"
@@ -108,6 +115,7 @@ import { ref, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { t } from '@/i18n/index.js';
 import request from '@/utils/request.js';
+import { useEventTranslations } from '@/utils/useEventTranslations.js';
 import { hasRegistrationData, hasRegistrationVersion } from '@/utils/eventRegistration.js';
 
 const statuses = ['DRAFT', 'PUBLISHED', 'CANCELLED'];
@@ -129,6 +137,7 @@ let loadId = 0;
 const rosterVisible = ref(false);
 const rosterLoading = ref(false);
 const rosterEvent = ref(null);
+const { eventText } = useEventTranslations(() => [...items.value, ...(rosterEvent.value ? [rosterEvent.value] : [])]);
 const rosterItems = ref([]);
 const rosterError = ref('');
 const rosterPage = ref(1);

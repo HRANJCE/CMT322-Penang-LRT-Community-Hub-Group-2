@@ -39,6 +39,7 @@
         <strong>{{ summary.registeredCount }} / {{ summary.capacity }}</strong>
         <el-progress v-if="summary.capacity > 0" :percentage="percentage(summary.registeredCount, summary.capacity)" />
         <span>{{ t('Cancelled registrations') }}: {{ summary.cancelledCount }}</span>
+        <span>{{ t('Actual attendance') }}: {{ summary.checkedInCount }} / {{ summary.registeredCount }}</span>
       </div>
       <div class="card stat-card">
         <small>{{ t(isAdmin ? 'Logistics tasks' : 'My event tasks') }}</small>
@@ -60,8 +61,12 @@
       </div>
       <p class="u-muted-note">{{ t('Analytics export scope') }}</p>
       <el-table v-loading="loading" :data="items" stripe>
-        <el-table-column prop="title" :label="t('Title')" min-width="150" />
-        <el-table-column prop="venue" :label="t('Location')" min-width="130" />
+        <el-table-column :label="t('Title')" min-width="150">
+          <template #default="{ row }">{{ eventText(row, 'title') }}</template>
+        </el-table-column>
+        <el-table-column :label="t('Location')" min-width="130">
+          <template #default="{ row }">{{ eventText(row, 'venue') }}</template>
+        </el-table-column>
         <el-table-column prop="startTime" :label="t('Start time')" min-width="175" />
         <el-table-column :label="t('Status')" min-width="110">
           <template #default="{ row }">
@@ -73,6 +78,7 @@
         <el-table-column :label="t('Registered / capacity')" min-width="140">
           <template #default="{ row }">{{ row.registeredCount }} / {{ row.capacity }}</template>
         </el-table-column>
+        <el-table-column prop="checkedInCount" :label="t('Actual attendance')" min-width="130" />
         <el-table-column prop="cancelledCount" :label="t('Cancelled registrations')" min-width="115" />
         <el-table-column prop="committeeCount" :label="t('Committee assignments')" min-width="125" />
         <el-table-column :label="t('Task completion')" min-width="160">
@@ -95,6 +101,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { ElMessage } from 'element-plus';
 import { t } from '@/i18n/index.js';
 import request from '@/utils/request.js';
+import { useEventTranslations } from '@/utils/useEventTranslations.js';
 import { getSessionUser } from '@/utils/authSession.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
@@ -107,6 +114,7 @@ const emptyFilters = () => ({ keyword: '', status: '', dates: null });
 const filters = ref(emptyFilters());
 const summary = ref(null);
 const items = ref([]);
+const { eventText } = useEventTranslations(() => items.value);
 const loading = ref(false);
 const error = ref('');
 const exporting = ref('');

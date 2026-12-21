@@ -398,3 +398,275 @@ input[readonly], textarea[readonly], input:disabled, textarea:disabled {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Shared action rows */
+.event-actions,
+.attendance-controls,
+.manager-account-page .manager-account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.event-actions .el-button,
+.attendance-controls .el-button {
+  margin: 0;
+}
+
+/* Shared event cards and statistics */
+.event-summary .event-summary-title {
+  display: table;
+  max-width: 100%;
+  border-inline-start: 4px solid var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary-dark-2);
+  padding: 9px 15px;
+  border-radius: 7px;
+  margin: 0 0 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.event-summary .event-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.event-summary .event-meta-chip {
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-8);
+  border-radius: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.event-meta-chip span,
+.event-stat-grid span {
+  color: var(--el-color-primary-dark-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-meta-chip strong {
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.event-summary .event-summary-description {
+  padding: 14px 16px;
+  margin: 12px 0;
+  border-left: 3px solid var(--el-color-primary-light-5);
+  background: var(--el-fill-color-lighter);
+  border-radius: 6px;
+}
+
+.event-actions {
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.event-summary .event-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.event-stat-grid > div {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-8);
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-stat-grid strong {
+  font-size: 27px;
+  line-height: 1.2;
+  color: var(--el-color-primary);
+  font-weight: 700;
+}
+
+/* Feedback translation display */
+.feedback-translation-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.feedback-translation-text .feedback-translation-toggle {
+  margin: 3px 0 4px;
+  height: auto;
+  min-height: 23px;
+}
+
+.feedback-translation-text .feedback-translation-result {
+  margin: 3px 0 8px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--el-color-primary);
+  background: var(--el-fill-color-light);
+  border-radius: 4px;
+}
+
+/* Electronic event pass */
+.event-pass {
+  min-height: 100px;
+  overflow-wrap: anywhere;
+}
+
+.event-pass .event-pass-qr {
+  width: min(280px, 100%);
+  height: auto;
+  image-rendering: pixelated;
+  background: white;
+  margin: 12px auto;
+  display: block;
+}
+
+.event-pass .pass-code {
+  font: 12px/1.5 monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Shared responsive components */
+@media (max-width: 767px) {
+  .event-summary .event-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-summary .event-meta-chip,
+  .event-stat-grid > div {
+    padding: 10px;
+  }
+  .event-stat-grid strong {
+    font-size: 23px;
+  }
+  .event-summary .event-summary-title {
+    padding: 7px 10px;
+  }
+  .lrt-site .lrt-container,
+  .lrt-site main,
+  .manager-container .manager-main-right,
+  .manager-container .manager-main-right > *,
+  .manager-container .manager-main-right .card,
+  .lrt-site .card,
+  .lrt-site .lrt-form-panel,
+  .lrt-site .form-layout > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .lrt-site .filter-panel,
+  .manager-container .manager-toolbar,
+  .manager-container .case-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .lrt-site .filter-panel .el-input,
+  .manager-container .manager-toolbar .el-input,
+  .manager-container .case-filters .el-input,
+  .manager-container .case-filters .el-select {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none !important;
+  }
+  .lrt-site .filter-panel .el-button,
+  .manager-container .manager-toolbar .el-button,
+  .manager-container .case-filters .el-button {
+    margin: 0;
+  }
+  .el-overlay-dialog .el-dialog {
+    box-sizing: border-box;
+    width: min(var(--el-dialog-width, 94vw), 94vw) !important;
+    max-width: 94vw;
+    margin-top: max(12px, env(safe-area-inset-top));
+    margin-bottom: 12px;
+    padding: 14px;
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+  }
+  .el-overlay-dialog .el-dialog__body {
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .el-overlay-dialog .el-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .el-overlay-dialog .el-dialog__footer .el-button {
+    margin: 0;
+  }
+  .el-overlay-dialog .el-message-box {
+    max-width: 94vw;
+  }
+  .el-picker-panel {
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+  }
+  .el-picker-panel__body-wrapper {
+    min-width: 0;
+  }
+  .lrt-site .el-table,
+  .manager-container .el-table,
+  .el-dialog .el-table {
+    max-width: 100%;
+  }
+  .lrt-site .el-pagination,
+  .manager-container .el-pagination,
+  .el-dialog .el-pagination {
+    max-width: 100%;
+    flex-wrap: wrap;
+    height: auto;
+    white-space: normal;
+    gap: 4px;
+  }
+  .manager-container .el-form--inline .el-date-editor,
+  .el-dialog .el-date-editor,
+  .lrt-site .el-date-editor {
+    max-width: 100%;
+  }
+  .lrt-site .el-form-item__content,
+  .el-dialog .el-form-item__content {
+    min-width: 0;
+  }
+  .lrt-auth-page .el-input__inner,
+  .lrt-site .el-input__inner,
+  .lrt-site .el-textarea__inner,
+  .manager-container .el-input__inner,
+  .el-dialog .el-input__inner {
+    font-size: 16px;
+  }
+  .lrt-site .event-description,
+  .lrt-site .update-row,
+  .manager-container .muted {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-overlay-dialog .el-dialog {
+    padding: 12px;
+  }
+  .el-overlay-dialog .el-dialog .el-form-item {
+    margin-bottom: 14px;
+  }
+  .el-overlay-dialog .el-dialog .el-form-item__label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

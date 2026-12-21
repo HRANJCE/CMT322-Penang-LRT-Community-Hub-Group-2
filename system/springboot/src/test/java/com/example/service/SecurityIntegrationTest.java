@@ -73,6 +73,7 @@ class SecurityIntegrationTest {
     private Phase5Mapper phase5;
     private CommunityEventMapper events;
     private EventRegistrationMapper registrations;
+    private EventAttendanceMapper attendance;
     private EventLogisticsMapper logistics;
     private EventAnalyticsMapper analytics;
     private String userHash;
@@ -105,6 +106,8 @@ class SecurityIntegrationTest {
         phase5 = context.getBean(Phase5Mapper.class);
         events = context.getBean(CommunityEventMapper.class);
         registrations = context.getBean(EventRegistrationMapper.class);
+        attendance = context.getBean(EventAttendanceMapper.class);
+        when(attendance.schemaColumns()).thenReturn(6);
         logistics = context.getBean(EventLogisticsMapper.class);
         analytics = context.getBean(EventAnalyticsMapper.class);
 
@@ -425,6 +428,8 @@ class SecurityIntegrationTest {
         verify(registrations, never()).create(anyInt(), anyInt());
 
         when(registrations.create(5, 7)).thenReturn(1);
+        when(attendance.activeRegistration(5, 7)).thenReturn(31);
+        when(attendance.receipt(31)).thenReturn(Map.of("registrationId",31));
         expectCode(auth(post("/lrt/events/registration/5").param("userId", "8"), userToken()), "200");
         verify(registrations).create(5, 7);
     }
@@ -439,6 +444,42 @@ class SecurityIntegrationTest {
                 .andExpect(jsonPath("$.data.total").value(1))
                 .andExpect(jsonPath("$.data.list[0].userId").value(7));
         verify(registrations).roster(5, 10, 0L);
+    }
+
+    @Test
+    void registrationStatusIsAuthenticatedAndBindsCommaSeparatedIds() throws Exception {
+        when(events.registrationSchemaColumnCount()).thenReturn(8);
+        when(registrations.personalStatus(7,List.of(5,6))).thenReturn(List.of(Map.of("eventId",5,"registrationStatus","REGISTERED")));
+        expectCode(get("/lrt/events/registration/status").param("eventIds","5,6"), "401");
+        expectCode(auth(get("/lrt/events/registration/status").param("eventIds","5,6"), staffToken()), "403");
+        expectCode(auth(get("/lrt/events/registration/status").param("eventIds","5,6").param("userId","8"), userToken()), "200")
+                .andExpect(jsonPath("$.data[0].eventId").value(5))
+                .andExpect(jsonPath("$.data[0].registrationStatus").value("REGISTERED"));
+        verify(registrations).personalStatus(7,List.of(5,6));
+        verify(registrations,never()).personalStatus(eq(8),anyList());
+    }
+
+    @Test
+    void attendanceUsesAuthenticatedIdentityAndRejectsUnassignedStaff() throws Exception {
+        expectCode(get("/lrt/events/attendance/events"), "401");
+        expectCode(auth(get("/lrt/events/attendance/events"), userToken()), "403");
+        expectCode(auth(get("/lrt/events/attendance/roster/5"), staffToken()), "403");
+        expectCode(auth(post("/lrt/events/attendance/pass/5"), staffToken()), "403");
+
+        when(events.registrationSchemaColumnCount()).thenReturn(8);
+        when(events.lockById(5)).thenReturn(5);
+        when(events.registrationDetails(5)).thenReturn(Map.of("status", "PUBLISHED",
+                "title", "Event", "venue", "Hall", "startTime", "2000-01-01 00:00:00", "endTime", "2099-01-01 00:00:00"));
+        when(attendance.activeRegistration(5,7)).thenReturn(31);
+        when(attendance.existingToken(31)).thenReturn("a".repeat(64));
+        when(attendance.receipt(31)).thenReturn(Map.of("registrationId",31));
+        expectCode(auth(post("/lrt/events/attendance/pass/5").param("userId","8"), userToken()), "200")
+                .andExpect(jsonPath("$.data.passCode").value("LRT-PASS:"+"a".repeat(64)));
+        verify(attendance).activeRegistration(5,7);
+        verify(attendance,never()).activeRegistration(5,8);
+        expectCode(auth(post("/lrt/events/attendance/check-in/5")
+                .contentType("application/json").content("{\"passCode\":\"LRT-PASS:"+"a".repeat(64)+"\"}"),staffToken()),"403");
+        verify(attendance,never()).checkIn(anyInt(),anyString(),anyInt());
     }
 
     @Test
@@ -598,7 +639,7 @@ class SecurityIntegrationTest {
     private Map<String, Object> emptySummary() {
         Map<String, Object> summary = new LinkedHashMap<>();
         for (String field : List.of("totalEvents", "draftEvents", "publishedEvents", "cancelledEvents",
-                "capacity", "registeredCount", "cancelledCount", "committeeCount",
+                "capacity", "registeredCount", "cancelledCount", "checkedInCount", "committeeCount",
                 "taskCount", "pendingCount", "inProgressCount", "completedCount")) {
             summary.put(field, 0);
         }

@@ -10,8 +10,12 @@
     <div class="card u-mb-xs">
       <el-alert v-if="eventError" :title="eventError" type="warning" :closable="false" class="u-mb-16" />
       <el-table v-loading="eventLoading" :data="events" stripe>
-        <el-table-column prop="title" :label="t('Title')" min-width="180" />
-        <el-table-column prop="venue" :label="t('Location')" min-width="150" />
+        <el-table-column :label="t('Title')" min-width="180">
+          <template #default="{ row }">{{ eventText(row, 'title') }}</template>
+        </el-table-column>
+        <el-table-column :label="t('Location')" min-width="150">
+          <template #default="{ row }">{{ eventText(row, 'venue') }}</template>
+        </el-table-column>
         <el-table-column prop="startTime" :label="t('Start time')" min-width="175" />
         <el-table-column :label="t('Status')" min-width="115">
           <template #default="{ row }">
@@ -33,14 +37,20 @@
     <div v-if="selectedId" v-loading="boardLoading">
       <el-alert v-if="boardError" :title="boardError" type="warning" :closable="false" class="u-mb-16" />
       <template v-if="board">
-        <div class="card u-mb-xs">
-          <h2>{{ board.event.title }}</h2>
-          <p class="u-muted-note">{{ board.event.venue }} · {{ board.event.startTime }}</p>
-          <el-row :gutter="16">
-            <el-col v-for="status in statuses" :key="status" :xs="24" :sm="8">
-              <el-statistic :title="statusLabel(status)" :value="board.counts[status]" />
-            </el-col>
-          </el-row>
+        <div class="card u-mb-xs event-summary">
+          <h2 class="event-summary-title">{{ eventText(board.event, 'title') }}</h2>
+          <div class="event-meta-grid">
+            <div class="event-meta-chip"><span>{{ t('Location') }}</span><strong>{{ eventText(board.event, 'venue') }}</strong></div>
+            <div class="event-meta-chip"><span>{{ t('Start time') }}</span><strong>{{ board.event.startTime }}</strong></div>
+          </div>
+          <div class="event-stat-grid">
+            <div v-for="status in statuses" :key="status"><span>{{ statusLabel(status) }}</span><strong>{{ board.counts[status] }}</strong></div>
+          </div>
+          <div v-if="board.event.status !== 'DRAFT'" class="event-actions">
+            <el-button type="primary" @click="$router.push({path:'/manager/attendance',query:{eventId:selectedId}})">
+              {{ t(isAdmin ? 'View attendance records' : 'Event attendance') }}
+            </el-button>
+          </div>
         </div>
 
         <div class="card u-mb-xs">
@@ -160,6 +170,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { t } from '@/i18n/index.js';
 import { getSessionUser } from '@/utils/authSession.js';
 import request from '@/utils/request.js';
+import { useEventTranslations } from '@/utils/useEventTranslations.js';
 
 const isAdmin = getSessionUser().role === 'ADMIN';
 const statuses = ['PENDING', 'IN_PROGRESS', 'COMPLETED'];
@@ -182,6 +193,7 @@ const eventLoading = ref(false);
 const eventError = ref('');
 const selectedId = ref(null);
 const board = ref(null);
+const { eventText } = useEventTranslations(() => [...events.value, ...(board.value?.event ? [board.value.event] : [])]);
 const boardLoading = ref(false);
 const boardError = ref('');
 const taskStatus = ref('');

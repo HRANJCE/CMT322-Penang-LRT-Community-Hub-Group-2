@@ -4,6 +4,7 @@ import com.example.exception.CustomException;
 import com.example.mapper.CommunityEventMapper;
 import com.example.mapper.EventAnalyticsMapper;
 import com.example.mapper.EventLogisticsMapper;
+import com.example.mapper.EventAttendanceMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -20,7 +21,7 @@ import java.util.Set;
 public class EventAnalyticsService {
 
     private static final Set<String> STATUSES = Set.of("DRAFT", "PUBLISHED", "CANCELLED");
-    private static final List<String> COUNT_FIELDS = List.of("capacity", "registeredCount", "cancelledCount",
+    private static final List<String> COUNT_FIELDS = List.of("capacity", "registeredCount", "cancelledCount", "checkedInCount",
             "committeeCount", "taskCount", "pendingCount", "inProgressCount", "completedCount");
     private static final List<String> SUMMARY_FIELDS = List.of("totalEvents", "draftEvents",
             "publishedEvents", "cancelledEvents");
@@ -33,6 +34,8 @@ public class EventAnalyticsService {
 
     @Resource
     private EventLogisticsMapper logisticsMapper;
+
+    @Resource private EventAttendanceMapper attendanceMapper;
 
     // Read totals and the selected page from the same database snapshot.
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -133,6 +136,9 @@ public class EventAnalyticsService {
     private void requireSchema() {
         if (eventMapper.registrationSchemaColumnCount() != 8) {
             throw new CustomException("503", "Event registration database has not been initialized");
+        }
+        if (attendanceMapper.schemaColumns() != 6) {
+            throw new CustomException("503", "Attendance database has not been initialized");
         }
         if (logisticsMapper.schemaColumnCount() != 14) {
             throw new CustomException("503", "Event logistics database has not been initialized");

@@ -31,12 +31,12 @@ import static org.mockito.Mockito.mock;
         WebController.class, AuthSessionController.class, AdminController.class, StaffController.class,
         Phase5Controller.class, FeedbackController.class, FileController.class,
         IndexFeedbackTranslationController.class, CommunityEventController.class,
-        EventRegistrationController.class, EventLogisticsController.class,
+        EventRegistrationController.class, EventLogisticsController.class, EventAttendanceController.class,
         EventAnalyticsController.class, EventAnalyticsExportController.class,
         AdminService.class, StaffService.class, CommunityUserService.class,
         AccountUsernameService.class, PasswordResetService.class, LoginAttemptService.class,
         Phase5Service.class, FeedbackService.class, PrivateFeedbackTranslationService.class, CommunityEventService.class,
-        EventRegistrationService.class, EventLogisticsService.class,
+        EventRegistrationService.class, EventLogisticsService.class, EventAttendanceService.class,
         EventAnalyticsService.class, EventAnalyticsExportService.class
 })
 class SecurityIntegrationConfig {
@@ -65,6 +65,9 @@ class SecurityIntegrationConfig {
     CorsFilter corsFilter() {
         return new CorsConfig(ALLOWED_ORIGIN + ",http://127.0.0.1:5173").corsFilter();
     }
+
+    @Bean
+    IndexTranslationCacheMapper indexTranslationCacheMapper() { return mock(IndexTranslationCacheMapper.class); }
 
     @Bean
     IndexTranslateService translator() {
@@ -133,6 +136,11 @@ class SecurityIntegrationConfig {
     @Bean
     CommunityEventMapper communityEventMapper() {
         return mock(CommunityEventMapper.class);
+    }
+
+    @Bean
+    EventAttendanceMapper eventAttendanceMapper() {
+        return mock(EventAttendanceMapper.class);
     }
 
     @Bean

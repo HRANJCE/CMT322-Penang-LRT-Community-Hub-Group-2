@@ -131,6 +131,7 @@ public final class EventAnalyticsPdf {
                     11, Font.BOLD);
             paragraph("Registered / capacity: " + value(s, "registeredCount") + " / " + value(s, "capacity")
                     + " | Cancelled registrations: " + value(s, "cancelledCount")
+                    + " | Actual attendance: " + value(s, "checkedInCount")
                     + " | Committee assignments: " + value(s, "committeeCount"), 11, Font.PLAIN);
             paragraph("Tasks completed / total: " + value(s, "completedCount") + " / " + value(s, "taskCount")
                     + " | Pending: " + value(s, "pendingCount") + " | In progress: " + value(s, "inProgressCount"),
@@ -154,7 +155,8 @@ public final class EventAnalyticsPdf {
                     value(row, "startTime") + "\n" + value(row, "endTime"),
                     value(row, "status"),
                     value(row, "registeredCount") + " / " + value(row, "capacity")
-                            + "\nCancelled: " + value(row, "cancelledCount"),
+                            + "\nCancelled: " + value(row, "cancelledCount")
+                            + "\nAttended: " + value(row, "checkedInCount"),
                     value(row, "committeeCount"),
                     value(row, "completedCount") + " / " + value(row, "taskCount")
                             + "\nPending: " + value(row, "pendingCount")

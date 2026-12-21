@@ -11,10 +11,11 @@ public interface EventAnalyticsMapper {
 
     // Aggregate each child table separately to avoid multiplying registrations and tasks.
     String EVENT_DATA = " FROM community_event e"
-            + " LEFT JOIN (SELECT event_id,"
-            + " SUM(CASE WHEN status='REGISTERED' THEN 1 ELSE 0 END) AS registeredCount,"
-            + " SUM(CASE WHEN status='CANCELLED' THEN 1 ELSE 0 END) AS cancelledCount"
-            + " FROM community_event_registration GROUP BY event_id) r ON r.event_id=e.id"
+            + " LEFT JOIN (SELECT reg.event_id,"
+            + " SUM(CASE WHEN reg.status='REGISTERED' THEN 1 ELSE 0 END) AS registeredCount,"
+            + " SUM(CASE WHEN reg.status='CANCELLED' THEN 1 ELSE 0 END) AS cancelledCount,"
+            + " SUM(CASE WHEN a.checked_in_at IS NOT NULL THEN 1 ELSE 0 END) AS checkedInCount"
+            + " FROM community_event_registration reg LEFT JOIN community_event_attendance a ON a.registration_id=reg.id GROUP BY reg.event_id) r ON r.event_id=e.id"
             + " LEFT JOIN (SELECT event_id,COUNT(*) AS committeeCount FROM community_event_committee"
             + " WHERE (#{admin}=TRUE OR staff_id=#{viewerId}) GROUP BY event_id) c ON c.event_id=e.id"
             + " LEFT JOIN (SELECT event_id,COUNT(*) AS taskCount,"
@@ -36,6 +37,7 @@ public interface EventAnalyticsMapper {
             + " COALESCE(SUM(e.capacity),0) AS capacity,"
             + " COALESCE(SUM(r.registeredCount),0) AS registeredCount,"
             + " COALESCE(SUM(r.cancelledCount),0) AS cancelledCount,"
+            + " COALESCE(SUM(r.checkedInCount),0) AS checkedInCount,"
             + " COALESCE(SUM(c.committeeCount),0) AS committeeCount,"
             + " COALESCE(SUM(t.taskCount),0) AS taskCount,"
             + " COALESCE(SUM(t.pendingCount),0) AS pendingCount,"
@@ -49,6 +51,7 @@ public interface EventAnalyticsMapper {
             @Result(column = "capacity", property = "capacity", javaType = Long.class),
             @Result(column = "registeredCount", property = "registeredCount", javaType = Long.class),
             @Result(column = "cancelledCount", property = "cancelledCount", javaType = Long.class),
+            @Result(column = "checkedInCount", property = "checkedInCount", javaType = Long.class),
             @Result(column = "committeeCount", property = "committeeCount", javaType = Long.class),
             @Result(column = "taskCount", property = "taskCount", javaType = Long.class),
             @Result(column = "pendingCount", property = "pendingCount", javaType = Long.class),
@@ -62,6 +65,7 @@ public interface EventAnalyticsMapper {
             + " DATE_FORMAT(e.end_time,'%Y-%m-%d %H:%i:%s') AS endTime,e.capacity,"
             + " COALESCE(r.registeredCount,0) AS registeredCount,"
             + " COALESCE(r.cancelledCount,0) AS cancelledCount,"
+            + " COALESCE(r.checkedInCount,0) AS checkedInCount,"
             + " COALESCE(c.committeeCount,0) AS committeeCount,"
             + " COALESCE(t.taskCount,0) AS taskCount,"
             + " COALESCE(t.pendingCount,0) AS pendingCount,"
@@ -78,6 +82,7 @@ public interface EventAnalyticsMapper {
             @Result(column = "capacity", property = "capacity", javaType = Long.class),
             @Result(column = "registeredCount", property = "registeredCount", javaType = Long.class),
             @Result(column = "cancelledCount", property = "cancelledCount", javaType = Long.class),
+            @Result(column = "checkedInCount", property = "checkedInCount", javaType = Long.class),
             @Result(column = "committeeCount", property = "committeeCount", javaType = Long.class),
             @Result(column = "taskCount", property = "taskCount", javaType = Long.class),
             @Result(column = "pendingCount", property = "pendingCount", javaType = Long.class),

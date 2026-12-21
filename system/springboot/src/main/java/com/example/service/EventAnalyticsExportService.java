@@ -17,11 +17,11 @@ public class EventAnalyticsExportService {
 
     private static final List<String> HEADERS = List.of(
             "Event ID", "Title", "Location", "Status", "Start time (MYT)", "End time (MYT)",
-            "Capacity", "Registered", "Cancelled registrations", "Committee assignments",
+            "Capacity", "Registered", "Cancelled registrations", "Actual attendance", "Committee assignments",
             "Total tasks", "Pending tasks", "In progress tasks", "Completed tasks");
     private static final List<String> FIELDS = List.of(
             "id", "title", "venue", "status", "startTime", "endTime",
-            "capacity", "registeredCount", "cancelledCount", "committeeCount",
+            "capacity", "registeredCount", "cancelledCount", "checkedInCount", "committeeCount",
             "taskCount", "pendingCount", "inProgressCount", "completedCount");
 
     public byte[] csv(ExportData data) {

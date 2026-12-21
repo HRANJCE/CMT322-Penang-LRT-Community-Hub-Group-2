@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/lrt/events")
@@ -42,6 +44,15 @@ public class EventRegistrationController {
     public Result mine(@RequestParam(defaultValue = "1") int pageNum,
                        @RequestParam(defaultValue = "10") int pageSize, HttpServletRequest request) {
         return Result.success(registrations.mine(requireUser(request), pageNum, pageSize));
+    }
+
+    // Personal status only; the public event list remains anonymous and cache-safe.
+    @GetMapping("/registration/status")
+    public Result status(@RequestParam("eventIds") List<Integer> eventIds, HttpServletRequest request,
+                         HttpServletResponse response) {
+        int userId = requireUser(request);
+        response.setHeader("Cache-Control", "no-store");
+        return Result.success(registrations.status(userId, eventIds));
     }
 
     @GetMapping("/admin/registrations/{eventId}")

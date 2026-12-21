@@ -10,7 +10,10 @@ const routes = [
       { path: 'construction', component: () => import('@/views/front/Construction.vue') },
       { path: 'feedback', component: () => import('@/views/front/Feedback.vue') },
       { path: 'my-feedback', meta: { requiresUser: true }, component: () => import('@/views/front/MyFeedback.vue') },
-      { path: 'person', meta: { requiresUser: true }, component: () => import('@/views/front/Person.vue') },
+      { path: 'person', meta: { requiresUser: true }, component: () => import('@/views/front/Person.vue'), children: [
+        { path: '', component: () => import('@/components/ProfileForm.vue') },
+        { path: 'activities', component: () => import('@/views/front/MyEvents.vue') }
+      ] },
       { path: 'password', meta: { requiresUser: true }, component: () => import('@/views/front/Password.vue') }
     ]
   },
@@ -20,6 +23,7 @@ const routes = [
       { path: 'feedback', meta: { name: 'Community Feedback' }, component: () => import('@/views/manager/Feedback.vue') },
       { path: 'construction', meta: { name: 'Construction Updates', requiresAdmin: true }, component: () => import('@/views/manager/Construction.vue') },
       { path: 'events', meta: { name: 'Event management', requiresAdmin: true }, component: () => import('@/views/manager/Events.vue') },
+      { path: 'attendance', meta: { name: 'Event attendance' }, component: () => import('@/views/manager/EventAttendance.vue') },
       { path: 'event-logistics', meta: { name: 'Event logistics' }, component: () => import('@/views/manager/EventLogistics.vue') },
       { path: 'notice', meta: { name: 'Announcements', requiresAdmin: true }, component: () => import('@/views/manager/Notice.vue') },
       { path: 'admin', meta: { name: 'Administrators', requiresAdmin: true }, component: () => import('@/views/manager/Admin.vue') },

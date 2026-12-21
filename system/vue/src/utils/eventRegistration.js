@@ -10,3 +10,8 @@ export function hasRegistrationData(data) {
       && [0, 1].includes(event.registrationOpen)
       && (event.capacity === 0 || typeof event.registrationDeadline === 'string'));
 }
+
+// Both pass display and staff scanning use the same format check.
+export function isValidEventPassCode(code) {
+  return /^LRT-PASS:[0-9a-f]{64}$/.test(code);
+}
