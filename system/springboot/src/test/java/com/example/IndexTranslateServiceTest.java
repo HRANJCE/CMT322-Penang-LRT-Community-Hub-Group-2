@@ -112,4 +112,33 @@ class IndexTranslateServiceTest {
         assertEquals("Road works", translated.get("1_title"));
         verify(mapper).save(matches("[a-f0-9]{64}"), eq("zh"), eq("en"), eq("Road works"));
     }
+    @Test
+    void privateTranslationUsesOpaqueKeysAndNeverPersistsOrSendsSensitiveFields() throws Exception {
+        AtomicInteger requests = new AtomicInteger();
+        String[] prompt = new String[1];
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            requests.incrementAndGet();
+            JsonNode body = json.readTree(exchange.getRequestBody());
+            prompt[0] = body.path("messages").path(0).path("content").asText();
+            String content = json.writeValueAsString(Map.of("text1", "道路封闭"));
+            byte[] response = json.writeValueAsBytes(Map.of("choices", java.util.List.of(
+                    Map.of("message", Map.of("content", content)))));
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        server.start();
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        var service = create(mapper,
+                "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions");
+        var translated = service.translatePrivate(Map.of("case_482_title", "Road closure",
+                "case_482_description", "Contact person@example.test"), "en", "zh");
+        assertEquals(Map.of("case_482_title", "道路封闭"), translated);
+        assertEquals(1, requests.get());
+        assertTrue(prompt[0].contains("Road closure"));
+        assertFalse(prompt[0].contains("case_482"));
+        assertFalse(prompt[0].contains("person@example.test"));
+        verifyNoInteractions(mapper);
+    }
 }

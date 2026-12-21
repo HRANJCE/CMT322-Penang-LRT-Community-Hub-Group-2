@@ -3018,5 +3018,20 @@
     "en": "PDF font cannot display all report text. Use CSV or install a Unicode font.",
     "zh": "PDF 字体无法显示部分文字，请导出 CSV 或安装 Unicode 字体。",
     "ms": "Fon PDF tidak dapat memaparkan semua teks. Gunakan CSV atau pasang fon Unicode."
+  },
+  "External translation": {
+    "en": "External translation",
+    "zh": "外部翻译",
+    "ms": "Terjemahan luar"
+  },
+  "External translation sends screened case text to a third-party service. Confirm only if you have permission to share this case. Names and other personal details may not be detected automatically.": {
+    "en": "External translation sends screened case text to a third-party service. Confirm only if you have permission to share this case. Names and other personal details may not be detected automatically.",
+    "zh": "外部翻译会将经过筛查的工单文本发送给第三方服务。请仅在有权分享该工单内容时确认。姓名及其他个人资料可能无法自动识别。",
+    "ms": "Terjemahan luar menghantar teks kes yang ditapis kepada perkhidmatan pihak ketiga. Sahkan hanya jika anda mempunyai kebenaran untuk berkongsi kes ini. Nama dan butiran peribadi lain mungkin tidak dikesan secara automatik."
+  },
+  "Translation unavailable: {text}": {
+    "en": "Translation unavailable: {text}",
+    "zh": "暂无法翻译：{text}",
+    "ms": "Terjemahan tidak tersedia: {text}"
   }
 }

@@ -60,6 +60,8 @@
   <el-dialog class="lrt-spacious-dialog" v-model="visible" :title="t('Case #')+selected?.id+' · '+content(selected,'title')" width="min(780px,94vw)">
     <p class="muted">{{t('User')}} #{{selected?.userId}} · {{content(selected,'location')}} · {{selected?.createdAt}}</p>
     <p class="u-pre-wrap">{{content(selected,'description')}}</p>
+    <el-button v-if="selected" class="u-mb-18" :loading="selected.__translationState?.[language.locale] === 'loading'"
+      @click="translateFeedbackCase(selected, history)">{{ t('External translation') }}</el-button>
     <AttachmentGallery :feedback-id="selected?.id||0" />
     <div v-if="selected?.latitude!=null&&selected?.longitude!=null" class="u-my-16">
       <h3>{{t('Reported location')}}</h3>
@@ -126,7 +128,7 @@ import AttachmentGallery from '@/components/AttachmentGallery.vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import request from '@/utils/request.js';
 import { getSessionUser } from '@/utils/authSession.js';
-import { autoTranslateFeedbackRows } from '@/utils/autoTranslate.js';
+import { autoTranslateFeedbackRows, translateFeedbackCase } from '@/utils/autoTranslate.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
 const route = useRoute(), filters = reactive({ keyword: '', status: '', category: '' });

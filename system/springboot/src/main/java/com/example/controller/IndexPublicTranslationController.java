@@ -81,7 +81,7 @@ public class IndexPublicTranslationController {
             translations.put(key, localized);
         }
         // One small batch per group of fields instead of a request for every word or page element.
-        Map<String, String> generated = translator.translate(missing, locale);
+        Map<String, String> generated = translator.translateOfficial(missing, locale);
         for (var e : generated.entrySet()) {
             String key = e.getKey();
             int split = key.indexOf('_');

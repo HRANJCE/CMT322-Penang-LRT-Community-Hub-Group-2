@@ -72,7 +72,7 @@ export function displayName(account) {
   // Names are user-provided. Don't assume their language or alter identities.
   return name;
 }
-// Show protected feedback in its original language instead of sending it outside the system.
+// Prefer verified translations and preserve protected original text for missing fields.
 
 function safeLanguage(value) {
   return valid.includes(value) ? value : 'en';
@@ -94,8 +94,11 @@ export function content(row, field) {
     ('titleZh' in row || 'contentZh' in row || 'titleMs' in row || 'contentMs' in row)) {
     const suffix = loc === 'zh' ? 'Zh' : 'Ms';
     const raw = loc === 'en' ? row[field] : row[field + suffix];
-    if (!raw)
+    if (!raw) {
+      if (row[field] && row.__translationState?.[loc] === 'failed')
+        return t('Translation unavailable: {text}', { text: row[field] });
       return row[field] ? pendingText(row, loc) : '';
+    }
     return validScript(raw, loc) ? String(raw) : pendingText(row, loc);
   }
   const raw = row[field];
@@ -105,11 +108,11 @@ export function content(row, field) {
     safeLanguage(row[field === 'staffReply' ? 'replyLang' : field === 'note' ? 'noteLang' : 'contentLang']);
   if (authored === loc && validScript(raw, loc))
     return String(raw);
-  if (row.__translationState?.[loc] === 'private')
-    return t('Original text (privacy protected): {text}', { text: raw });
   const translated = row.__translations?.[loc]?.[field];
   if (translated && validScript(translated, loc))
     return String(translated);
+  if (row.__translationState?.[loc] === 'private')
+    return t('Original text (privacy protected): {text}', { text: raw });
   return pendingText(row, loc);
 }
 const apiMessages = {

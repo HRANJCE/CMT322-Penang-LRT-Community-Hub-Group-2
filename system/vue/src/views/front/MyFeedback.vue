@@ -35,6 +35,8 @@
     <el-dialog v-model="visible" :title="t('Case #') + selected?.id + ' · ' + content(selected,'title')" width="min(640px,96%)">
       <p class="muted">{{content(selected,'location')}} · {{selected?.createdAt}}</p>
       <p class="u-pre-wrap">{{content(selected,'description')}}</p>
+      <el-button v-if="selected" class="u-mb-18" :loading="selected.__translationState?.[language.locale] === 'loading'"
+        @click="translateFeedbackCase(selected, history)">{{ t('External translation') }}</el-button>
       <p v-if="selected?.publicationStatus && selected.publicationStatus !== 'NOT_REQUESTED'" class="muted">
         {{ t('Public sharing review') }}: {{ enumLabel(selected.publicationStatus) }}
       </p>
@@ -73,7 +75,7 @@ import AttachmentGallery from '@/components/AttachmentGallery.vue';
 import LrtMap from '@/components/LrtMap.vue';
 import { stationByCode, stationName } from '@/data/mutiaraStations.js';
 import request from '@/utils/request.js';
-import { autoTranslateFeedbackRows } from '@/utils/autoTranslate.js';
+import { autoTranslateFeedbackRows, translateFeedbackCase } from '@/utils/autoTranslate.js';
 import { ElMessage } from 'element-plus';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 

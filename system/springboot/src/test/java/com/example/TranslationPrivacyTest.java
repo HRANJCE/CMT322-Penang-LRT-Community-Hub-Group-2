@@ -20,6 +20,15 @@ class TranslationPrivacyTest {
     }
 
     @Test
+    void officialDatesDoNotLookLikePhoneNumbers() {
+        assertTrue(TranslationPrivacy.canTranslateOfficialText("Road closed from 2027-01-15 to 2027-01-17"));
+        assertFalse(TranslationPrivacy.canTranslatePublicText("Road closed on 2027-01-15"));
+        assertFalse(TranslationPrivacy.canTranslateOfficialText("Call 012-3456789 on 2027-01-15"));
+        assertFalse(TranslationPrivacy.canTranslateOfficialText("Road closed on 2027-99-99"));
+        assertFalse(TranslationPrivacy.canTranslateOfficialText("Date of birth: 2027-01-15"));
+    }
+
+    @Test
     void emailAndLinksAreBlocked() {
         assertFalse(TranslationPrivacy.canTranslatePublicText("Contact person@example.test"));
         assertFalse(TranslationPrivacy.canTranslatePublicText("Visit https://example.test/a"));

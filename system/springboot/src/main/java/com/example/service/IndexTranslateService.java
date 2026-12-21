@@ -19,7 +19,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 /**
- * Translates official public content only. Resident-authored content stays local.
+ * Translates public content and explicitly requested, screened private text.
  */
 @Service
 public class IndexTranslateService {
@@ -52,6 +52,15 @@ public class IndexTranslateService {
     }
 
     public Map<String, String> translate(Map<String, String> fields, String source, String target) {
+        return translatePublic(fields, source, target, false);
+    }
+
+    public Map<String, String> translateOfficial(Map<String, String> fields, String target) {
+        return translatePublic(fields, "en", target, true);
+    }
+
+    private Map<String, String> translatePublic(Map<String, String> fields, String source, String target,
+            boolean official) {
         if (!Set.of("en", "zh", "ms").contains(source) || !Set.of("en", "zh", "ms").contains(target) ||
                 source.equals(target) || fields == null || fields.isEmpty()) {
             return Map.of();
@@ -61,7 +70,9 @@ public class IndexTranslateService {
         Map<String, String> hashes = new HashMap<>();
         for (var e : fields.entrySet()) {
             String sourceText = e.getValue();
-            if (!TranslationPrivacy.canTranslatePublicText(sourceText) || sourceText.length() > MAX_TEXT) {
+            boolean safe = official ? TranslationPrivacy.canTranslateOfficialText(sourceText)
+                    : TranslationPrivacy.canTranslatePublicText(sourceText);
+            if (!safe || sourceText.length() > MAX_TEXT) {
                 continue;
             }
             String hash = hash("official-public-v2\u0000" + source + "\u0000" + sourceText);
@@ -92,6 +103,55 @@ public class IndexTranslateService {
             persist(request(chunk, source, target), chunk, hashes, source, target, found);
         }
         return found;
+    }
+
+    /**
+     * Private translations require explicit authorization at the controller.
+     * Never persist the source or result, or send database identifiers upstream.
+     */
+    public Map<String, String> translatePrivate(Map<String, String> fields, String source, String target) {
+        if (!enabled || fields == null || !Set.of("en", "zh", "ms").contains(source)
+                || !Set.of("en", "zh", "ms").contains(target) || source.equals(target)) {
+            return Map.of();
+        }
+
+        Map<String, String> result = new LinkedHashMap<>();
+        Map<String, String> chunk = new LinkedHashMap<>();
+        Map<String, String> keys = new LinkedHashMap<>();
+        int characters = 0;
+        int nextKey = 0;
+        for (var entry : fields.entrySet()) {
+            String text = entry.getValue();
+            if (!TranslationPrivacy.canTranslatePublicText(text) || text.length() > MAX_TEXT) {
+                continue;
+            }
+            if (!chunk.isEmpty() && (chunk.size() >= CHUNK_FIELDS || characters + text.length() > CHUNK_CHARS)) {
+                collectPrivate(request(chunk, source, target), keys, target, result);
+                chunk.clear();
+                keys.clear();
+                characters = 0;
+            }
+            String key = "text" + (++nextKey);
+            keys.put(key, entry.getKey());
+            chunk.put(key, text);
+            characters += text.length();
+        }
+        if (!chunk.isEmpty()) {
+            collectPrivate(request(chunk, source, target), keys, target, result);
+        }
+        return result;
+    }
+
+    private void collectPrivate(Map<String, String> translated, Map<String, String> keys,
+            String target, Map<String, String> result) {
+        for (var entry : translated.entrySet()) {
+            String key = keys.get(entry.getKey());
+            String value = entry.getValue() == null ? "" : entry.getValue().trim();
+            if (key != null && !value.isEmpty() && value.length() <= MAX_TEXT * 4
+                    && ("zh".equals(target) || !containsChinese(value))) {
+                result.put(key, value);
+            }
+        }
     }
 
     private void persist(Map<String, String> translated, Map<String, String> requested,
