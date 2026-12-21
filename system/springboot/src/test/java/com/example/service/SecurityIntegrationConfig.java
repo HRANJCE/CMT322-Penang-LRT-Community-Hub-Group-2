@@ -35,7 +35,7 @@ import static org.mockito.Mockito.mock;
         EventAnalyticsController.class, EventAnalyticsExportController.class,
         AdminService.class, StaffService.class, CommunityUserService.class,
         AccountUsernameService.class, PasswordResetService.class, LoginAttemptService.class,
-        Phase5Service.class, FeedbackService.class, CommunityEventService.class,
+        Phase5Service.class, FeedbackService.class, PrivateFeedbackTranslationService.class, CommunityEventService.class,
         EventRegistrationService.class, EventLogisticsService.class,
         EventAnalyticsService.class, EventAnalyticsExportService.class
 })
@@ -106,6 +106,9 @@ class SecurityIntegrationConfig {
     FeedbackMapper feedbackMapper() {
         return mock(FeedbackMapper.class);
     }
+
+    @Bean
+    FeedbackTranslationMapper feedbackTranslationMapper() { return mock(FeedbackTranslationMapper.class); }
 
     @Bean
     FeedbackLocaleMapper feedbackLocaleMapper() {

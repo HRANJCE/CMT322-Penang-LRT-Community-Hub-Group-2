@@ -9,7 +9,7 @@
     <el-table :data="records" v-loading="loading" stripe class="lrt-table">
       <el-table-column prop="id" :label="t('Case #')" width="90"/>
       <el-table-column :label="t('Subject')" min-width="210">
-        <template #default="{row}">{{content(row,'title')}}</template>
+        <template #default="{row}">{{row.title}}</template>
       </el-table-column>
       <el-table-column :label="t('Category')" min-width="120">
         <template #default="{row}">{{enumLabel(row.category)}}</template>
@@ -32,11 +32,15 @@
       </el-table-column>
     </el-table>
     <el-empty v-if="!records.length&&!loading" :description="t('You have not submitted feedback yet')"/>
-    <el-dialog v-model="visible" :title="t('Case #') + selected?.id + ' · ' + content(selected,'title')" width="min(640px,96%)">
-      <p class="muted">{{content(selected,'location')}} · {{selected?.createdAt}}</p>
-      <p class="u-pre-wrap">{{content(selected,'description')}}</p>
-      <el-button v-if="selected" class="u-mb-18" :loading="selected.__translationState?.[language.locale] === 'loading'"
-        @click="translateFeedbackCase(selected, history)">{{ t('External translation') }}</el-button>
+    <el-dialog v-model="visible" :title="t('Case #') + selected?.id" width="min(640px,96%)">
+      <div v-if="selected" class="u-mb-18">
+        <h3>{{ t('Issue title') }}</h3>
+        <FeedbackTranslationText :key="selected.id + '-title'" :raw="selected.title" :entry="entry('field','title',selected.title)" />
+        <p class="muted">{{ t('Location') }} · {{ selected.createdAt }}</p>
+        <FeedbackTranslationText :key="selected.id + '-location'" :raw="selected.location" :entry="entry('field','location',selected.location)" />
+        <h3>{{ t('Description') }}</h3>
+        <FeedbackTranslationText :key="selected.id + '-description'" :raw="selected.description" :entry="entry('field','description',selected.description)" />
+      </div>
       <p v-if="selected?.publicationStatus && selected.publicationStatus !== 'NOT_REQUESTED'" class="muted">
         {{ t('Public sharing review') }}: {{ enumLabel(selected.publicationStatus) }}
       </p>
@@ -46,15 +50,23 @@
       </div>
       <AttachmentGallery :key="galleryRevision" :feedback-id="selected?.id||0"/>
       <h3>{{t('Latest official response')}}</h3>
-      <p class="response-box">{{selected?.staffReply ? content(selected,'staffReply') : t('No staff response yet')}}</p>
+      <div v-if="selected?.staffReply" class="response-box">
+        <FeedbackTranslationText :key="selected.id + '-reply'" :raw="selected.staffReply" :entry="entry('field','staffReply',selected.staffReply)" />
+      </div>
+      <p v-else class="response-box">{{ t('No staff response yet') }}</p>
       <h3>{{t('Case history')}}</h3>
       <el-timeline>
         <el-timeline-item v-for="h in history" :key="h.id" :timestamp="h.createdAt">
-          <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}}<div v-if="h.note" class="muted">{{h.operatorRole==='USER' && h.newStatus==='SUBMITTED' ? t('Feedback received for review') : content(h,'note')}}</div>
+          <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}}<div v-if="h.note" class="muted">
+            <span v-if="isInitialFeedbackHistory(h)">{{ t('Feedback received for review') }}</span>
+            <FeedbackTranslationText v-else-if="isReplyHistory(h)" :raw="h.note" :entry="entry('history',String(h.id),h.note)" />
+            <span v-else>{{ h.note }}</span>
+          </div>
         </el-timeline-item>
       </el-timeline>
       <el-divider/>
       <h3>{{t('Add a reply')}}</h3>
+      <p class="muted">{{ t('Private translation notice') }}</p>
       <el-input v-model="reply" type="textarea" :rows="3" maxlength="5000" show-word-limit />
       <el-upload v-model:file-list="replyImages" multiple :limit="5" :http-request="uploadEvidence"
         :before-upload="validateEvidence" :on-remove="removeEvidence" :on-exceed="imageLimit"
@@ -68,19 +80,21 @@
   </div>
 </template>
 <script setup>
-import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
+import { t, enumLabel, language } from "@/i18n/index.js";
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AttachmentGallery from '@/components/AttachmentGallery.vue';
 import LrtMap from '@/components/LrtMap.vue';
 import { stationByCode, stationName } from '@/data/mutiaraStations.js';
 import request from '@/utils/request.js';
-import { autoTranslateFeedbackRows, translateFeedbackCase } from '@/utils/autoTranslate.js';
+import FeedbackTranslationText from '@/components/FeedbackTranslationText.vue';
+import { useFeedbackTranslations, isInitialFeedbackHistory, isReplyHistory } from '@/utils/useFeedbackTranslations.js';
 import { ElMessage } from 'element-plus';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
 const records = ref([]), loading = ref(false), visible = ref(false), selected = ref(null);
 const history = ref([]), reply = ref(''), saving = ref(false), route = useRoute();
+const { entry } = useFeedbackTranslations(selected, visible);
 const replyImages = ref([]), pendingUploads = ref(0), galleryRevision = ref(0);
 const cancelledEvidenceUploadIds = new Set();
 
@@ -91,7 +105,6 @@ async function load(silent = false) {
     const r = await request.get('/lrt/feedback/mine');
     if (r.code === '200') {
       records.value = r.data || [];
-      void autoTranslateFeedbackRows(records.value);
     }
     else if (!silent)
       ElMessage.error(r.msg);
@@ -110,9 +123,8 @@ async function open(row) {
   history.value = [];
   try {
     const r = await request.get('/lrt/feedback/history/' + row.id);
-    if (r.code === '200') {
+    if (r.code === '200' && selected.value?.id === row.id) {
       history.value = r.data || [];
-      void autoTranslateFeedbackRows([row], { [row.id]: history.value });
     }
   }
   catch { }
@@ -251,11 +263,6 @@ async function init() {
   await load();
   await openQuery();
 }
-watch(() => language.locale, () => {
-  void autoTranslateFeedbackRows(records.value);
-  if (selected.value && visible.value)
-    void autoTranslateFeedbackRows([selected.value], { [selected.value.id]: history.value });
-});
 onMounted(() => {
   init();
   window.addEventListener('lrt322:notification-visit', openQuery);

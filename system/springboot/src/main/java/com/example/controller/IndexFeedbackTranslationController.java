@@ -6,6 +6,7 @@ import com.example.mapper.FeedbackMapper;
 import com.example.mapper.FeedbackMapMapper;
 import com.example.service.IndexTranslateService;
 import com.example.service.Phase5Service;
+import com.example.service.PrivateFeedbackTranslationService;
 import com.example.service.TranslationPrivacy;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +28,9 @@ public class IndexFeedbackTranslationController {
 
     @Resource
     private IndexTranslateService translator;
+
+    @Resource
+    private PrivateFeedbackTranslationService privateTranslations;
 
     private static final Set<String> LANGUAGES = Set.of("en", "zh", "ms");
 
@@ -87,7 +91,7 @@ public class IndexFeedbackTranslationController {
         return result;
     }
 
-    // Existing GET clients retain the private-by-default behavior.
+    // Display is a database-only read; the worker generates translations independently.
     @GetMapping("/feedback")
     public Result cases(@RequestParam String ids, @RequestParam String locale,
             @RequestParam(defaultValue = "false") boolean withHistory, HttpServletRequest req) {
@@ -97,60 +101,25 @@ public class IndexFeedbackTranslationController {
         Map<String, Object> output = new LinkedHashMap<>();
         for (Integer id : ids(ids)) {
             Map<String, Object> record = feedback.translationSource(id);
-            if (record == null || record.isEmpty()) {
-                continue;
-            }
+            if (record == null || record.isEmpty()) continue;
             requireAccess(record, req);
-            output.put(String.valueOf(id), Map.of("fields", Map.of(), "history", Map.of(),
-                    "privacyProtected", true));
+            output.put(String.valueOf(id), privateTranslations.snapshot(id,record,locale,withHistory));
         }
         return Result.success(output);
     }
 
-    // A user must explicitly authorize a single case before external translation.
+    // Compatibility for older callers: this endpoint also only reads saved translations.
     @PostMapping("/feedback")
     public Result translateCase(@RequestBody Map<String, Object> body, HttpServletRequest req) {
-        String locale = String.valueOf(body.get("locale"));
-        if (!LANGUAGES.contains(locale) || !Boolean.TRUE.equals(body.get("allowExternal"))) {
-            throw new CustomException("400", "Explicit translation authorization is required");
-        }
-        List<Integer> requested = ids(String.valueOf(body.get("id")));
-        if (requested.size() != 1) {
-            throw new CustomException("400", "Select one case for translation");
-        }
-        int id = requested.get(0);
-        Map<String, Object> record = feedback.translationSource(id);
-        if (record == null || record.isEmpty()) {
-            throw new CustomException("404", "Feedback not found");
-        }
-        requireAccess(record, req);
-
-        Map<String, Map<String, String>> groups = new LinkedHashMap<>();
-        for (String field : List.of("title", "location", "description")) {
-            add(groups, "f_" + field, record.get(field), record.get("contentLang"), locale);
-        }
-        add(groups, "f_staffReply", record.get("staffReply"), record.get("replyLang"), locale);
-        if (Boolean.TRUE.equals(body.get("withHistory"))) {
-            for (Map<String, Object> item : feedback.history(id)) {
-                if ("USER".equals(item.get("operatorRole")) && "SUBMITTED".equals(item.get("newStatus"))) {
-                    continue;
-                }
-                add(groups, "h_" + item.get("id"), item.get("note"), item.get("noteLang"), locale);
-            }
-        }
-
-        Map<String, String> translated = translate(groups, locale, true);
-        Map<String, String> fields = new LinkedHashMap<>();
-        Map<String, String> history = new LinkedHashMap<>();
-        for (var entry : translated.entrySet()) {
-            String key = entry.getKey();
-            if (key.startsWith("f_")) {
-                fields.put(key.substring(2), entry.getValue());
-            } else if (key.startsWith("h_")) {
-                history.put(key.substring(2), entry.getValue());
-            }
-        }
-        return Result.success(Map.of("fields", fields, "history", history));
+        String locale=String.valueOf(body.get("locale"));
+        if (!LANGUAGES.contains(locale)) throw new CustomException("400","Invalid language");
+        List<Integer> requested=ids(String.valueOf(body.get("id")));
+        if (requested.size()!=1) throw new CustomException("400","Select one case for translation");
+        int id=requested.get(0);
+        Map<String,Object> record=feedback.translationSource(id);
+        if (record==null || record.isEmpty()) throw new CustomException("404","Feedback not found");
+        requireAccess(record,req);
+        return Result.success(privateTranslations.snapshot(id,record,locale,Boolean.TRUE.equals(body.get("withHistory"))));
     }
 
     // Only public, opted-in and approved pins are retrieved by the mapper.

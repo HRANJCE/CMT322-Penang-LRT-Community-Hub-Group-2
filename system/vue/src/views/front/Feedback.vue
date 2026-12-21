@@ -183,6 +183,7 @@
               show-icon
               class="u-mb-20"
             />
+            <p class="transit-stage-intro">{{ t('Private translation notice') }}</p>
             <div class="transit-review-privacy">
               <p>{{ t('Share the feedback title and status on the station page') }}: <b>{{ form.stationCode && form.shareStationPublic ? t('Yes') : t('No') }}</b></p>
               <p>{{ t('Share this report on the public community map') }}: <b>{{ pin && form.showOnMap ? t('Yes') : t('No') }}</b></p>

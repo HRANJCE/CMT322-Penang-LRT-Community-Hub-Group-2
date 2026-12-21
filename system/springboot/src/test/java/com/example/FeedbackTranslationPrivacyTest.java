@@ -7,6 +7,7 @@ import com.example.mapper.FeedbackMapper;
 import com.example.mapper.FeedbackMapMapper;
 import com.example.mapper.StationFeedbackMapper;
 import com.example.service.IndexTranslateService;
+import com.example.service.PrivateFeedbackTranslationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -21,20 +22,23 @@ import static org.mockito.Mockito.*;
 class FeedbackTranslationPrivacyTest {
 
     @Test
-    void ownerFeedbackReturnsNoExternalTranslationOrHistory() {
+    void ownerReadsSavedTranslationWithoutExternalCall() {
         IndexFeedbackTranslationController controller = new IndexFeedbackTranslationController();
         FeedbackMapper mapper = mock(FeedbackMapper.class);
+        IndexTranslateService translator = mock(IndexTranslateService.class);
+        PrivateFeedbackTranslationService saved = mock(PrivateFeedbackTranslationService.class);
         ReflectionTestUtils.setField(controller, "feedback", mapper);
-        when(mapper.translationSource(1)).thenReturn(Map.of("userId", 7, "description", "Private text"));
+        ReflectionTestUtils.setField(controller, "translator", translator);
+        ReflectionTestUtils.setField(controller, "privateTranslations", saved);
+        Map<String,Object> source = Map.of("userId", 7, "description", "Private text");
+        Map<String,Object> result = Map.of("fields", Map.of("description", "私人文本"), "history", Map.of());
+        when(mapper.translationSource(1)).thenReturn(source);
+        when(saved.snapshot(1, source, "zh", true)).thenReturn(result);
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute("authenticatedRole", "USER");
         request.setAttribute("authenticatedId", 7);
-        Map<?, ?> result = (Map<?, ?>) controller.cases("1", "zh", true, request).getData();
-        Map<?, ?> record = (Map<?, ?>) result.get("1");
-        assertEquals(Map.of(), record.get("fields"));
-        assertEquals(Map.of(), record.get("history"));
-        assertEquals(true, record.get("privacyProtected"));
-        verify(mapper, never()).history(anyInt());
+        assertEquals(Map.of("1", result), controller.cases("1", "zh", true, request).getData());
+        verifyNoInteractions(translator);
     }
 
     @Test
@@ -90,50 +94,28 @@ class FeedbackTranslationPrivacyTest {
     }
 
     @Test
-    void privateCaseRequiresExplicitApprovalAndOwnership() {
+    void oldPostIsReadOnlyWithoutPermissionPopupAndStillRequiresOwnership() {
         IndexFeedbackTranslationController controller = new IndexFeedbackTranslationController();
         FeedbackMapper mapper = mock(FeedbackMapper.class);
         IndexTranslateService translator = mock(IndexTranslateService.class);
+        PrivateFeedbackTranslationService saved = mock(PrivateFeedbackTranslationService.class);
         ReflectionTestUtils.setField(controller, "feedback", mapper);
         ReflectionTestUtils.setField(controller, "translator", translator);
-        when(mapper.translationSource(1)).thenReturn(Map.of("id", 1, "userId", 7, "title", "Road closure"));
+        ReflectionTestUtils.setField(controller, "privateTranslations", saved);
+        Map<String,Object> original = Map.of("id", 1, "userId", 7, "title", "Road closure");
+        Map<String,Object> result = Map.of("fields", Map.of("title", "道路封闭"), "history", Map.of());
+        when(mapper.translationSource(1)).thenReturn(original);
+        when(saved.snapshot(1, original, "zh", true)).thenReturn(result);
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute("authenticatedRole", "USER");
         request.setAttribute("authenticatedId", 7);
-        assertEquals("400", assertThrows(CustomException.class, () -> controller.translateCase(
-                Map.of("id", 1, "locale", "zh"), request)).getCode());
+        assertEquals(result, controller.translateCase(Map.of("id", 1, "locale", "zh",
+                "withHistory", true, "title", "Injected client text"), request).getData());
         request.setAttribute("authenticatedId", 8);
         assertEquals("403", assertThrows(CustomException.class, () -> controller.translateCase(
-                Map.of("id", 1, "locale", "zh", "allowExternal", true), request)).getCode());
+                Map.of("id", 1, "locale", "zh", "withHistory", true), request)).getCode());
+        verify(saved, times(1)).snapshot(1,original,"zh",true);
         verifyNoInteractions(translator);
         verify(mapper, never()).history(anyInt());
-    }
-
-    @Test
-    void confirmedPrivateCaseTranslatesSafeFieldsAndNotesWithoutRawClientText() {
-        IndexFeedbackTranslationController controller = new IndexFeedbackTranslationController();
-        FeedbackMapper mapper = mock(FeedbackMapper.class);
-        IndexTranslateService translator = mock(IndexTranslateService.class);
-        ReflectionTestUtils.setField(controller, "feedback", mapper);
-        ReflectionTestUtils.setField(controller, "translator", translator);
-        when(mapper.translationSource(1)).thenReturn(Map.of("id", 1, "userId", 7,
-                "title", "Road closure", "description", "Contact person@example.test", "contentLang", "en"));
-        when(mapper.history(1)).thenReturn(List.of(
-                Map.of("id", 21, "operatorRole", "USER", "newStatus", "SUBMITTED", "note", "Private submission"),
-                Map.of("id", 22, "operatorRole", "STAFF", "newStatus", "IN_PROGRESS", "note", "Work started"),
-                Map.of("id", 23, "operatorRole", "STAFF", "newStatus", "IN_PROGRESS", "note", "Phone number 123456789")));
-        Map<String, String> inputs = Map.of("f_title", "Road closure", "h_22", "Work started");
-        when(translator.translatePrivate(inputs, "en", "zh"))
-                .thenReturn(Map.of("f_title", "道路封闭", "h_22", "施工开始"));
-        MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setAttribute("authenticatedRole", "USER");
-        request.setAttribute("authenticatedId", 7);
-        Map<?, ?> result = (Map<?, ?>) controller.translateCase(Map.of("id", 1, "locale", "zh",
-                "allowExternal", true, "withHistory", true, "title", "Injected client text"), request).getData();
-
-        assertEquals(Map.of("title", "道路封闭"), result.get("fields"));
-        assertEquals(Map.of("22", "施工开始"), result.get("history"));
-        verify(translator).translatePrivate(inputs, "en", "zh");
-        verifyNoMoreInteractions(translator);
     }
 }

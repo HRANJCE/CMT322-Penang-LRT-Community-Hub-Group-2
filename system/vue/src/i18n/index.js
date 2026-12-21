@@ -119,8 +119,7 @@ export function content(row, field) {
   if (translated && validScript(translated, loc))
     return String(translated);
   if (row.__translationState?.[loc] === 'private')
-    return t('Original text (privacy protected): {text}', { text: raw });
-  return pendingText(row, loc);
+    return String(raw);
 }
 const apiMessages = {
   "Too many events to export. Narrow the filters.": "Too many events to export. Narrow the filters.",

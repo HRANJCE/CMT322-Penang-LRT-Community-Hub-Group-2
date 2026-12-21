@@ -100,13 +100,13 @@ function popupContent(item) {
   const pane = document.createElement('div');
   pane.className = 'lrt-map-popup';
   const title = document.createElement('b');
-  title.textContent = `${t('Case #')}${item.id} · ${content(item, 'title')}`;
+  title.textContent = `${t('Case #')}${item.id} · ${props.mode === 'read' ? (item.title ?? '') : content(item, 'title')}`;
   pane.appendChild(title);
   const state = document.createElement('p');
   state.textContent = `${enumLabel(item.category)} · ${enumLabel(item.status)}`;
   pane.appendChild(state);
   const location = document.createElement('small');
-  location.textContent = content(item, 'location');
+  location.textContent = props.mode === 'read' ? (item.location ?? '') : content(item, 'location');
   pane.appendChild(location);
   return pane;
 }

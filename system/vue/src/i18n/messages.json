@@ -3033,5 +3033,20 @@
     "en": "Translation unavailable: {text}",
     "zh": "暂无法翻译：{text}",
     "ms": "Terjemahan tidak tersedia: {text}"
+  },
+  "Show translation": {
+    "en": "Show translation",
+    "zh": "显示翻译",
+    "ms": "Papar terjemahan"
+  },
+  "Hide translation": {
+    "en": "Hide translation",
+    "zh": "隐藏翻译",
+    "ms": "Sembunyikan terjemahan"
+  },
+  "Private translation notice": {
+    "en": "Feedback and replies may be automatically translated by a third-party service after screening. Avoid including passwords, identity documents or unnecessary personal information. The original stays private under existing case permissions.",
+    "zh": "反馈和回复可能经过筛查后由第三方服务自动翻译。请勿填写密码、证件或不必要的个人资料。原文仍受现有工单访问权限保护。",
+    "ms": "Maklum balas dan balasan mungkin diterjemahkan secara automatik oleh perkhidmatan pihak ketiga selepas saringan. Elakkan kata laluan, dokumen pengenalan atau maklumat peribadi yang tidak diperlukan. Teks asal kekal tertakluk pada kebenaran akses kes."
   }
 }

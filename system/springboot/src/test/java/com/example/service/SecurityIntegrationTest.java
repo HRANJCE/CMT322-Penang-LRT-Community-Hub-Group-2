@@ -340,7 +340,7 @@ class SecurityIntegrationTest {
         expectCode(auth(get("/lrt/feedback/history/42"), userToken()), "200")
                 .andExpect(jsonPath("$.data[0].note").value("Owned case"));
         expectCode(auth(get("/lrt/translation/feedback").param("ids", "42").param("locale", "zh"),
-                userToken()), "200").andExpect(jsonPath("$.data['42'].privacyProtected").value(true));
+                userToken()), "200").andExpect(jsonPath("$.data['42'].fieldStates.title").value("PENDING"));
     }
 
     @Test
