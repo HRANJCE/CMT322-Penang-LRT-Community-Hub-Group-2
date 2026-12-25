@@ -22,6 +22,8 @@
   </div>
 </template>
 <script setup>
+import { onScopeDispose } from 'vue';
+import { ElMessage } from 'element-plus';
 import { ref, onMounted } from 'vue';
 import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
@@ -43,19 +45,37 @@ function auditDetails(value) {
 }
 const rows = ref([]), total = ref(0), page = ref(1), loading = ref(false);
 
-async function load() {
-  loading.value = true;
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
+async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
+  if (!silent) loading.value = true;
   try {
-    const r = await request.get('/admin/audit', { params: { pageNum: page.value, pageSize: 20 } });
+    const r = await request.get('/admin/audit', {
+      params: { pageNum: page.value, pageSize: 20 }, silentError: silent, signal: loadController.signal
+    });
+    if (sequence !== loadSequence) return;
     if (r.code === '200') {
       rows.value = r.data.records || [];
       total.value = r.data.total || 0;
     }
+    else if (!silent) ElMessage.error(r.msg);
   }
+  catch { /* The shared interceptor reports foreground errors. */ }
   finally {
-    loading.value = false;
+    if (sequence === loadSequence) loading.value = false;
   }
 }
 onMounted(() => load());
-useSmartRefresh(load, { intervalMs: 30000 });
+useSmartRefresh(() => load(true), { intervalMs: 30000 });
 </script>

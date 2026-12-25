@@ -7,6 +7,51 @@ const fields = {
   pin: ['title', 'location']
 };
 const locales = ['en', 'zh', 'ms'];
+const inFlight = new Map();
+const recent = new Map();
+
+function rowKey(row, type) {
+  return JSON.stringify([row.id, ...fields[type].map(field =>
+    [row[field], row[field + 'Zh'], row[field + 'Ms']]), row.contentLang]);
+}
+
+function readTranslations(type, locale, rows) {
+  const key = JSON.stringify([type, locale, rows.map(row => rowKey(row, type))]);
+  const saved = recent.get(key);
+  if (saved && saved.expires > Date.now())
+    return Promise.resolve(saved.response);
+  if (inFlight.has(key))
+    return inFlight.get(key);
+
+  const endpoint = type === 'pin' ? '/lrt/translation/public-pins' : '/lrt/translation/public';
+  const pending = request.get(endpoint, {
+    params: { ...(type === 'pin' ? {} : { type }), locale, ids: rows.map(row => row.id).join(',') },
+    timeout: 150000, silentError: true
+  }).then(response => {
+    // Never persist public content to browser storage. Brief caching avoids repeated
+    // polling of the same database records during automatic refresh.
+    const suffix = locale === 'zh' ? 'Zh' : 'Ms';
+    const complete = response.code === '200' && rows.every(row =>
+      fields[type].every(field => {
+        const needed = type === 'pin' ? needsTranslation(row, field, locale)
+          : needsOfficialTranslation(row, field, locale, suffix);
+        return !needed || Boolean(String(response.data?.[row.id]?.[type === 'pin' ? field : field + suffix] || '').trim());
+      }));
+    recent.set(key, { response, expires: Date.now() + (complete ? 120000 : 20000) });
+    while (recent.size > 120)
+      recent.delete(recent.keys().next().value);
+    return response;
+  }).catch(() => {
+    const response = { code: '503', data: {} };
+    recent.set(key, { response, expires: Date.now() + 20000 });
+    while (recent.size > 120)
+      recent.delete(recent.keys().next().value);
+    return response;
+  }).finally(() => inFlight.delete(key));
+
+  inFlight.set(key, pending);
+  return pending;
+}
 
 function authored(row, field) {
   const raw = String(row?.[field] || '');
@@ -50,23 +95,22 @@ export async function autoTranslateRows(rows, type) {
     return;
   const suffix = locale === 'zh' ? 'Zh' : 'Ms';
   const needed = rows.filter(row => {
-    if (!Number.isInteger(Number(row?.id)))
+    if (!Number.isSafeInteger(Number(row?.id)) || Number(row.id) <= 0)
       return false;
     return fields[type].some(field => type === 'pin'
       ? needsTranslation(row, field, locale)
       : needsOfficialTranslation(row, field, locale, suffix));
   });
-  const endpoint = type === 'pin' ? '/lrt/translation/public-pins' : '/lrt/translation/public';
   for (let i = 0; i < needed.length; i += 10) {
     if (locale !== language.locale)
       return;
     const chunk = needed.slice(i, i + 10);
+    const sourceKeys = chunk.map(row => rowKey(row, type));
     chunk.forEach(row => markState(row, locale, 'loading'));
     try {
-      const r = await request.get(endpoint, { params: { ...(type === 'pin' ? {} : { type }), locale, ids: chunk.map(x => x.id).join(',') }, timeout: 150000 });
-      if (locale !== language.locale)
-        return;
-      for (const row of chunk) {
+      const r = await readTranslations(type, locale, chunk);
+      for (const [index, row] of chunk.entries()) {
+        if (sourceKeys[index] !== rowKey(row, type)) continue;
         const values = r.code === '200' ? r.data?.[String(row.id)] || {} : {};
         for (const field of fields[type]) {
           if (type === 'pin')

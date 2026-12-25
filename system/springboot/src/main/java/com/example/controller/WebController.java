@@ -150,6 +150,11 @@ public class WebController {
         return Result.success();
     }
 
+    @PostMapping("/auth/password-reset/send-code")
+    public Result resetSendCode(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        return Result.success(reset.sendCode(body, request.getRemoteAddr()));
+    }
+
     @PostMapping("/auth/password-reset/verify")
     public Result resetVerify(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         return Result.success(Map.of("resetToken", reset.verify(body, request.getRemoteAddr()),

@@ -34,7 +34,7 @@ import static org.mockito.Mockito.mock;
         EventRegistrationController.class, EventLogisticsController.class, EventAttendanceController.class,
         EventAnalyticsController.class, EventAnalyticsExportController.class,
         AdminService.class, StaffService.class, CommunityUserService.class,
-        AccountUsernameService.class, PasswordResetService.class, LoginAttemptService.class,
+        AccountUsernameService.class, PasswordResetService.class, PasswordResetChallengeStore.class, LoginAttemptService.class,
         Phase5Service.class, FeedbackService.class, PrivateFeedbackTranslationService.class, CommunityEventService.class,
         EventRegistrationService.class, EventLogisticsService.class, EventAttendanceService.class,
         EventAnalyticsService.class, EventAnalyticsExportService.class
@@ -96,8 +96,8 @@ class SecurityIntegrationConfig {
     }
 
     @Bean
-    PasswordResetMapper passwordResetMapper() {
-        return mock(PasswordResetMapper.class);
+    VerificationMailService verificationMailService() {
+        return mock(VerificationMailService.class);
     }
 
     @Bean

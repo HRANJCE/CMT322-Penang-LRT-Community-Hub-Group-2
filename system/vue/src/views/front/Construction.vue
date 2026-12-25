@@ -32,6 +32,7 @@
   </div>
 </template>
 <script setup>
+import { onScopeDispose } from 'vue';
 import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
 import { autoTranslateRows } from '@/utils/autoTranslate.js';
 import { ref, onMounted, watch } from 'vue';
@@ -46,13 +47,27 @@ const items = ref([]);
 const loading = ref(false);
 const error = ref('');
 
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
 async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
   if (!silent) {
     loading.value = true;
     error.value = '';
   }
   try {
-    let r = await request.get('/lrt/construction/list', { params: { keyword: keyword.value, zone: zone.value } });
+    let r = await request.get('/lrt/construction/list', { params: { keyword: keyword.value, zone: zone.value }, silentError: silent, signal: loadController.signal });
+    if (sequence !== loadSequence) return;
     if (r.code === '200') {
       items.value = r.data || [];
       error.value = '';
@@ -61,12 +76,12 @@ async function load(silent = false) {
     else if (!silent)
       error.value = r.msg;
   }
-  catch {
-    if (!silent)
-      error.value = t('Unable to load construction updates');
+  catch (e) {
+    if (!silent && sequence === loadSequence)
+      error.value = e.userMessage || t('Unable to load construction updates');
   }
   finally {
-    if (!silent)
+    if (!silent && sequence === loadSequence)
       loading.value = false;
   }
 }

@@ -49,8 +49,10 @@ const router = useRouter(), formRef = ref(), loading = ref(false), form = reacti
 const rules = computed(() => ({ username: [{ required: true, message: t('Enter username'), trigger: 'blur' }], password: [{ required: true, message: t('Enter password'), trigger: 'blur' }] }));
 
 async function login() {
+  if (loading.value) return;
   if (!await formRef.value.validate().catch(() => false))
     return;
+  if (loading.value) return;
   loading.value = true;
   try {
     const res = await request.post('/login', form);

@@ -13,6 +13,9 @@ public interface CommunityUserMapper {
             + "email, phone, avatar FROM community_user WHERE id=#{id}")
     Map<String, Object> findById(@Param("id") int id);
 
+    @Select("SELECT id, role, password, email, phone FROM community_user WHERE id=#{id} FOR UPDATE")
+    Map<String, Object> findByIdForUpdate(@Param("id") int id);
+
     @Insert("INSERT INTO community_user(username,password,name,stakeholder_type,role,email,phone"
             + ") VALUES(#{username},#{password},#{name},#{stakeholderType},'USER',#{email},"
             + "#{phone})")

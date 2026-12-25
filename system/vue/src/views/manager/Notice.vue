@@ -48,7 +48,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="data.formVisible = false">{{t('Cancel')}}</el-button>
-          <el-button type="primary" @click="save">{{t('Save')}}</el-button>
+          <el-button type="primary" :loading="data.saving" @click="save">{{t('Save')}}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { onScopeDispose } from 'vue';
 import { t, enumLabel, content, displayName } from "@/i18n/index.js";
 import { reactive, watch, onMounted } from "vue";
 import { useSmartRefresh } from "@/utils/useSmartRefresh.js";
@@ -68,6 +69,8 @@ import { Delete, Edit } from "@element-plus/icons-vue";
 const localKey = (key) => key + (language.locale === 'zh' ? 'Zh' : language.locale === 'ms' ? 'Ms' : '');
 const data = reactive({
   formVisible: false,
+  saving: false,
+  deleting: false,
   form: {},
   tableData: [],
   pageNum: 1,
@@ -76,14 +79,40 @@ const data = reactive({
   title: null,
   ids: []
 });
-const load = async () => {
-  const res = await request.get('/notice/selectPage', {
-    params: { pageNum: data.pageNum, pageSize: data.pageSize, title: data.title }
-  });
-  if (res.code === '200') {
-    data.tableData = res.data?.list || [];
-    void autoTranslateRows(data.tableData, 'notice');
-    data.total = res.data?.total;
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+let loading = false;
+
+const load = async (silent = false) => {
+  silent = silent === true;
+  if (silent && loading) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
+  loading = true;
+  try {
+    const res = await request.get('/notice/selectPage', {
+      params: { pageNum: data.pageNum, pageSize: data.pageSize, title: data.title },
+      silentError: silent, signal: loadController.signal
+    });
+    if (sequence !== loadSequence) return;
+
+    if (res.code === '200') {
+      data.tableData = res.data?.list || [];
+      void autoTranslateRows(data.tableData, 'notice');
+      data.total = res.data?.total;
+    }
+    else if (!silent)
+      ElMessage.error(res.msg);
+  }
+  catch { /* The shared interceptor reports foreground errors. */ }
+  finally {
+    if (sequence === loadSequence) loading = false;
   }
 };
 const handleAdd = () => {
@@ -98,64 +127,58 @@ const handleEdit = (row) => {
   data.form = JSON.parse(JSON.stringify(row));
   data.formVisible = true;
 };
-const add = () => {
-  request.post('/notice/add', data.form).then(res => {
+const save = async () => {
+  if (data.saving) return;
+  data.saving = true;
+  try {
+    const res = data.form.id
+      ? await request.put('/notice/update', data.form)
+      : await request.post('/notice/add', data.form);
     if (res.code === '200') {
       ElMessage.success(t('Operation successful'));
       data.formVisible = false;
-      load();
+      await load();
     }
-    else {
+    else
       ElMessage.error(res.msg);
-    }
-  });
+  }
+  catch { /* Transport errors are already reported by request.js. */ }
+  finally {
+    data.saving = false;
+  }
 };
-const update = () => {
-  request.put('/notice/update', data.form).then(res => {
+
+const deleteNotices = async (url, config = {}) => {
+  if (data.deleting) return;
+  data.deleting = true;
+  try {
+    await ElMessageBox.confirm(t('Delete permanently?'), t('Confirm'), { type: 'warning' });
+    const res = await request.delete(url, config);
     if (res.code === '200') {
-      ElMessage.success(t('Operation successful'));
-      data.formVisible = false;
-      load();
+      ElMessage.success(t('Deleted successfully'));
+      await load();
     }
-  });
+    else
+      ElMessage.error(res.msg);
+  }
+  catch { /* Cancellation is normal; transport errors are handled centrally. */ }
+  finally {
+    data.deleting = false;
+  }
 };
-const save = () => {
-  data.form.id ? update() : add();
-};
+
 const del = (id) => {
-  ElMessageBox.confirm(t('Delete permanently?'), t('Confirm'), { type: 'warning' }).then(res => {
-    request.delete('/notice/delete/' + id).then(res => {
-      if (res.code === '200') {
-        ElMessage.success(t('Deleted successfully'));
-        load();
-      }
-      else {
-        ElMessage.error(res.msg);
-      }
-    });
-  }).catch(err => {
-    console.error(err);
-  });
+  void deleteNotices('/notice/delete/' + id);
 };
+
 const delBatch = () => {
   if (!data.ids.length) {
     ElMessage.warning(t('Select data first'));
     return;
   }
-  ElMessageBox.confirm(t('Delete permanently?'), t('Confirm'), { type: 'warning' }).then(res => {
-    request.delete("/notice/delete/batch", { data: data.ids }).then(res => {
-      if (res.code === '200') {
-        ElMessage.success(t('Operation successful'));
-        load();
-      }
-      else {
-        ElMessage.error(res.msg);
-      }
-    });
-  }).catch(err => {
-    console.error(err);
-  });
+  void deleteNotices('/notice/delete/batch', { data: [...data.ids] });
 };
+
 const handleSelectionChange = (rows) => {
   data.ids = rows.map(v => v.id);
 };
@@ -169,5 +192,5 @@ watch(() => language.locale, () => {
 onMounted(() => {
   void load();
 });
-useSmartRefresh(load, { intervalMs: 30000, enabled: () => !data.formVisible && data.ids.length === 0 });
+useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !data.formVisible && !data.saving && !data.deleting && data.ids.length === 0 });
 </script>

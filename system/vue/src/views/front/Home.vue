@@ -583,30 +583,40 @@ function openNotifications() {
   window.dispatchEvent(new Event('lrt322:open-notifications'));
 }
 
-async function loadHome() {
-  const [construction, announcements, pins] = await Promise.allSettled([
-    request.get('/lrt/construction/list'),
-    request.get('/notice/selectAll'),
-    request.get('/lrt/map/public')
-  ]);
+let homeLoading = false;
 
-  if (construction.status === 'fulfilled' && construction.value.code === '200') {
-    updates.value = construction.value.data || [];
-    error.value = '';
-    void autoTranslateRows(updates.value.slice(0, 4), 'construction');
-  }
-  else if (!updates.value.length) {
-    error.value = t('Unable to load construction updates');
-  }
+async function loadHome(silent = false) {
+  if (homeLoading) return;
+  homeLoading = true;
+  try {
+    const [construction, announcements, pins] = await Promise.allSettled([
+      request.get('/lrt/construction/list', { silentError: silent }),
+      request.get('/notice/selectAll', { silentError: silent }),
+      request.get('/lrt/map/public', { silentError: silent })
+    ]);
 
-  if (announcements.status === 'fulfilled' && announcements.value.code === '200') {
-    notices.value = announcements.value.data || [];
-    void autoTranslateRows(notices.value.slice(0, 5), 'notice');
-  }
+    if (construction.status === 'fulfilled' && construction.value.code === '200') {
+      updates.value = construction.value.data || [];
+      error.value = '';
+      void autoTranslateRows(updates.value.slice(0, 4), 'construction');
+    }
+    else if (!updates.value.length) {
+      error.value = construction.status === 'fulfilled' ? construction.value.msg :
+        construction.reason?.userMessage || t('Unable to load construction updates');
+    }
 
-  if (pins.status === 'fulfilled' && pins.value.code === '200') {
-    publicPins.value = pins.value.data || [];
-    void autoTranslateRows(publicPins.value, 'pin');
+    if (announcements.status === 'fulfilled' && announcements.value.code === '200') {
+      notices.value = announcements.value.data || [];
+      void autoTranslateRows(notices.value.slice(0, 5), 'notice');
+    }
+
+    if (pins.status === 'fulfilled' && pins.value.code === '200') {
+      publicPins.value = pins.value.data || [];
+      void autoTranslateRows(publicPins.value, 'pin');
+    }
+  }
+  finally {
+    homeLoading = false;
   }
 }
 
@@ -626,7 +636,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleHeroPageVisibility);
   heroVideo.value?.pause();
 });
-useSmartRefresh(loadHome, { intervalMs: 30000 });
+useSmartRefresh(() => loadHome(true), { intervalMs: 30000 });
 watch(() => language.locale, () => {
   if (selectedStationCode.value && stationDrawerOpen.value) {
     void loadStationOverview(selectedStationCode.value);

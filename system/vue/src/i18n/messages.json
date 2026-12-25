@@ -3303,5 +3303,775 @@
     "en": "Some translations are unavailable; original text is shown.",
     "zh": "部分译文暂不可用，已保留原文。",
     "ms": "Sesetengah terjemahan tidak tersedia; teks asal dipaparkan."
+  },
+  "Invalid request": {
+    "en": "Invalid request",
+    "zh": "请求参数不正确",
+    "ms": "Permintaan tidak sah"
+  },
+  "Permission denied": {
+    "en": "Permission denied",
+    "zh": "权限不足",
+    "ms": "Akses ditolak"
+  },
+  "Resource not found": {
+    "en": "Resource not found",
+    "zh": "请求的资源不存在",
+    "ms": "Sumber tidak ditemui"
+  },
+  "Request method not allowed": {
+    "en": "Request method not allowed",
+    "zh": "接口请求方式不正确",
+    "ms": "Kaedah permintaan tidak dibenarkan"
+  },
+  "Request timed out": {
+    "en": "Request timed out",
+    "zh": "请求超时，服务器未在规定时间内响应",
+    "ms": "Permintaan tamat masa"
+  },
+  "Data conflict": {
+    "en": "Data conflict",
+    "zh": "数据发生冲突，请刷新后重试",
+    "ms": "Konflik data, muat semula dan cuba lagi"
+  },
+  "Upload too large": {
+    "en": "Upload too large",
+    "zh": "上传文件超出大小限制",
+    "ms": "Fail yang dimuat naik terlalu besar"
+  },
+  "Unsupported request format": {
+    "en": "Unsupported request format",
+    "zh": "请求数据格式不受支持",
+    "ms": "Format permintaan tidak disokong"
+  },
+  "Too many requests": {
+    "en": "Too many requests",
+    "zh": "请求过于频繁，请稍后重试",
+    "ms": "Terlalu banyak permintaan, cuba lagi kemudian"
+  },
+  "Bad gateway": {
+    "en": "Bad gateway",
+    "zh": "网关连接后端失败",
+    "ms": "Get laluan gagal menyambung ke pelayan"
+  },
+  "Service temporarily unavailable": {
+    "en": "Service temporarily unavailable",
+    "zh": "服务暂时不可用",
+    "ms": "Perkhidmatan tidak tersedia buat sementara"
+  },
+  "Gateway timed out": {
+    "en": "Gateway timed out",
+    "zh": "网关等待后端响应超时",
+    "ms": "Get laluan tamat masa"
+  },
+  "Required parameter missing": {
+    "en": "Required parameter missing",
+    "zh": "缺少必要参数",
+    "ms": "Parameter wajib tiada"
+  },
+  "Account not found": {
+    "en": "Account not found",
+    "zh": "账号不存在",
+    "ms": "Akaun tidak ditemui"
+  },
+  "Old password incorrect": {
+    "en": "Old password incorrect",
+    "zh": "原密码不正确",
+    "ms": "Kata laluan lama salah"
+  },
+  "Device is offline": {
+    "en": "Device is offline",
+    "zh": "设备未连接网络",
+    "ms": "Peranti tidak tersambung ke rangkaian"
+  },
+  "Network or CORS error": {
+    "en": "Network or CORS error",
+    "zh": "无法连接后端或请求被浏览器跨域策略拦截，请检查服务地址及 CORS 配置",
+    "ms": "Sambungan pelayan gagal atau disekat oleh CORS; semak alamat pelayan dan konfigurasi CORS"
+  },
+  "Request could not be created": {
+    "en": "Request could not be created",
+    "zh": "请求构建失败，请检查前端配置",
+    "ms": "Permintaan gagal dibina; semak konfigurasi klien"
+  },
+  "Unexpected server response": {
+    "en": "Unexpected server response",
+    "zh": "服务器响应格式异常，请检查接口或代理配置",
+    "ms": "Format respons pelayan tidak dijangka"
+  },
+  "Error reference": {
+    "en": "Error reference",
+    "zh": "错误追踪编号",
+    "ms": "Rujukan ralat"
+  },
+  "Invalid request parameters or body": {
+    "en": "Invalid request parameters or body",
+    "zh": "请求参数类型、必填字段或请求体不正确",
+    "ms": "Parameter atau isi permintaan tidak sah"
+  },
+  "Duplicate record": {
+    "en": "Duplicate record",
+    "zh": "记录已存在，无法重复添加",
+    "ms": "Rekod sudah wujud"
+  },
+  "Database constraint conflict": {
+    "en": "Database constraint conflict",
+    "zh": "数据违反数据库约束，请检查关联记录",
+    "ms": "Konflik kekangan pangkalan data"
+  },
+  "Database connection unavailable": {
+    "en": "Database connection unavailable",
+    "zh": "数据库连接失败，请检查 MySQL 与连接配置",
+    "ms": "Sambungan pangkalan data tidak tersedia"
+  },
+  "Database query timed out": {
+    "en": "Database query timed out",
+    "zh": "数据库查询超时",
+    "ms": "Pertanyaan pangkalan data tamat masa"
+  },
+  "Database temporarily busy": {
+    "en": "Database temporarily busy",
+    "zh": "数据库暂时繁忙，请稍后重试",
+    "ms": "Pangkalan data sibuk buat sementara"
+  },
+  "Database query or schema error": {
+    "en": "Database query or schema error",
+    "zh": "数据库查询或表结构异常，请检查 SQL 与数据库迁移",
+    "ms": "Ralat pertanyaan atau skema pangkalan data"
+  },
+  "Database operation failed": {
+    "en": "Database operation failed",
+    "zh": "数据库操作失败",
+    "ms": "Operasi pangkalan data gagal"
+  },
+  "Administrator permission required": {
+    "en": "Administrator permission required",
+    "zh": "需要管理员权限",
+    "ms": "Kebenaran pentadbir diperlukan"
+  },
+  "Incorrect account type": {
+    "en": "Incorrect account type",
+    "zh": "登录账号类型不匹配",
+    "ms": "Jenis akaun tidak sepadan"
+  },
+  "Please complete valid feedback details": {
+    "en": "Please complete valid feedback details",
+    "zh": "请填写完整且有效的反馈信息",
+    "ms": "Lengkapkan butiran maklum balas yang sah"
+  },
+  "Invalid construction ID": {
+    "en": "Invalid construction ID",
+    "zh": "施工记录编号无效",
+    "ms": "ID pembinaan tidak sah"
+  },
+  "Construction item not found": {
+    "en": "Construction item not found",
+    "zh": "施工记录不存在",
+    "ms": "Rekod pembinaan tidak ditemui"
+  },
+  "Feedback not found": {
+    "en": "Feedback not found",
+    "zh": "反馈工单不存在",
+    "ms": "Maklum balas tidak ditemui"
+  },
+  "Not your feedback": {
+    "en": "Not your feedback",
+    "zh": "无权访问其他用户的反馈",
+    "ms": "Anda tiada akses kepada maklum balas pengguna lain"
+  },
+  "Invalid type or status": {
+    "en": "Invalid type or status",
+    "zh": "类型或状态不正确",
+    "ms": "Jenis atau status tidak sah"
+  },
+  "Text is too long": {
+    "en": "Text is too long",
+    "zh": "输入的文字超过长度限制",
+    "ms": "Teks terlalu panjang"
+  },
+  "End time must follow start time": {
+    "en": "End time must follow start time",
+    "zh": "结束时间必须晚于开始时间",
+    "ms": "Masa tamat mesti selepas masa mula"
+  },
+  "Invalid date time": {
+    "en": "Invalid date time",
+    "zh": "日期或时间格式错误",
+    "ms": "Tarikh atau masa tidak sah"
+  },
+  "Choose an account role": {
+    "en": "Choose an account role",
+    "zh": "请选择账号角色",
+    "ms": "Pilih peranan akaun"
+  },
+  "Invalid account role": {
+    "en": "Invalid account role",
+    "zh": "账号角色无效",
+    "ms": "Peranan akaun tidak sah"
+  },
+  "Invalid account selection": {
+    "en": "Invalid account selection",
+    "zh": "选中的账号无效",
+    "ms": "Pilihan akaun tidak sah"
+  },
+  "Invalid coordinates": {
+    "en": "Invalid coordinates",
+    "zh": "地图坐标无效",
+    "ms": "Koordinat tidak sah"
+  },
+  "Both coordinates are required": {
+    "en": "Both coordinates are required",
+    "zh": "必须同时提供经纬度",
+    "ms": "Kedua-dua koordinat diperlukan"
+  },
+  "Invalid language": {
+    "en": "Invalid language",
+    "zh": "语言参数无效",
+    "ms": "Bahasa tidak sah"
+  },
+  "Invalid profile fields": {
+    "en": "Invalid profile fields",
+    "zh": "个人资料字段无效",
+    "ms": "Medan profil tidak sah"
+  },
+  "Invalid profile": {
+    "en": "Invalid profile",
+    "zh": "个人资料无效",
+    "ms": "Profil tidak sah"
+  },
+  "Invalid record IDs": {
+    "en": "Invalid record IDs",
+    "zh": "记录编号无效",
+    "ms": "ID rekod tidak sah"
+  },
+  "Invalid record id": {
+    "en": "Invalid record id",
+    "zh": "记录编号无效",
+    "ms": "ID rekod tidak sah"
+  },
+  "Invalid staff account": {
+    "en": "Invalid staff account",
+    "zh": "员工账号无效",
+    "ms": "Akaun kakitangan tidak sah"
+  },
+  "Invalid station code": {
+    "en": "Invalid station code",
+    "zh": "车站编号无效",
+    "ms": "Kod stesen tidak sah"
+  },
+  "Unknown station code": {
+    "en": "Unknown station code",
+    "zh": "车站不存在",
+    "ms": "Kod stesen tidak dikenali"
+  },
+  "Invalid status": {
+    "en": "Invalid status",
+    "zh": "状态无效",
+    "ms": "Status tidak sah"
+  },
+  "Invalid category": {
+    "en": "Invalid category",
+    "zh": "类别无效",
+    "ms": "Kategori tidak sah"
+  },
+  "Missing id": {
+    "en": "Missing id",
+    "zh": "缺少记录编号",
+    "ms": "ID rekod tiada"
+  },
+  "Unsupported translation request": {
+    "en": "Unsupported translation request",
+    "zh": "翻译请求的类型或语言不受支持",
+    "ms": "Permintaan terjemahan tidak disokong"
+  },
+  "Too many records": {
+    "en": "Too many records",
+    "zh": "查询记录数超出限制",
+    "ms": "Terlalu banyak rekod"
+  },
+  "Search too long": {
+    "en": "Search too long",
+    "zh": "搜索关键词过长",
+    "ms": "Kata kunci carian terlalu panjang"
+  },
+  "Invalid attachment ID": {
+    "en": "Invalid attachment ID",
+    "zh": "附件编号无效",
+    "ms": "ID lampiran tidak sah"
+  },
+  "Attachment not found": {
+    "en": "Attachment not found",
+    "zh": "附件不存在",
+    "ms": "Lampiran tidak ditemui"
+  },
+  "Image not found": {
+    "en": "Image not found",
+    "zh": "图片不存在",
+    "ms": "Imej tidak ditemui"
+  },
+  "Not your attachment": {
+    "en": "Not your attachment",
+    "zh": "无权访问此附件",
+    "ms": "Anda tiada akses kepada lampiran ini"
+  },
+  "Private attachment": {
+    "en": "Private attachment",
+    "zh": "该附件为私密内容",
+    "ms": "Lampiran ini peribadi"
+  },
+  "Attachment not linked to a case": {
+    "en": "Attachment not linked to a case",
+    "zh": "附件未关联工单",
+    "ms": "Lampiran tidak dipautkan kepada kes"
+  },
+  "Attachment is missing or not yours": {
+    "en": "Attachment is missing or not yours",
+    "zh": "附件不存在或不属于当前账号",
+    "ms": "Lampiran tiada atau bukan milik akaun ini"
+  },
+  "Attached images cannot be deleted from a submitted case": {
+    "en": "Attached images cannot be deleted from a submitted case",
+    "zh": "已提交工单的附件不能直接删除",
+    "ms": "Lampiran kes yang dihantar tidak boleh dipadam"
+  },
+  "Invalid file name": {
+    "en": "Invalid file name",
+    "zh": "文件名无效",
+    "ms": "Nama fail tidak sah"
+  },
+  "Invalid image": {
+    "en": "Invalid image",
+    "zh": "图片无效",
+    "ms": "Imej tidak sah"
+  },
+  "Invalid image content": {
+    "en": "Invalid image content",
+    "zh": "图片内容无效",
+    "ms": "Kandungan imej tidak sah"
+  },
+  "Image cannot be decoded": {
+    "en": "Image cannot be decoded",
+    "zh": "图片解码失败",
+    "ms": "Imej tidak dapat dinyahkod"
+  },
+  "Unable to decode image": {
+    "en": "Unable to decode image",
+    "zh": "无法解码图片",
+    "ms": "Imej tidak dapat dinyahkod"
+  },
+  "Image dimensions or contents are invalid": {
+    "en": "Image dimensions or contents are invalid",
+    "zh": "图片尺寸或内容无效",
+    "ms": "Dimensi atau kandungan imej tidak sah"
+  },
+  "Image must be 1 byte to 5 MB": {
+    "en": "Image must be 1 byte to 5 MB",
+    "zh": "图片大小必须在 1 字节至 5 MB 之间",
+    "ms": "Saiz imej mestilah 1 bait hingga 5 MB"
+  },
+  "File extension does not match an image": {
+    "en": "File extension does not match an image",
+    "zh": "文件扩展名与图片格式不匹配",
+    "ms": "Sambungan fail tidak sepadan dengan imej"
+  },
+  "Only PNG, JPG and WEBP images are allowed": {
+    "en": "Only PNG, JPG and WEBP images are allowed",
+    "zh": "仅支持 PNG、JPG 和 WEBP 图片",
+    "ms": "Hanya imej PNG, JPG dan WEBP dibenarkan"
+  },
+  "Unable to store image": {
+    "en": "Unable to store image",
+    "zh": "服务器保存图片失败",
+    "ms": "Pelayan gagal menyimpan imej"
+  },
+  "Invalid feedback storage directory": {
+    "en": "Invalid feedback storage directory",
+    "zh": "反馈图片存储目录配置错误",
+    "ms": "Direktori storan maklum balas tidak sah"
+  },
+  "Unable to link evidence to case history": {
+    "en": "Unable to link evidence to case history",
+    "zh": "无法将证据附件关联至工单历史",
+    "ms": "Gagal memautkan bukti kepada sejarah kes"
+  },
+  "Account changed. Refresh and try again": {
+    "en": "Account changed. Refresh and try again",
+    "zh": "账号信息已变更，请刷新后重试",
+    "ms": "Akaun telah berubah, muat semula dan cuba lagi"
+  },
+  "Account details do not match": {
+    "en": "Account details do not match",
+    "zh": "账号验证信息不匹配",
+    "ms": "Butiran akaun tidak sepadan"
+  },
+  "Account not found in this account group": {
+    "en": "Account not found in this account group",
+    "zh": "当前账号组中不存在此账号",
+    "ms": "Akaun tidak ditemui dalam kumpulan ini"
+  },
+  "Account could not be created": {
+    "en": "Account could not be created",
+    "zh": "账号创建失败",
+    "ms": "Akaun gagal dicipta"
+  },
+  "Cannot delete your own account": {
+    "en": "Cannot delete your own account",
+    "zh": "不能删除当前登录的账号",
+    "ms": "Tidak boleh memadam akaun sendiri"
+  },
+  "Account selection contains another account role": {
+    "en": "Account selection contains another account role",
+    "zh": "选中的账号包含其他角色",
+    "ms": "Pilihan mengandungi peranan akaun lain"
+  },
+  "Invalid new password": {
+    "en": "Invalid new password",
+    "zh": "新密码不符合要求",
+    "ms": "Kata laluan baharu tidak sah"
+  },
+  "Invalid or expired reset session": {
+    "en": "Invalid or expired reset session",
+    "zh": "密码重置会话无效或已过期",
+    "ms": "Sesi tetapan semula tidak sah atau tamat tempoh"
+  },
+  "Invalid reset session": {
+    "en": "Invalid reset session",
+    "zh": "密码重置会话无效",
+    "ms": "Sesi tetapan semula tidak sah"
+  },
+  "Reset session already used": {
+    "en": "Reset session already used",
+    "zh": "密码重置会话已使用",
+    "ms": "Sesi tetapan semula telah digunakan"
+  },
+  "New password must be 8-72 characters": {
+    "en": "New password must be 8-72 characters",
+    "zh": "新密码必须为 8–72 个字符",
+    "ms": "Kata laluan baharu mestilah 8–72 aksara"
+  },
+  "New password must have at least 8 characters": {
+    "en": "New password must have at least 8 characters",
+    "zh": "新密码至少需要 8 个字符",
+    "ms": "Kata laluan baharu sekurang-kurangnya 8 aksara"
+  },
+  "Too many attempts; try again later": {
+    "en": "Too many attempts; try again later",
+    "zh": "尝试次数过多，请稍后重试",
+    "ms": "Terlalu banyak cubaan; cuba lagi kemudian"
+  },
+  "Too many reset requests; try again later": {
+    "en": "Too many reset requests; try again later",
+    "zh": "密码重置请求过于频繁，请稍后重试",
+    "ms": "Terlalu banyak permintaan tetapan semula; cuba lagi kemudian"
+  },
+  "Notification not found": {
+    "en": "Notification not found",
+    "zh": "通知不存在",
+    "ms": "Pemberitahuan tidak ditemui"
+  },
+  "Valid email and phone are required": {
+    "en": "Valid email and phone are required",
+    "zh": "请填写有效的电子邮箱和电话号码",
+    "ms": "E-mel dan nombor telefon yang sah diperlukan"
+  },
+  "Valid email is required": {
+    "en": "Valid email is required",
+    "zh": "请填写有效的电子邮箱",
+    "ms": "E-mel yang sah diperlukan"
+  },
+  "Valid phone is required": {
+    "en": "Valid phone is required",
+    "zh": "请填写有效的电话号码",
+    "ms": "Nombor telefon yang sah diperlukan"
+  },
+  "Administrator sign-in only": {
+    "en": "Administrator sign-in only",
+    "zh": "仅允许管理员登录",
+    "ms": "Log masuk pentadbir sahaja"
+  },
+  "Staff sign-in only": {
+    "en": "Staff sign-in only",
+    "zh": "仅允许员工登录",
+    "ms": "Log masuk kakitangan sahaja"
+  },
+  "Choose a station before sharing station feedback": {
+    "en": "Choose a station before sharing station feedback",
+    "zh": "公开车站反馈前必须选择车站",
+    "ms": "Pilih stesen sebelum berkongsi maklum balas"
+  },
+  "Closed or resolved cases cannot be reassigned": {
+    "en": "Closed or resolved cases cannot be reassigned",
+    "zh": "已关闭或解决的工单不能重新分配",
+    "ms": "Kes ditutup atau diselesaikan tidak boleh ditugaskan semula"
+  },
+  "Only resolved cases can be confirmed": {
+    "en": "Only resolved cases can be confirmed",
+    "zh": "只能确认已解决的工单",
+    "ms": "Hanya kes yang diselesaikan boleh disahkan"
+  },
+  "Only unassigned submitted cases can be claimed": {
+    "en": "Only unassigned submitted cases can be claimed",
+    "zh": "只能认领尚未分配的已提交工单",
+    "ms": "Hanya kes dihantar yang belum ditugaskan boleh dituntut"
+  },
+  "Please enter valid account details": {
+    "en": "Please enter valid account details",
+    "zh": "请输入有效的账号信息",
+    "ms": "Masukkan butiran akaun yang sah"
+  },
+  "Please use a 4-40 character username, password of 8-72 characters and valid name/type": {
+    "en": "Please use a 4-40 character username, password of 8-72 characters and valid name/type",
+    "zh": "用户名须为 4–40 个字符，密码须为 8–72 个字符，且姓名和类型有效",
+    "ms": "Gunakan nama pengguna 4–40 aksara, kata laluan 8–72 aksara dan nama atau jenis yang sah"
+  },
+  "Provide a response for the transition": {
+    "en": "Provide a response for the transition",
+    "zh": "变更工单状态时必须填写回复",
+    "ms": "Berikan respons untuk perubahan status"
+  },
+  "Provide a valid publication decision and reason": {
+    "en": "Provide a valid publication decision and reason",
+    "zh": "请提供有效的公开审核决定及理由",
+    "ms": "Berikan keputusan penerbitan dan sebab yang sah"
+  },
+  "Reassign this staff member's active cases before deletion": {
+    "en": "Reassign this staff member's active cases before deletion",
+    "zh": "请先转交该员工的未完成工单，再删除员工账号",
+    "ms": "Tugaskan semula kes aktif kakitangan ini sebelum memadam"
+  },
+  "Select a map location before publishing": {
+    "en": "Select a map location before publishing",
+    "zh": "发布前必须选择地图位置",
+    "ms": "Pilih lokasi peta sebelum menerbitkan"
+  },
+  "Select one case for translation": {
+    "en": "Select one case for translation",
+    "zh": "请选择一个待翻译工单",
+    "ms": "Pilih satu kes untuk diterjemah"
+  },
+  "Select up to 10 records": {
+    "en": "Select up to 10 records",
+    "zh": "最多选择 10 条记录",
+    "ms": "Pilih sehingga 10 rekod"
+  },
+  "Specify 1 to 10 records": {
+    "en": "Specify 1 to 10 records",
+    "zh": "请指定 1–10 条记录",
+    "ms": "Nyatakan 1 hingga 10 rekod"
+  },
+  "Staff account not found": {
+    "en": "Staff account not found",
+    "zh": "员工账号不存在",
+    "ms": "Akaun kakitangan tidak ditemui"
+  },
+  "There is no pending public sharing request": {
+    "en": "There is no pending public sharing request",
+    "zh": "没有待审核的公开分享申请",
+    "ms": "Tiada permintaan perkongsian awam yang belum disemak"
+  },
+  "This item has linked feedback. Keep it or unlink feedback first.": {
+    "en": "This item has linked feedback. Keep it or unlink feedback first.",
+    "zh": "此记录已关联反馈，请保留记录或先解除关联",
+    "ms": "Rekod ini mempunyai maklum balas berkaitan; kekalkan atau nyahpaut dahulu"
+  },
+  "This role cannot make that status transition": {
+    "en": "This role cannot make that status transition",
+    "zh": "当前角色无权执行此状态变更",
+    "ms": "Peranan ini tidak boleh membuat perubahan status tersebut"
+  },
+  "Unsupported role": {
+    "en": "Unsupported role",
+    "zh": "不支持该账号角色",
+    "ms": "Peranan tidak disokong"
+  },
+  "Up to 5 images per case": {
+    "en": "Up to 5 images per case",
+    "zh": "每次工单最多上传 5 张图片",
+    "ms": "Maksimum 5 imej bagi setiap kes"
+  },
+  "Send verification code": {
+    "en": "Send verification code",
+    "zh": "发送验证码",
+    "ms": "Hantar kod pengesahan"
+  },
+  "If your account details match, check your registered email for a verification code.": {
+    "en": "If your account details match, check your registered email for a verification code.",
+    "zh": "若账号资料匹配，请查收注册邮箱中的验证码。",
+    "ms": "Jika butiran akaun sepadan, semak kod pengesahan dalam e-mel berdaftar anda."
+  },
+  "Email verification code": {
+    "en": "Email verification code",
+    "zh": "邮箱验证码",
+    "ms": "Kod pengesahan e-mel"
+  },
+  "The verification code expires in five minutes.": {
+    "en": "The verification code expires in five minutes.",
+    "zh": "验证码将在五分钟后失效。",
+    "ms": "Kod pengesahan tamat tempoh dalam lima minit."
+  },
+  "Verify code": {
+    "en": "Verify code",
+    "zh": "验证验证码",
+    "ms": "Sahkan kod"
+  },
+  "Resend code in {seconds}s": {
+    "en": "Resend code in {seconds}s",
+    "zh": "{seconds} 秒后重新发送",
+    "ms": "Hantar semula dalam {seconds}s"
+  },
+  "Resend code": {
+    "en": "Resend code",
+    "zh": "重新发送验证码",
+    "ms": "Hantar semula kod"
+  },
+  "Enter a valid six-digit verification code": {
+    "en": "Enter a valid six-digit verification code",
+    "zh": "请输入有效的六位数字验证码",
+    "ms": "Masukkan kod pengesahan enam digit yang sah"
+  },
+  "Invalid or expired verification code": {
+    "en": "Invalid or expired verification code",
+    "zh": "验证码错误或已过期",
+    "ms": "Kod pengesahan tidak sah atau tamat tempoh"
+  },
+  "Verification attempts exhausted; request a new code": {
+    "en": "Verification attempts exhausted; request a new code",
+    "zh": "验证码尝试次数已用完，请重新获取",
+    "ms": "Percubaan pengesahan habis; minta kod baharu"
+  },
+  "Verification service is busy": {
+    "en": "Verification service is busy",
+    "zh": "验证码服务繁忙，请稍后重试",
+    "ms": "Perkhidmatan pengesahan sibuk"
+  },
+  "Email verification is not configured": {
+    "en": "Email verification is not configured",
+    "zh": "邮件验证码服务尚未配置",
+    "ms": "Pengesahan e-mel belum dikonfigurasi"
+  },
+  "Email sender configuration is invalid": {
+    "en": "Email sender configuration is invalid",
+    "zh": "发件邮箱配置无效",
+    "ms": "Konfigurasi pengirim e-mel tidak sah"
+  },
+  "Email service is busy; try again later": {
+    "en": "Email service is busy; try again later",
+    "zh": "邮件服务繁忙，请稍后重试",
+    "ms": "Perkhidmatan e-mel sibuk; cuba lagi nanti"
+  },
+  "Email service authentication failed": {
+    "en": "Email service authentication failed",
+    "zh": "SMTP 身份验证失败，请联系管理员",
+    "ms": "Pengesahan SMTP gagal; hubungi pentadbir"
+  },
+  "Email service connection timed out": {
+    "en": "Email service connection timed out",
+    "zh": "SMTP 邮件服务器连接超时",
+    "ms": "Sambungan pelayan SMTP tamat masa"
+  },
+  "Email service rejected or could not send the message": {
+    "en": "Email service rejected or could not send the message",
+    "zh": "SMTP 服务拒绝发送或投递失败",
+    "ms": "Perkhidmatan SMTP menolak atau gagal menghantar mesej"
+  },
+  "Email delivery failed": {
+    "en": "Email delivery failed",
+    "zh": "邮件发送失败",
+    "ms": "Penghantaran e-mel gagal"
+  },
+  "Email service TLS negotiation failed": {
+    "en": "Email service TLS negotiation failed",
+    "zh": "SMTP TLS 加密连接协商失败",
+    "ms": "Rundingan TLS perkhidmatan e-mel gagal"
+  },
+  "Email server connection failed": {
+    "en": "Email server connection failed",
+    "zh": "无法连接 SMTP 邮件服务器",
+    "ms": "Sambungan ke pelayan e-mel gagal"
+  },
+  "SMTP 525: source IP is not authorized": {
+    "en": "SMTP 525: source IP is not authorized",
+    "zh": "SMTP 525：当前 IP 未获授权",
+    "ms": "SMTP 525: Alamat IP tidak dibenarkan"
+  },
+  "SMTP 535: authentication credentials rejected": {
+    "en": "SMTP 535: authentication credentials rejected",
+    "zh": "SMTP 535：认证凭证被拒绝，请检查 SMTP 登录账号或密钥",
+    "ms": "SMTP 535: Kelayakan pengesahan ditolak"
+  },
+  "SMTP 450: service temporarily rejected the request; check account activation": {
+    "en": "SMTP 450: service temporarily rejected the request; check account activation",
+    "zh": "SMTP 450：服务暂时拒绝请求，请检查事务邮件服务是否激活",
+    "ms": "SMTP 450: Permintaan ditolak sementara; semak pengaktifan akaun"
+  },
+  "SMTP 454: temporary authentication failure": {
+    "en": "SMTP 454: temporary authentication failure",
+    "zh": "SMTP 454：邮件服务临时认证失败",
+    "ms": "SMTP 454: Kegagalan pengesahan sementara"
+  },
+  "Email sender must match SMTP account": {
+    "en": "Email sender must match SMTP account",
+    "zh": "发件邮箱必须与 SMTP 登录账号一致",
+    "ms": "Alamat pengirim mesti sepadan dengan akaun SMTP"
+  },
+  "Email server DNS lookup failed": {
+    "en": "Email server DNS lookup failed",
+    "zh": "SMTP 邮件服务器 DNS 解析失败",
+    "ms": "Carian DNS pelayan e-mel gagal"
+  },
+  "SMTP authentication rejected; check account and authorization code": {
+    "en": "SMTP authentication rejected; check account and authorization code",
+    "zh": "SMTP 认证被拒绝，请检查邮箱账号和客户端授权码",
+    "ms": "Pengesahan SMTP ditolak; semak akaun dan kod kebenaran"
+  },
+  "SMTP server temporarily rejected the request; try again later": {
+    "en": "SMTP server temporarily rejected the request; try again later",
+    "zh": "SMTP 服务暂时拒绝发送，可能达到限额，请稍后重试",
+    "ms": "Pelayan SMTP menolak permintaan buat sementara; cuba lagi nanti"
+  },
+  "SMTP rejected the sender or recipient address": {
+    "en": "SMTP rejected the sender or recipient address",
+    "zh": "SMTP 拒绝发件人或收件人地址，请检查地址及发信权限",
+    "ms": "SMTP menolak alamat pengirim atau penerima"
+  },
+  "SMTP message or mailbox quota exceeded": {
+    "en": "SMTP message or mailbox quota exceeded",
+    "zh": "SMTP 邮件大小或邮箱配额超限",
+    "ms": "Saiz mesej atau kuota peti mel melebihi had"
+  },
+  "SMTP message rejected by the mail server; check sending policy": {
+    "en": "SMTP message rejected by the mail server; check sending policy",
+    "zh": "SMTP 邮件被服务商拒绝，请检查发信规则及风控限制",
+    "ms": "Mesej SMTP ditolak; semak dasar penghantaran"
+  },
+  "Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces.": {
+    "en": "Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces. No required combination or uppercase letters. Maximum 72 UTF-8 bytes.",
+    "zh": "密码至少为6个字符，可使用字母、数字或特殊符号，不允许空格，不强制大小写或混合使用；最多72个UTF-8字节。",
+    "ms": "Gunakan sekurang-kurangnya 6 aksara. Huruf, nombor dan simbol dibenarkan; tanpa ruang. Tiada gabungan wajib atau huruf besar. Maksimum 72 bait UTF-8."
+  },
+  "Enter your new password (at least 6 characters)": {
+    "en": "Enter your new password (at least 6 characters)",
+    "zh": "请输入新密码（至少6个字符）",
+    "ms": "Masukkan kata laluan baharu (sekurang-kurangnya 6 aksara)"
+  },
+  "Enter the same new password again": {
+    "en": "Enter the same new password again",
+    "zh": "请再次输入相同的新密码",
+    "ms": "Masukkan semula kata laluan baharu yang sama"
+  },
+  "New password must contain at least 6 characters, no spaces, and at most 72 UTF-8 bytes": {
+    "en": "New password must contain at least 6 characters, no spaces, and at most 72 UTF-8 bytes. Letters, numbers and symbols are allowed.",
+    "zh": "新密码格式错误：至少6个字符，不能包含空格，最多72个UTF-8字节。可使用字母、数字或特殊符号。",
+    "ms": "Kata laluan baharu mestilah sekurang-kurangnya 6 aksara, tanpa ruang, maksimum 72 bait UTF-8."
+  },
+  "Confirmation must contain at least 6 characters, no spaces, and at most 72 UTF-8 bytes": {
+    "en": "Confirmation must contain at least 6 characters, no spaces, and at most 72 UTF-8 bytes.",
+    "zh": "确认密码格式错误：至少6个字符，不能包含空格，最多72个UTF-8字节。",
+    "ms": "Pengesahan mestilah sekurang-kurangnya 6 aksara, tanpa ruang, maksimum 72 bait UTF-8."
+  },
+  "Passwords do not match. Enter the same password twice.": {
+    "en": "Passwords do not match. Enter the same password twice.",
+    "zh": "两次输入的密码不一致，请输入相同的新密码。",
+    "ms": "Kata laluan tidak sepadan. Masukkan kata laluan yang sama dua kali."
   }
 }

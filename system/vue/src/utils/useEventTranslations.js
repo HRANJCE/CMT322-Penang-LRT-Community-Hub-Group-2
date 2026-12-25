@@ -43,14 +43,18 @@ export function useEventTranslations(getRows) {
     if (!visible.length) return '';
     if (failed.value) return 'failed';
     const entries = visible.map(field => entry(row, field));
-    if (waiting.value && entries.some(value => !value)) return 'pending';
+    if (entries.some(value => !value)) return waiting.value ? 'pending' : 'failed';
     if (entries.some(value => ['PENDING','RUNNING','RETRY'].includes(value?.state))) return 'pending';
     if (entries.some(value => ['SKIPPED','FAILED'].includes(value?.state))) return 'failed';
     return '';
   }
 
-  async function read(current, locale, attempt = 0) {
+  async function read(current, locale, attempt = 0, failures = 0) {
     if (current !== generation) return;
+    if (document.hidden || navigator.onLine === false) {
+      timer = setTimeout(() => void read(current, locale, attempt, failures), 10000);
+      return;
+    }
     const ids = [...new Set(rows.value.filter(row => fields.some(field => hasLetters(raw(row, field)))).map(idOf))];
     if (!ids.length) {
       waiting.value = false;
@@ -86,6 +90,8 @@ export function useEventTranslations(getRows) {
       if (current !== generation || signal.aborted) return;
       waiting.value = false;
       failed.value = true;
+      if (failures < 3)
+        timer = setTimeout(() => void read(current, locale, attempt, failures + 1), 10000 * (failures + 1));
     }
   }
 
@@ -95,7 +101,7 @@ export function useEventTranslations(getRows) {
     waiting.value = true;
     failed.value = false;
     void read(generation, language.locale);
-  }, { immediate: true, flush: 'sync' });
+  }, { immediate: true });
 
   onScopeDispose(stop);
   return { eventText, translationState };

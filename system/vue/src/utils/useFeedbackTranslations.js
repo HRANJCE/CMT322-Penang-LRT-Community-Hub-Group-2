@@ -18,6 +18,10 @@ export function useFeedbackTranslations(selected, visible) {
   }
   async function read(id, locale, gen, count = 0) {
     if (gen !== generation || !visible.value) return;
+    if (document.hidden || navigator.onLine === false) {
+      timer = setTimeout(() => void read(id, locale, gen, count), 10000);
+      return;
+    }
     controller = new AbortController();
     let needsPoll = false;
     try {
@@ -32,7 +36,7 @@ export function useFeedbackTranslations(selected, visible) {
         needsPoll = states.some(s => ['PENDING', 'RUNNING', 'RETRY'].includes(s));
       } else {
         snapshot.value = { unavailable: true };
-        needsPoll = true;
+        needsPoll = ['500', '503', '504', '429'].includes(String(r.code));
       }
     } catch {
       if (gen !== generation) return;
@@ -41,7 +45,7 @@ export function useFeedbackTranslations(selected, visible) {
     }
     // Stop after a bounded period; reopening the details reads the stored result again.
     if (gen === generation && needsPoll && count < 60)
-      timer = setTimeout(() => read(id, locale, gen, count + 1), 4000);
+      timer = setTimeout(() => read(id, locale, gen, count + 1), snapshot.value?.unavailable ? 10000 : 4000);
   }
   watch(() => [visible.value, selected.value?.id, selected.value?.version, language.locale],
     ([open, id, , locale]) => {

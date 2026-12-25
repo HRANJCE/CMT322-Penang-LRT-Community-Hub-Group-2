@@ -18,6 +18,9 @@ public interface AdminMapper {
     @Select("select * from `admin` where id = #{id} AND role='ADMIN'")
     Admin selectById(Integer id);
 
+    @Select("SELECT * FROM `admin` WHERE id=#{id} AND role='ADMIN' FOR UPDATE")
+    Admin selectByIdForUpdate(@Param("id") int id);
+
     @Select("select * from `admin` where username = #{username} AND role='ADMIN'")
     Admin selectByUsername(String username);
 

@@ -6,13 +6,19 @@ import { t } from '@/i18n/index.js';
 const activityInterval = 10000;
 const statusInterval = 15000;
 let logoutToken = null;
+let started = false;
 
 export function startSessionActivity() {
+  if (started)
+    return;
+  started = true;
+
   let currentToken = null;
   let pendingActivity = 0;
   let lastActivity = 0;
   let lastStatus = 0;
   let inFlight = false;
+  let lastInput = 0;
 
   function syncToken() {
     const token = getSessionUser().token || null;
@@ -27,7 +33,7 @@ export function startSessionActivity() {
 
   async function checkSession() {
     const token = syncToken();
-    if (!token || inFlight || logoutToken === token || document.hidden)
+    if (!token || inFlight || logoutToken === token || document.hidden || navigator.onLine === false)
       return;
     const now = Date.now();
     // Do not renew a session using an old interaction after sleep or a network delay.
@@ -44,9 +50,9 @@ export function startSessionActivity() {
     }
     try {
       if (activity)
-        await request.post('/auth/session/activity', null, { silentSessionCheck: true });
+        await request.post('/auth/session/activity', null, { silentSessionCheck: true, timeout: 8000 });
       else
-        await request.get('/auth/session/status', { silentSessionCheck: true });
+        await request.get('/auth/session/status', { silentSessionCheck: true, timeout: 8000 });
     }
     catch { /* Retry the status check, not old user activity. */ }
     finally {
@@ -55,10 +61,16 @@ export function startSessionActivity() {
   }
 
   function onActivity(event) {
-    if (!event.isTrusted || document.hidden || !syncToken() || logoutToken === currentToken)
+    if (!event.isTrusted || document.hidden)
       return;
-    pendingActivity = Date.now();
-    void checkSession();
+    const now = Date.now();
+    // Pointer movement can fire hundreds of times per second. Only record recent activity.
+    if (now - lastInput < 500)
+      return;
+    lastInput = now;
+    if (!syncToken() || logoutToken === currentToken)
+      return;
+    pendingActivity = now;
   }
 
   for (const name of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'])
@@ -69,6 +81,7 @@ export function startSessionActivity() {
     else
       void checkSession();
   });
+  window.addEventListener('online', () => void checkSession());
   window.setInterval(checkSession, 5000);
   void checkSession();
 }

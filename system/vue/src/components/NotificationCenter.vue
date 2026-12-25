@@ -38,13 +38,16 @@ import { getSessionUser } from '@/utils/authSession.js';
 const router = useRouter(), user = ref({}), visible = ref(false), unread = ref(0), records = ref([]);
 const current = getSessionUser;
 
+let refreshSequence = 0;
+
 async function refresh() {
+  const sequence = ++refreshSequence;
   user.value = current();
   if (!user.value.token)
     return;
   try {
-    const r = await request.get('/notifications/unread');
-    if (r.code === '200')
+    const r = await request.get('/notifications/unread', { silentError: true });
+    if (sequence === refreshSequence && !visible.value && r.code === '200')
       unread.value = r.data?.unread || 0;
   }
   catch { }
@@ -55,10 +58,11 @@ async function open() {
   await load();
 }
 
-async function load() {
+async function load(silent = false) {
+  const sequence = ++refreshSequence;
   try {
-    const r = await request.get('/notifications', { params: { pageSize: 50 } });
-    if (r.code === '200') {
+    const r = await request.get('/notifications', { params: { pageSize: 50 }, silentError: silent });
+    if (sequence === refreshSequence && visible.value && r.code === '200') {
       records.value = r.data?.records || [];
       unread.value = r.data?.unread || 0;
     }
@@ -82,6 +86,7 @@ function summary(item) {
 async function markAll() {
   const r = await request.put('/notifications/read-all');
   if (r.code === '200') {
+    ++refreshSequence;
     records.value.forEach(x => x.isRead = 1);
     unread.value = 0;
   }
@@ -91,6 +96,7 @@ async function visit(item) {
   if (!item.isRead) {
     const r = await request.put(`/notifications/${item.id}/read`);
     if (r.code === '200') {
+      ++refreshSequence;
       item.isRead = 1;
       unread.value = Math.max(0, unread.value - 1);
     }
@@ -112,5 +118,5 @@ onUnmounted(() => {
   window.removeEventListener('lrt322:profile-updated', refresh);
   window.removeEventListener('lrt322:open-notifications', open);
 });
-useSmartRefresh(() => visible.value ? load() : refresh(), { intervalMs: 30000, pauseWhileEditing: false });
+useSmartRefresh(() => visible.value ? load(true) : refresh(), { intervalMs: 30000, pauseWhileEditing: false });
 </script>

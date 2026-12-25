@@ -3,6 +3,7 @@ import en from 'element-plus/es/locale/lang/en';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import ms from 'element-plus/es/locale/lang/ms';
 import messages from './messages.json';
+import { errorKey } from '@/utils/requestErrors.js';
 
 const KEY = 'lrt322-language';
 const valid = ['en', 'zh', 'ms'];
@@ -178,29 +179,32 @@ const apiMessages = {
   'Invalid username': 'Invalid username',
   '用户名已存在': 'Username already exists',
   'Please sign in first': 'Session expired', 'Invalid or expired session': 'Session expired',
-  'Administrator permission required': 'Request failed', 'Please use a community account': 'Please log in as a community user',
+  'Administrator permission required': 'Administrator permission required', 'Please use a community account': 'Please log in as a community user',
   'Community account required': 'Please log in as a community user',
-  'Please complete valid feedback details': 'Request failed', 'Invalid construction ID': 'Request failed',
-  'Construction item not found': 'Request failed', 'Feedback not found': 'Request failed',
-  'Not your feedback': 'Request failed', 'Select status and provide a response': 'Please provide a reply',
-  'Invalid type or status': 'Request failed', 'Text is too long': 'Request failed',
-  'End time must follow start time': 'Request failed', 'Invalid date time': 'Request failed',
+  'Please complete valid feedback details': 'Please complete valid feedback details', 'Invalid construction ID': 'Invalid construction ID',
+  'Construction item not found': 'Construction item not found', 'Feedback not found': 'Feedback not found',
+  'Not your feedback': 'Not your feedback', 'Select status and provide a response': 'Please provide a reply',
+  'Invalid type or status': 'Invalid type or status', 'Text is too long': 'Text is too long',
+  'End time must follow start time': 'End time must follow start time', 'Invalid date time': 'Invalid date time',
   'The case changed. Refresh and try again': 'Case changed, refresh and try again',
   'Refresh the case before submitting changes': 'Case changed, refresh and try again',
   'Claim or obtain assignment to this case first': 'Case not assigned to you',
   'A case can have up to 15 images in total': 'Image limit reached',
   '请求成功': 'Request successful', '系统异常': 'Server error',
   '操作成功': 'Operation successful', '保存成功': 'Saved successfully',
+  '参数异常': 'Invalid request', '参数缺失': 'Required parameter missing',
+  '无效的token': 'Session expired', 'token验证失败，请重新登录': 'Session expired',
+  '账号或密码错误': 'Incorrect username or password', '用户不存在': 'Account not found',
+  '原密码输入错误': 'Old password incorrect', '用户未登录': 'Session expired',
 };
 export function apiMessage(msg, code) {
-  if (code === '200')
+  if (String(code) === '200')
     return t('Request successful');
   const raw = String(msg || '');
-  const matched = apiMessages[raw] || (raw.startsWith('Missing field:') || raw === 'Missing id' ? 'Request failed' : null);
-  if (matched)
-    return t(matched);
-  // Avoid returning untranslated server strings, stack traces, etc. to the UI.
-  return t('Request failed');
+  const matched = Object.hasOwn(apiMessages, raw) ? apiMessages[raw] :
+    Object.hasOwn(messages, raw) ? raw : raw.startsWith('Missing field:') ? 'Required parameter missing' : null;
+  // Unknown server text is never displayed; fall back to its classified code.
+  return (matched && t(matched)) || t(errorKey(code));
 }
 const htmlLang = { en: 'en', zh: 'zh-CN', ms: 'ms' };
 watch(() => language.locale, (loc) => {

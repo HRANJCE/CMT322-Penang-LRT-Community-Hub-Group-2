@@ -12,8 +12,8 @@
 !system/vue/.env.development
 !system/vue/.env.production
 !system/vue/.env.example
-**/application.yml
 !system/springboot/src/main/resources/application.yml
+**/application.yml
 **/application-local.*
 **/database.properties
 **/jwt-secret

@@ -40,68 +40,72 @@ public class JWTInterceptor implements HandlerInterceptor {
         if (token == null || token.isBlank()) {
             throw new CustomException("401", "Please sign in first");
         }
+        DecodedJWT verified;
+        String identity;
+        String role;
+        int id;
         try {
-            DecodedJWT verified = tokenUtils.verifyToken(token);
+            verified = tokenUtils.verifyToken(token);
             List<String> audience = verified.getAudience();
             if (audience == null || audience.size() != 1 || audience.get(0) == null) {
                 throw new IllegalArgumentException("No audience");
             }
-            String identity = audience.get(0);
+            identity = audience.get(0);
             String[] parts = identity.split("-", -1);
             if (parts.length != 2) {
                 throw new IllegalArgumentException("Bad token");
             }
-            int id = Integer.parseInt(parts[0]);
-            String role = parts[1];
-            if (id <= 0) {
-                throw new IllegalArgumentException("Invalid account ID");
+            id = Integer.parseInt(parts[0]);
+            role = parts[1];
+            if (id <= 0 || !Set.of("ADMIN", "STAFF", "USER").contains(role)) {
+                throw new IllegalArgumentException("Invalid account identity");
             }
-            String passwordHash;
-            Admin authenticatedAccount = null;
-            if (Set.of("ADMIN", "STAFF").contains(role)) {
-                Admin a = "STAFF".equals(role) ? staff.selectById(id) : admins.selectById(id);
-                if (a == null || !role.equals(a.getRole()) || a.getPassword() == null) {
-                    throw new IllegalArgumentException("Account missing");
-                }
-                passwordHash = a.getPassword();
-                authenticatedAccount = a;
-            } else if ("USER".equals(role)) {
-                Map<String, Object> u = users.findById(id);
-                if (u == null || !"USER".equals(u.get("role")) || u.get("password") == null) {
-                    throw new IllegalArgumentException("Account missing");
-                }
-                passwordHash = String.valueOf(u.get("password"));
-            } else {
-                throw new IllegalArgumentException("Invalid role");
-            }
-            if (!tokenUtils.matchesCredential(verified, identity, passwordHash)) {
-                throw new IllegalArgumentException("Account credential changed");
-            }
-            String path = req.getRequestURI();
-            String method = req.getMethod();
-            boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/staff/") ||
-                    path.startsWith("/lrt/construction/admin") ||
-                    path.startsWith("/lrt/events/admin/") ||
-                    (path.startsWith("/notice/") && !"GET".equalsIgnoreCase(method)) ||
-                    path.equals("/files/upload");
-            boolean teamRoute = path.startsWith("/lrt/feedback/admin/")
-                    || path.startsWith("/lrt/events/logistics/")
-                    || path.startsWith("/lrt/events/analytics/");
-            if (adminOnly && !"ADMIN".equals(role)) {
-                throw new CustomException("403", "Administrator permission required");
-            }
-            if (teamRoute && !Set.of("ADMIN", "STAFF").contains(role)) {
-                throw new CustomException("403", "Staff access required");
-            }
-            req.setAttribute("authenticatedToken", verified);
-            req.setAttribute("authenticatedRole", role);
-            req.setAttribute("authenticatedId", id);
-            req.setAttribute("authenticatedAccount", authenticatedAccount);
-            return true;
-        } catch (CustomException e) {
-            throw e;
-        } catch (JWTVerificationException | IllegalArgumentException | NullPointerException | IndexOutOfBoundsException e) {
+        } catch (JWTVerificationException | IllegalArgumentException e) {
             throw new CustomException("401", "Invalid or expired session");
         }
+
+        // Account/database failures must reach the exception handler, not masquerade as expired JWTs.
+        String passwordHash;
+        Admin authenticatedAccount = null;
+        if (Set.of("ADMIN", "STAFF").contains(role)) {
+            Admin a = "STAFF".equals(role) ? staff.selectById(id) : admins.selectById(id);
+            if (a == null || !role.equals(a.getRole()) || a.getPassword() == null) {
+                throw new CustomException("401", "Invalid or expired session");
+            }
+            passwordHash = a.getPassword();
+            authenticatedAccount = a;
+        } else if ("USER".equals(role)) {
+            Map<String, Object> u = users.findById(id);
+            if (u == null || !"USER".equals(u.get("role")) || u.get("password") == null) {
+                throw new CustomException("401", "Invalid or expired session");
+            }
+            passwordHash = String.valueOf(u.get("password"));
+        } else {
+            throw new CustomException("401", "Invalid or expired session");
+        }
+        if (!tokenUtils.matchesCredential(verified, identity, passwordHash)) {
+            throw new CustomException("401", "Invalid or expired session");
+        }
+        String path = req.getRequestURI();
+        String method = req.getMethod();
+        boolean adminOnly = path.startsWith("/admin/") || path.startsWith("/staff/") ||
+                path.startsWith("/lrt/construction/admin") ||
+                path.startsWith("/lrt/events/admin/") ||
+                (path.startsWith("/notice/") && !"GET".equalsIgnoreCase(method)) ||
+                path.equals("/files/upload");
+        boolean teamRoute = path.startsWith("/lrt/feedback/admin/")
+                || path.startsWith("/lrt/events/logistics/")
+                || path.startsWith("/lrt/events/analytics/");
+        if (adminOnly && !"ADMIN".equals(role)) {
+            throw new CustomException("403", "Administrator permission required");
+        }
+        if (teamRoute && !Set.of("ADMIN", "STAFF").contains(role)) {
+            throw new CustomException("403", "Staff access required");
+        }
+        req.setAttribute("authenticatedToken", verified);
+        req.setAttribute("authenticatedRole", role);
+        req.setAttribute("authenticatedId", id);
+        req.setAttribute("authenticatedAccount", authenticatedAccount);
+        return true;
     }
 }

@@ -76,6 +76,18 @@ class IndexTranslateServiceTest {
     }
 
     @Test
+    void repeatedPublicTextUsesOneCacheLookup() {
+        IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
+        when(mapper.find(anyString(), eq("en"), eq("zh"))).thenReturn("道路封闭");
+        var service = create(mapper, "http://127.0.0.1:1/not-running");
+
+        var result = service.translateOfficial(Map.of("1_title", "Road closed", "2_title", "Road closed"), "zh");
+        assertEquals(Map.of("1_title", "道路封闭", "2_title", "道路封闭"), result);
+        verify(mapper, times(1)).find(anyString(), eq("en"), eq("zh"));
+        verify(mapper, never()).save(anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
     void numericOfficialFieldsSkipCacheAndNetwork() {
         IndexTranslationCacheMapper mapper = mock(IndexTranslationCacheMapper.class);
         var service = create(mapper, "http://127.0.0.1:1/not-running");

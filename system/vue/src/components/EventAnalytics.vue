@@ -124,6 +124,7 @@ const pageSize = 10;
 let appliedFilters = {};
 let loadId = 0;
 let disposed = false;
+let loadController = null;
 
 function percentage(value, total) {
   return total > 0 ? Math.min(100, Math.round(value / total * 100)) : 0;
@@ -145,16 +146,24 @@ function reset() {
   search();
 }
 
-async function load() {
+async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
   const id = ++loadId;
-  loading.value = true;
-  error.value = '';
+  loadController?.abort();
+  loadController = new AbortController();
+  if (!silent) {
+    loading.value = true;
+    error.value = '';
+  }
   try {
     const res = await request.get('/lrt/events/analytics/overview', {
-      params: { ...appliedFilters, pageNum: pageNum.value, pageSize }
+      params: { ...appliedFilters, pageNum: pageNum.value, pageSize },
+      signal: loadController.signal, silentError: silent
     });
     if (id !== loadId) return;
     if (res.code === '200') {
+      error.value = '';
       summary.value = res.data.summary;
       items.value = res.data.list;
       total.value = res.data.total;
@@ -164,13 +173,17 @@ async function load() {
         void load();
       }
     } else {
-      clearData();
-      error.value = res.msg;
+      if (!silent || !summary.value) {
+        clearData();
+        error.value = res.msg;
+      }
     }
-  } catch {
+  } catch (e) {
     if (id !== loadId) return;
-    clearData();
-    error.value = t('Unable to load event analytics');
+    if (!silent || !summary.value) {
+      clearData();
+      error.value = e.userMessage || t('Unable to load event analytics');
+    }
   } finally {
     if (id === loadId) loading.value = false;
   }
@@ -224,9 +237,10 @@ function clearData() {
 }
 
 onMounted(search);
-useSmartRefresh(load, { intervalMs: 30000, enabled: () => !loading.value && !error.value && !exporting.value });
+useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !loading.value && !exporting.value });
 onBeforeUnmount(() => {
   disposed = true;
   loadId++;
+  loadController?.abort();
 });
 </script>

@@ -90,6 +90,7 @@
   </el-dialog>
 </template>
 <script setup>
+import { onScopeDispose } from 'vue';
 import { t, enumLabel, content, displayName } from "@/i18n/index.js";
 import { reactive, ref, onMounted, computed, watch } from 'vue';
 import request from '@/utils/request.js';
@@ -104,11 +105,25 @@ const localKey = (key) => key + (language.locale === 'zh' ? 'Zh' : language.loca
 const form = reactive(empty()), types = ['LANE_RESTRICTION', 'ROAD_CLOSURE', 'PEDESTRIAN_ACCESS', 'GENERAL'];
 const rules = computed(() => Object.fromEntries(['title', 'zone', 'roadName', 'impactType', 'status', 'startTime', 'endTime', 'details'].map(x => [x, [{ required: true, message: t('Required'), trigger: 'change' }]])));
 
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
 async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
   if (!silent)
     loading.value = true;
   try {
-    let r = await request.get('/lrt/construction/list');
+    let r = await request.get('/lrt/construction/list', { silentError: silent, signal: loadController.signal });
+    if (sequence !== loadSequence) return;
     if (r.code === '200') {
       records.value = r.data || [];
       void autoTranslateRows(records.value, 'construction');
@@ -118,7 +133,7 @@ async function load(silent = false) {
   }
   catch { }
   finally {
-    if (!silent)
+    if (!silent && sequence === loadSequence)
       loading.value = false;
   }
 }

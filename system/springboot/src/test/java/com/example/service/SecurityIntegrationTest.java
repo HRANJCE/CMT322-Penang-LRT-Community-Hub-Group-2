@@ -32,13 +32,11 @@ import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +66,7 @@ class SecurityIntegrationTest {
     private AdminMapper admins;
     private StaffMapper staff;
     private AccountUsernameMapper usernames;
-    private PasswordResetMapper resets;
+    private VerificationMailService mail;
     private FeedbackMapper feedback;
     private Phase5Mapper phase5;
     private CommunityEventMapper events;
@@ -101,7 +99,7 @@ class SecurityIntegrationTest {
         admins = context.getBean(AdminMapper.class);
         staff = context.getBean(StaffMapper.class);
         usernames = context.getBean(AccountUsernameMapper.class);
-        resets = context.getBean(PasswordResetMapper.class);
+        mail = context.getBean(VerificationMailService.class);
         feedback = context.getBean(FeedbackMapper.class);
         phase5 = context.getBean(Phase5Mapper.class);
         events = context.getBean(CommunityEventMapper.class);
@@ -535,42 +533,72 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void localPasswordResetRequiresMatchingAccountDetailsAndRejectsUnknownProof() throws Exception {
+    void accountDetailsAloneCannotIssueResetProof() throws Exception {
         expectCode(body(post("/auth/password-reset/verify"), Map.of(
-                "role", "USER", "username", "member7", "email", "wrong@example.test",
+                "role", "USER", "username", "member7", "email", "member@example.test",
                 "phone", "60123456789")), "400");
-        verifyNoInteractions(resets);
-        when(resets.valid(anyString())).thenReturn(null);
+
+        expectCode(body(post("/auth/password-reset/send-code"), Map.of(
+                "role", "USER", "username", "member7", "email", "wrong@example.test",
+                "phone", "60123456789")), "200");
+        verify(mail, never()).sendPasswordResetCode(anyString(), anyString());
+
         expectCode(body(post("/auth/password-reset/confirm"), Map.of(
-                "resetToken", "a".repeat(43), "newPassword", "new-test-password")), "400");
-        verify(resets).valid(anyString());
+                "resetToken", "a".repeat(43), "newPassword", "012345")), "400");
         verify(users, never()).setPassword(anyInt(), anyString());
     }
 
     @Test
-    void localResetProofIsHashedAndCanOnlyBeUsedOnce() throws Exception {
-        byte[] response = expectCode(body(post("/auth/password-reset/verify"), Map.of(
+    void emailCodeAndResetProofCanOnlyBeUsedOnce() throws Exception {
+        byte[] response = expectCode(body(post("/auth/password-reset/send-code"), Map.of(
                 "role", "USER", "username", "member7", "email", "member@example.test",
                 "phone", "60123456789")), "200")
                 .andReturn().getResponse().getContentAsByteArray();
-        String proof = json.readTree(response).get("data").get("resetToken").asText();
-        assertEquals(43, proof.length());
-        String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                .digest(proof.getBytes(StandardCharsets.UTF_8)));
-        verify(resets).store("USER", 7, hash);
-        assertNotEquals(proof, hash);
 
-        when(resets.valid(hash)).thenReturn(Map.of("id", 91L, "accountId", 7, "accountRole", "USER"))
-                .thenReturn(null);
-        when(resets.consume(91L)).thenReturn(1);
+        JsonNode data = json.readTree(response).get("data");
+        String challenge = data.get("challengeId").asText();
+        assertFalse(data.has("resetToken"));
+        assertFalse(data.has("code"));
+        var codeCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(mail).sendPasswordResetCode(eq("member@example.test"), codeCaptor.capture());
+        String otp = codeCaptor.getValue();
+        assertTrue(otp.matches("[0-9]{6}"));
+
+        String wrong = otp.equals("000000") ? "000001" : "000000";
+        expectCode(body(post("/auth/password-reset/verify"), Map.of(
+                "challengeId", challenge, "code", wrong)), "400");
+
+        byte[] verified = expectCode(body(post("/auth/password-reset/verify"), Map.of(
+                "challengeId", challenge, "code", otp)), "200")
+                .andReturn().getResponse().getContentAsByteArray();
+        String proof = json.readTree(verified).get("data").get("resetToken").asText();
+        assertEquals(43, proof.length());
+        expectCode(body(post("/auth/password-reset/verify"), Map.of(
+                "challengeId", challenge, "code", otp)), "400");
+
+        // Mistyped passwords do not consume the email-verified reset proof.
+        for (Object invalid : List.of("", "12345", "a".repeat(73), "中".repeat(25), "aB 12!", "abcde\t", "12345 ", "aB\u00a012!", 123456)) {
+            expectCode(body(post("/auth/password-reset/confirm"), Map.of(
+                    "resetToken", proof, "newPassword", invalid)), "422")
+                    .andExpect(jsonPath("$.msg").value("New password must contain at least 6 characters, no spaces, and at most 72 UTF-8 bytes"));
+        }
+        verify(users, never()).setPassword(anyInt(), anyString());
+
+        when(users.findByIdForUpdate(7)).thenAnswer(call -> resident(7, userHash));
+        when(users.setPassword(eq(7), anyString())).thenAnswer(call -> {
+            userHash = call.getArgument(1);
+            return 1;
+        });
         expectCode(body(post("/auth/password-reset/confirm"), Map.of(
-                "resetToken", proof, "newPassword", "new-test-password", "id", 8, "role", "ADMIN")), "200");
+                "resetToken", proof, "newPassword", "aB12!#Longer", "id", 8, "role", "ADMIN")), "200");
         expectCode(body(post("/auth/password-reset/confirm"), Map.of(
-                "resetToken", proof, "newPassword", "another-password")), "400");
+                "resetToken", proof, "newPassword", "654321")), "400");
 
         verify(users, times(1)).setPassword(eq(7), anyString());
         verify(users, never()).setPassword(eq(8), anyString());
-        verify(resets, times(1)).consume(91L);
+        assertTrue(encoder.matches("aB12!#Longer", userHash));
+        expectCode(body(post("/login"), Map.of(
+                "role", "USER", "username", "member7", "password", "aB12!#Longer")), "200");
     }
 
     private ResultActions expectCode(MockHttpServletRequestBuilder request, String code) throws Exception {

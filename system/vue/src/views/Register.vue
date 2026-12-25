@@ -54,8 +54,10 @@ const router = useRouter(), formRef = ref(), saving = ref(false), form = reactiv
 const rules = computed(() => ({ username: [{ required: true, pattern: /^[a-zA-Z0-9_]{4,40}$/, message: t('Use 4–40 letters, numbers or _'), trigger: 'blur' }], name: [{ required: true, message: t('Enter name'), trigger: 'blur' }], email: [{ required: true, type: 'email', message: t('Enter a valid email'), trigger: 'blur' }], phone: [{ validator: (_rule, value, callback) => /^[0-9()+.\s-]{6,32}$/.test(value || '') && (value || '').replace(/\D/g, '').length >= 6 ? callback() : callback(new Error(t('Enter a valid phone'))), trigger: 'blur' }], password: [{ required: true, min: 8, message: t('Minimum 8 characters'), trigger: 'blur' }], confirm: [{ validator: (rule, value, callback) => value === form.password ? callback() : callback(new Error(t('Passwords do not match'))), trigger: 'blur' }] }));
 
 async function register() {
+  if (saving.value) return;
   if (!await formRef.value.validate().catch(() => false))
     return;
+  if (saving.value) return;
   saving.value = true;
   try {
     const r = await request.post('/register', form);

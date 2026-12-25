@@ -145,6 +145,7 @@
 </template>
 
 <script setup>
+import { onScopeDispose } from 'vue';
 import { computed, reactive, ref, watch, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Delete, Edit } from '@element-plus/icons-vue';
@@ -248,27 +249,41 @@ const rules = computed(() => ({
   ]
 }));
 
-async function load() {
-  loading.value = true;
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
+async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
+  if (!silent) loading.value = true;
   try {
     const result = await request.get(`${apiBase.value}/selectPage`, {
       params: {
         name: searchName.value,
         pageNum: pageNum.value,
         pageSize
-      }
+      }, silentError: silent, signal: loadController.signal
     });
+    if (sequence !== loadSequence) return;
     if (result.code === '200') {
       rows.value = result.data?.list || [];
       total.value = result.data?.total || 0;
       selectedIds.value = [];
-    } else {
+    } else if (!silent) {
       ElMessage.error(result.msg || t('Request failed'));
     }
   } catch {
-    // The shared request interceptor already reports network errors.
+    // The shared request interceptor already reports foreground failures.
   } finally {
-    loading.value = false;
+    if (sequence === loadSequence) loading.value = false;
   }
 }
 
@@ -407,7 +422,7 @@ watch(() => props.role, () => {
 });
 
 onMounted(load);
-useSmartRefresh(load, {
+useSmartRefresh(() => load(true), {
   intervalMs: 30000,
   enabled: () => !dialogVisible.value && !selectedIds.value.length && !loading.value
 });

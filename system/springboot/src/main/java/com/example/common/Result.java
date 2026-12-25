@@ -1,9 +1,12 @@
 package com.example.common;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 public class Result {
     private String code;
     private String msg;
     private Object data;
+    private String errorId;
 
     public Result() {
     }
@@ -56,6 +59,15 @@ public class Result {
 
     public void setMsg(String msg) {
         this.msg = msg;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public String getErrorId() {
+        return errorId;
+    }
+
+    public void setErrorId(String errorId) {
+        this.errorId = errorId;
     }
 
     public Object getData() {

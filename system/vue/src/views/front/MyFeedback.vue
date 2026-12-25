@@ -80,6 +80,7 @@
   </div>
 </template>
 <script setup>
+import { onScopeDispose } from 'vue';
 import { t, enumLabel, language } from "@/i18n/index.js";
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -98,11 +99,25 @@ const { entry } = useFeedbackTranslations(selected, visible);
 const replyImages = ref([]), pendingUploads = ref(0), galleryRevision = ref(0);
 const cancelledEvidenceUploadIds = new Set();
 
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
 async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
   if (!silent)
     loading.value = true;
   try {
-    const r = await request.get('/lrt/feedback/mine');
+    const r = await request.get('/lrt/feedback/mine', { silentError: silent, signal: loadController.signal });
+    if (sequence !== loadSequence) return;
     if (r.code === '200') {
       records.value = r.data || [];
     }
@@ -111,7 +126,7 @@ async function load(silent = false) {
   }
   catch { }
   finally {
-    if (!silent)
+    if (!silent && sequence === loadSequence)
       loading.value = false;
   }
 }

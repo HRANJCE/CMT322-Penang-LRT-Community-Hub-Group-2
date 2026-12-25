@@ -49,20 +49,28 @@ import { getSessionUser } from '@/utils/authSession.js';
 
 const user = getSessionUser(), construction = ref([]), stats = ref({});
 
-async function loadDashboard() {
+let dashboardLoading = false;
+
+async function loadDashboard(silent = false) {
+  if (dashboardLoading) return;
+  dashboardLoading = true;
   try {
-    const [a, b] = await Promise.all([request.get('/lrt/construction/list'), request.get('/lrt/feedback/admin/stats')]);
-    if (a.code === '200') {
-      construction.value = a.data || [];
+    const [a, b] = await Promise.allSettled([
+      request.get('/lrt/construction/list', { silentError: silent }),
+      request.get('/lrt/feedback/admin/stats', { silentError: silent })
+    ]);
+    if (a.status === 'fulfilled' && a.value.code === '200') {
+      construction.value = a.value.data || [];
       void autoTranslateRows(construction.value.slice(0, 5), 'construction');
     }
-    ;
-    if (b.code === '200')
-      stats.value = b.data || {};
+    if (b.status === 'fulfilled' && b.value.code === '200')
+      stats.value = b.value.data || {};
   }
-  catch { }
+  finally {
+    dashboardLoading = false;
+  }
 }
 onMounted(loadDashboard);
-useSmartRefresh(loadDashboard, { intervalMs: 30000 });
+useSmartRefresh(() => loadDashboard(true), { intervalMs: 30000 });
 watch(() => language.locale, () => void autoTranslateRows(construction.value.slice(0, 5), 'construction'));
 </script>

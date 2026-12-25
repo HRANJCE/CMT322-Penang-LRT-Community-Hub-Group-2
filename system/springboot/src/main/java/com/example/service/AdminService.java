@@ -199,9 +199,7 @@ public class AdminService {
     }
 
     public void resetPassword(int id, String role, String newPassword) {
-        if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 72) {
-            throw new CustomException("400", "Invalid new password");
-        }
+        ResetPasswordPolicy.validate(newPassword);
         if (adminMapper.resetPassword(id, role, encoder.encode(newPassword)) != 1) {
             throw new CustomException("404", "Account not found");
         }

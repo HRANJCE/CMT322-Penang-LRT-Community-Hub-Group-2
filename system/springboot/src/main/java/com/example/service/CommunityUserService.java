@@ -115,10 +115,10 @@ public class CommunityUserService {
     }
 
     public void resetPassword(int id, String newPassword) {
-        if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 72) {
-            throw new CustomException("400", "Invalid new password");
+        ResetPasswordPolicy.validate(newPassword);
+        if (users.setPassword(id, encoder.encode(newPassword)) != 1) {
+            throw new CustomException("404", "Account not found");
         }
-        users.setPassword(id, encoder.encode(newPassword));
     }
 
     public static String str(Object value) {

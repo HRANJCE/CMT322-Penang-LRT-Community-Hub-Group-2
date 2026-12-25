@@ -68,6 +68,8 @@ public class IndexTranslateService {
         Map<String, String> found = new LinkedHashMap<>();
         Map<String, String> missing = new LinkedHashMap<>();
         Map<String, String> hashes = new HashMap<>();
+        Map<String, String> firstKeyByHash = new HashMap<>();
+        Map<String, String> aliases = new LinkedHashMap<>();
         for (var e : fields.entrySet()) {
             String sourceText = e.getValue();
             // Skip numeric-only official fields without calling the cache or external API.
@@ -80,6 +82,13 @@ public class IndexTranslateService {
                 continue;
             }
             String hash = hash("official-public-v2\u0000" + source + "\u0000" + sourceText);
+            // The persistent cache already identifies equal text by its hash.
+            // Query and translate each unique source just once within this public batch.
+            String firstKey = firstKeyByHash.putIfAbsent(hash, e.getKey());
+            if (firstKey != null) {
+                aliases.put(e.getKey(), firstKey);
+                continue;
+            }
             hashes.put(e.getKey(), hash);
             String existing = cache.find(hash, source, target);
             if (existing != null && !existing.isBlank()) {
@@ -89,6 +98,7 @@ public class IndexTranslateService {
             }
         }
         if (!enabled || missing.isEmpty()) {
+            copyAliases(found, aliases);
             return found;
         }
         Map<String, String> chunk = new LinkedHashMap<>();
@@ -106,7 +116,16 @@ public class IndexTranslateService {
         if (!chunk.isEmpty()) {
             persist(request(chunk, source, target), chunk, hashes, source, target, found);
         }
+        copyAliases(found, aliases);
         return found;
+    }
+
+    private void copyAliases(Map<String, String> found, Map<String, String> aliases) {
+        aliases.forEach((key, firstKey) -> {
+            if (found.containsKey(firstKey)) {
+                found.put(key, found.get(firstKey));
+            }
+        });
     }
 
     /**

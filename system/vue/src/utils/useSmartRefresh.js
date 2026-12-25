@@ -15,7 +15,7 @@ export function useSmartRefresh(refresh, options = {}) {
       el.matches?.('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled]), [contenteditable="true"], [role="textbox"]');
   };
   async function tick(fromTimer = false) {
-    if (disposed || inFlight || document.hidden || !enabled())
+    if (disposed || inFlight || document.hidden || navigator.onLine === false || !enabled())
       return;
     if (options.pauseWhileEditing !== false && isEditing())
       return;
@@ -37,9 +37,11 @@ export function useSmartRefresh(refresh, options = {}) {
   };
   onMounted(() => {
     disposed = false;
+    // Most pages load immediately on mount. Avoid a second load on the first focus event.
+    lastStarted = Date.now();
     timer = window.setInterval(() => {
       void tick(true);
-    }, intervalMs);
+    }, intervalMs + Math.floor(Math.random() * 3000));
     document.addEventListener('visibilitychange', resume);
     window.addEventListener('focus', resume);
     window.addEventListener('online', resume);

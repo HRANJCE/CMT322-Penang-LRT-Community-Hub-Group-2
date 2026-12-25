@@ -110,6 +110,15 @@ class JwtSecurityTest {
     }
 
     @Test
+    void accountLookupFailureIsNotMisclassifiedAsExpiredJwt() {
+        String token = tokens.createToken("7-USER", "password-hash");
+        when(userMapper.findById(7)).thenThrow(new NullPointerException("simulated service error"));
+
+        assertThrows(NullPointerException.class, () -> interceptor.preHandle(
+                request(token, "/account/profile"), new MockHttpServletResponse(), new Object()));
+    }
+
+    @Test
     void passwordChangeInvalidatesOldToken() {
         String oldHash = "old-password-hash";
         String newHash = "new-password-hash";

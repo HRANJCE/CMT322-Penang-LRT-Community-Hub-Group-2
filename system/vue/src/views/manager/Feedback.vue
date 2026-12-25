@@ -132,6 +132,7 @@
   </el-dialog>
 </template>
 <script setup>
+import { onScopeDispose } from 'vue';
 import { t, enumLabel, language } from '@/i18n/index.js';
 import { reactive, ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
@@ -191,11 +192,25 @@ async function cleanupOldImages() {
   }
 }
 
+let loadSequence = 0;
+let loadController = null;
+
+onScopeDispose(() => {
+  loadSequence++;
+  loadController?.abort();
+});
+
 async function load(silent = false) {
+  silent = silent === true;
+  if (silent && loading.value) return;
+  const sequence = ++loadSequence;
+  loadController?.abort();
+  loadController = new AbortController();
   if (!silent)
     loading.value = true;
   try {
-    const r = await request.get('/lrt/feedback/admin/list', { params: { ...filters, pageNum: pageNum.value, pageSize: pageSize.value } });
+    const r = await request.get('/lrt/feedback/admin/list', { params: { ...filters, pageNum: pageNum.value, pageSize: pageSize.value }, silentError: silent, signal: loadController.signal });
+    if (sequence !== loadSequence) return;
     if (r.code === '200') {
       records.value = r.data?.records || [];
       total.value = r.data?.total || 0;
@@ -203,8 +218,9 @@ async function load(silent = false) {
     else if (!silent)
       ElMessage.error(r.msg);
   }
+  catch { /* The request interceptor reports foreground failures. */ }
   finally {
-    if (!silent)
+    if (!silent && sequence === loadSequence)
       loading.value = false;
   }
 }
