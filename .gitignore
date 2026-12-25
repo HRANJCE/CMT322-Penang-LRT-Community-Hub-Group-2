@@ -44,3 +44,9 @@ SETUP_GITHUB.txt
 **/backups/
 *.sql.bak
 *.sql.gz
+
+# Docker host runtime: never commit secrets, uploaded data or deployment state.
+/runtime/
+
+# Local deployment build output
+/artifacts/

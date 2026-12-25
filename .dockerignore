@@ -1,0 +1,11 @@
+# Runtime images contain only locally built release artifacts.
+**
+!artifacts/
+!artifacts/backend.jar
+!artifacts/web/
+!artifacts/web/**
+!deploy/
+!deploy/docker/
+!deploy/docker/Dockerfile.backend
+!deploy/docker/Dockerfile.web
+!deploy/docker/nginx.conf

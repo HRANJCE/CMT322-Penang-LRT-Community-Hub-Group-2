@@ -1,0 +1,51 @@
+server:
+  address: 0.0.0.0
+  port: 9095
+  forward-headers-strategy: native
+
+spring:
+  config:
+    import: "configtree:/run/secrets/"
+  mail:
+    host: smtp.163.com
+    port: 465
+    username: "lrt322test@163.com"
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.ssl.protocols: "TLSv1.2 TLSv1.3"
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+      mail.smtp.from: "${spring.mail.username}"
+      mail.smtp.connectiontimeout: 8000
+      mail.smtp.timeout: 8000
+      mail.smtp.writetimeout: 8000
+      mail.smtp.quitwait: false
+  datasource:
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: lrt_app
+    url: jdbc:mysql://db:3306/project322?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2b8&allowPublicKeyRetrieval=true
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+
+logging:
+  level:
+    com.example.mapper: INFO
+
+fileBaseUrl: ""
+lrt:
+  jwt:
+    secret-file: /var/lib/lrt/jwt-secret
+  mail:
+    from: "${spring.mail.username}"
+  cors:
+    allowed-origins: "${LRT_CORS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}"

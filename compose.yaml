@@ -1,0 +1,118 @@
+name: lrt-compose
+
+services:
+  db:
+    image: m.daocloud.io/docker.io/library/mysql:8.4
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=30", "--performance-schema=OFF"]
+    restart: unless-stopped
+    mem_limit: 640m
+    memswap_limit: 640m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      MYSQL_DATABASE: project322
+      MYSQL_USER: lrt_app
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql-root-password
+      MYSQL_PASSWORD_FILE: /run/secrets/spring.datasource.password
+    secrets:
+      - mysql-root-password
+      - spring.datasource.password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./project322.sql:/docker-entrypoint-initdb.d/01-project322.sql:ro
+    networks:
+      - database
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$(cat /run/secrets/spring.datasource.password)" mysql --protocol=TCP -h 127.0.0.1 -u lrt_app -D project322 --batch --skip-column-names -e "SELECT COUNT(*) FROM community_event" >/dev/null'
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  backend:
+    image: lrt-local/backend:current
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.backend
+    restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 0.65
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+ExitOnOutOfMemoryError"
+      LRT_FEEDBACK_STORAGE_DIR: /var/lib/lrt/files
+      LRT_CORS_ALLOWED_ORIGINS: "${LRT_CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}"
+    secrets:
+      - spring.datasource.password
+      - spring.mail.password
+    volumes:
+      - ./runtime/state:/var/lib/lrt
+    networks:
+      - application
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'curl -fsS --max-time 5 http://127.0.0.1:9095/lrt/events/public/list | grep -Eq ''"code"[[:space:]]*:[[:space:]]*"?200"?'''
+      start_period: 90s
+      interval: 15s
+      timeout: 8s
+      retries: 12
+
+  web:
+    image: lrt-local/web:current
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.web
+    restart: unless-stopped
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.15
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - application
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ && wget -q -O /dev/null http://127.0.0.1/api/lrt/events/public/list"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+
+networks:
+  application:
+  database:
+    internal: true
+
+volumes:
+  mysql-data:
+    name: lrt-compose-mysql-data
+
+secrets:
+  mysql-root-password:
+    file: ./runtime/secrets/mysql-root-password
+  spring.datasource.password:
+    file: ./runtime/secrets/spring.datasource.password
+  spring.mail.password:
+    file: ./runtime/secrets/spring.mail.password
