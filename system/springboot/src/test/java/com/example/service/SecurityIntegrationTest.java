@@ -91,7 +91,6 @@ class SecurityIntegrationTest {
 
         FileController files = context.getBean(FileController.class);
         ReflectionTestUtils.setField(files, "configuredStorageDir", storage.toAbsolutePath().toString());
-        ReflectionTestUtils.setField(files, "fileBaseUrl", "http://localhost:9095");
 
         tokens = context.getBean(TokenUtils.class);
         clock = context.getBean(SecurityIntegrationConfig.TestClock.class);
