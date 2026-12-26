@@ -152,7 +152,9 @@ request.interceptors.response.use(async response => {
   return rejectResponse(t('Unexpected server response'), config, 'ERR_RESPONSE_FORMAT');
 }, async error => {
   const config = error.config || {};
-  const key = transportErrorKey(error, typeof navigator === 'undefined' || navigator.onLine);
+  let sameOrigin = false;
+  try { sameOrigin = new URL(request.getUri(config), window.location.href).origin === window.location.origin; } catch { }
+  const key = transportErrorKey(error, typeof navigator === 'undefined' || navigator.onLine, sameOrigin);
   if (!key)
     return Promise.reject(error);
   if (isStaleSession(config))

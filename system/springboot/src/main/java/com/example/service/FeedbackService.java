@@ -81,13 +81,13 @@ public class FeedbackService {
             mapMapper.create(id, coordinates.latitude(), coordinates.longitude(), showOnMap);
         }
 
-        phase5.attach(id, Phase5Service.id(request), input.get("attachmentIds"));
         boolean wantsPublication = shareStationPublic || showOnMap;
         if (wantsPublication) {
             mapper.requestPublication(id);
         }
         localeMapper.author(id, lang(request));
-        logHistory(id, null, "SUBMITTED", "Feedback received", request, "en", "SUBMIT");
+        int historyId = logHistory(id, null, "SUBMITTED", "Feedback received", request, "en", "SUBMIT");
+        phase5.attachEvidence(id, Phase5Service.id(request), input.get("attachmentIds"), historyId);
         phase5.team("New community feedback", "Case #" + id + ": " + title, id);
         phase5.audit(request, "FEEDBACK_SUBMIT", "community_feedback", id, null);
         return id;

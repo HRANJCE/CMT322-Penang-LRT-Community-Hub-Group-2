@@ -40,9 +40,9 @@
         <el-table-column prop="avatar" :label="t('Avatar')" width="100">
           <template #default="{ row }">
             <el-image
-              v-if="row.avatar"
-              :src="row.avatar"
-              :preview-src-list="[row.avatar]"
+              v-if="imageSource(row.avatar)"
+              :src="imageSource(row.avatar)"
+              :preview-src-list="[imageSource(row.avatar)]"
               preview-teleported
               class="u-avatar-small"
             />
@@ -124,21 +124,21 @@
 
         <el-form-item :label="t('Avatar')">
           <el-upload
-            :action="baseUrl + '/files/upload'"
-            :headers="uploadHeaders"
-            :on-success="handleUpload"
+            :http-request="uploadAvatar"
+            :before-upload="beforeImage"
+            :disabled="saving || uploading"
             :show-file-list="false"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
           >
             <el-button type="primary" plain>{{ t('Upload avatar') }}</el-button>
           </el-upload>
-          <el-image v-if="form.avatar" :src="form.avatar" class="u-avatar-small" />
+          <el-image v-if="imageSource(form.avatar)" :src="imageSource(form.avatar)" class="u-avatar-small" />
         </el-form-item>
       </el-form>
 
       <template #footer>
         <el-button @click="dialogVisible = false">{{ t('Cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="save">{{ t('Confirm') }}</el-button>
+        <el-button type="primary" :loading="saving" :disabled="uploading" @click="save">{{ t('Confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -151,7 +151,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { t, displayName } from '@/i18n/index.js';
 import request from '@/utils/request.js';
-import { getSessionUser } from '@/utils/authSession.js';
+import { avatarSource, validateImageFile, postImage } from '@/utils/imageUploads.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 
 const props = defineProps({
@@ -164,8 +164,9 @@ const props = defineProps({
 
 const title = computed(() => t(props.role === 'STAFF' ? 'Staff management' : 'Administrators'));
 const apiBase = computed(() => props.role === 'STAFF' ? '/staff' : '/admin');
-const baseUrl = import.meta.env.VITE_BASE_URL;
-const uploadHeaders = { token: getSessionUser().token || '' };
+const imageSource = value => avatarSource(value, import.meta.env.VITE_BASE_URL);
+const uploading = ref(false);
+let formGeneration = 0;
 
 const rows = ref([]);
 const total = ref(0);
@@ -294,6 +295,7 @@ function reset() {
 }
 
 function setForm(account = {}) {
+  formGeneration++;
   Object.assign(form, {
     id: account.id || null,
     username: account.username || '',
@@ -352,11 +354,25 @@ async function save() {
   }
 }
 
-function handleUpload(result) {
-  if (result?.code === '200' && result.data) {
-    form.avatar = result.data;
-  } else {
-    ElMessage.error(t('Request failed'));
+function beforeImage(file) {
+  const error = validateImageFile(file);
+  if (error) ElMessage.error(t(error));
+  return !error && !uploading.value && !saving.value;
+}
+
+async function uploadAvatar({ file }) {
+  const generation = formGeneration;
+  uploading.value = true;
+  try {
+    const value = await postImage(request, '/files/upload', file);
+    if (!imageSource(value)) throw new Error('Invalid avatar path');
+    if (dialogVisible.value && generation === formGeneration) form.avatar = value;
+    return value;
+  } catch (error) {
+    ElMessage.error(error.userMessage || t('Image upload failed'));
+    throw error;
+  } finally {
+    uploading.value = false;
   }
 }
 

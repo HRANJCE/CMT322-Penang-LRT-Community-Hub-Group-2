@@ -42,6 +42,7 @@
           <el-tag :type="['RESOLVED','CLOSED'].includes(row.status)?'success':'warning'">{{enumLabel(row.status)}}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column prop="attachmentCount" :label="t('Attachments')" width="110"/>
       <el-table-column :label="t('Assigned staff')" min-width="120">
         <template #default="{row}">{{ staffName(row.assignedStaffId) }}</template>
       </el-table-column>
@@ -66,7 +67,7 @@
         <h3>{{ t('Description') }}</h3>
         <FeedbackTranslationText :key="selected.id + '-description'" :raw="selected.description" :entry="entry('field','description',selected.description)" />
       </div>
-    <AttachmentGallery :feedback-id="selected?.id||0" />
+    <AttachmentGallery v-if="visible && selected" :feedback-id="Number(selected.id)" :history="history" :revision="selected.version" />
     <div v-if="selected?.latitude!=null&&selected?.longitude!=null" class="u-my-16">
       <h3>{{t('Reported location')}}</h3>
       <LrtMap mode="read" :markers="[selected]" height="210px" />
@@ -118,7 +119,7 @@
     <h3>{{t('History')}}</h3>
     <el-timeline>
       <el-timeline-item v-for="h in history" :key="h.id" :timestamp="h.createdAt">
-        <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}} #{{h.operatorId || '—'}} · {{enumLabel(h.actionType)}}<div v-if="h.note">
+        <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}} #{{h.operatorId || '—'}} · {{enumLabel(h.actionType)}} <el-tag v-if="Number(h.attachmentCount) > 0" size="small" type="info">{{ t('Attachments') }}: {{ h.attachmentCount }}</el-tag><div v-if="h.note">
           <span v-if="isInitialFeedbackHistory(h)">{{ t('Feedback received for review') }}</span>
           <FeedbackTranslationText v-else-if="isReplyHistory(h)" :raw="h.note" :entry="entry('history',String(h.id),h.note)" />
           <span v-else>{{ h.note }}</span>

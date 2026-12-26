@@ -5,7 +5,8 @@ param(
     [int]$Port = 22,
     [string]$MavenPath,
     [string]$JavaHome,
-    [switch]$FirstInstall
+    [switch]$FirstInstall,
+    [switch]$Deploy
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,6 +33,8 @@ function Copy-Relative {
 }
 
 try {
+    if ($Deploy -and $FirstInstall) { throw 'Use -Deploy or -FirstInstall, not both.' }
+
     foreach ($tool in @('ssh.exe','scp.exe','tar.exe')) {
         if (!(Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Missing Windows command: $tool" }
     }
@@ -59,7 +62,18 @@ try {
     if ($nodeVersion.Major -eq 22 -and $nodeVersion -lt [version]'22.12.0') { throw 'Please update Node.js 22 to at least 22.12.' }
 
     New-Item -ItemType Directory -Path $payload -Force | Out-Null
-    foreach ($path in @('compose.yaml','.dockerignore','deploy/docker')) { Copy-Relative $path }
+    if ($Deploy) {
+        # Send only the release inputs, never other deployment files or runtime data.
+        foreach ($path in @(
+            'compose.yaml', '.dockerignore',
+            'deploy/docker/application-container.yml',
+            'deploy/docker/Dockerfile.backend',
+            'deploy/docker/Dockerfile.web',
+            'deploy/docker/nginx.conf'
+        )) { Copy-Relative $path }
+    } else {
+        foreach ($path in @('compose.yaml','.dockerignore','deploy/docker')) { Copy-Relative $path }
+    }
     if ($FirstInstall) {
         Write-Host 'The initial SQL and media contain existing accounts and data. Only transfer if authorized.'
         if ((Read-Host 'Type IMPORT to include the SQL and existing media') -cne 'IMPORT') {
@@ -117,8 +131,47 @@ try {
     Copy-Item -LiteralPath $jar -Destination (Join-Path $artifacts 'backend.jar')
     Copy-Item -LiteralPath (Join-Path $frontendBuild 'dist') -Destination (Join-Path $artifacts 'web') -Recurse
 
-    $archive = Join-Path $stage 'lrt-docker-source.tar.gz'
+    $releaseId = [guid]::NewGuid().ToString('N')
+    $archiveName = if ($Deploy) { ".lrt-release-$releaseId.tar.gz" } else { 'lrt-docker-source.tar.gz' }
+    $archive = Join-Path $stage $archiveName
     Invoke-Checked 'tar.exe' @('-czf',$archive,'-C',$payload,'.')
+
+    if ($Deploy) {
+        $helperName = ".lrt-release-$releaseId.sh"
+        $helperPath = Join-Path $stage $helperName
+        $helper = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Deploy-LRT.sh')).Replace("`r", '')
+        [IO.File]::WriteAllText($helperPath, $helper, [Text.UTF8Encoding]::new($false))
+
+        Write-Host 'Uploading compiled release to the existing LRT deployment...'
+        # Unique names avoid collisions. The existing project directory is private.
+        Invoke-Checked 'scp.exe' @('-P',"$Port",$archive,$helperPath,"${remote}:~/lrt-compose/")
+
+        # Execute a real script file, so Docker cannot accidentally consume the script on stdin.
+        $command = @'
+cd "$HOME/lrt-compose" || exit 1
+umask 077
+id=RELEASE_ID
+script=".lrt-release-$id.sh"
+archive=".lrt-release-$id.tar.gz"
+done_path=".lrt-release-$id.done"
+chmod 600 -- "$script" "$archive" && bash "$script" "$id"
+result=$?
+if [ "$result" -eq 0 ] && [ ! -f "$done_path" ]; then
+    echo 'Deployment did not reach its final health check.' >&2
+    result=1
+fi
+rm -f -- "$script" "$archive" "$done_path"
+exit "$result"
+'@
+        $command = $command.Replace('RELEASE_ID', $releaseId).Replace("`r", '')
+        $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($command))
+
+        Write-Host 'Deploying on the server. Enter SSH and sudo passwords when prompted.'
+        Invoke-Checked 'ssh.exe' @('-p',"$Port",'-t',$remote,"printf %s $encoded | base64 -d > ~/lrt-compose/.lrt-launch-$releaseId.sh && bash ~/lrt-compose/.lrt-launch-$releaseId.sh; result=`$?; rm -f ~/lrt-compose/.lrt-launch-$releaseId.sh; exit `$result")
+        Write-Host 'Deployment complete.' -ForegroundColor Green
+        Write-Host "Server URL: http://${Server}"
+        return
+    }
 
     Write-Host 'Uploading compiled release to the server via SSH...'
     Invoke-Checked 'ssh.exe' @('-p',"$Port",$remote,'umask 077; mkdir -p ~/.lrt-docker-inbox && chmod 700 ~/.lrt-docker-inbox')

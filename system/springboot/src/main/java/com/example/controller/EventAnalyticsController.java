@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/lrt/events/analytics")
+@RequestMapping({"/lrt/events/analytics", "/lrt/events/management"})
 public class EventAnalyticsController {
 
     @Resource

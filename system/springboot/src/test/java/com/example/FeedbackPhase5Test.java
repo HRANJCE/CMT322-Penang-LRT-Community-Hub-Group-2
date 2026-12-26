@@ -174,7 +174,7 @@ class FeedbackPhase5Test {
         verify(mapper).requestPublication(42);
         verify(locale).author(42, "zh");
         verify(locale).history(57, "en");
-        verify(phase5).attach(42, 7, List.of(11));
+        verify(phase5).attachEvidence(42, 7, List.of(11), 57);
         verify(phase5).audit(request, "FEEDBACK_SUBMIT", "community_feedback", 42, null);
     }
 

@@ -23,6 +23,7 @@ public interface FeedbackMapper {
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
             + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "(SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount,"
             + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
             + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id "
@@ -36,6 +37,7 @@ public interface FeedbackMapper {
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
             + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "(SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount,"
             + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
             + "fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id "
@@ -85,7 +87,12 @@ public interface FeedbackMapper {
 
     @Select("SELECT h.id,h.old_status AS oldStatus,h.new_status AS newStatus,h.note,"
             + "h.operator_role AS operatorRole,h.operator_id AS operatorId,h.action_type AS actionType,DATE_FORMAT(h.created_at,'%Y-%m-%d %H:%i') AS "
-            + "createdAt,COALESCE(hl.note_locale,'en') AS noteLang FROM feedback_history h LEFT "
+            + "createdAt,COALESCE(hl.note_locale,'en') AS noteLang,"
+            + "(SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=h.feedback_id AND "
+            + "(a.history_id=h.id OR (a.history_id IS NULL AND h.old_status IS NULL AND h.new_status='SUBMITTED' "
+            + "AND h.id=(SELECT MIN(initial.id) FROM feedback_history initial WHERE initial.feedback_id=h.feedback_id "
+            + "AND initial.old_status IS NULL AND initial.new_status='SUBMITTED')))) AS attachmentCount "
+            + "FROM feedback_history h LEFT "
             + "JOIN feedback_history_locale hl ON hl.history_id=h.id WHERE h.feedback_id=#{id} "
             + "ORDER BY h.id ASC")
     List<Map<String, Object>> history(@Param("id") int id);
@@ -103,7 +110,7 @@ public interface FeedbackMapper {
     SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,f.version,f.assigned_staff_id AS assignedStaffId,COALESCE(f.publication_status,'NOT_REQUESTED') AS publicationStatus,
     DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
     c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,
-    sf.station_code AS stationCode
+    (SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount, sf.station_code AS stationCode
     FROM community_feedback f JOIN community_user c ON c.id=f.user_id
     LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id
     LEFT JOIN station_feedback_link sf ON sf.feedback_id=f.id

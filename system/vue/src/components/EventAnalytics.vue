@@ -157,9 +157,9 @@ async function load(silent = false) {
     error.value = '';
   }
   try {
-    const res = await request.get('/lrt/events/analytics/overview', {
+    const res = await request.get('/lrt/events/management/overview', {
       params: { ...appliedFilters, pageNum: pageNum.value, pageSize },
-      signal: loadController.signal, silentError: silent
+      signal: loadController.signal, silentError: true
     });
     if (id !== loadId) return;
     if (res.code === '200') {
@@ -179,7 +179,7 @@ async function load(silent = false) {
       }
     }
   } catch (e) {
-    if (id !== loadId) return;
+    if (id !== loadId || e.code === 'ERR_CANCELED') return;
     if (!silent || !summary.value) {
       clearData();
       error.value = e.userMessage || t('Unable to load event analytics');
@@ -194,7 +194,7 @@ async function download(format) {
   const token = getSessionUser().token;
   exporting.value = format;
   try {
-    const result = await request.get(`/lrt/events/analytics/export/${format}`, {
+    const result = await request.get(`/lrt/events/management/export/${format}`, {
       params: { ...appliedFilters },
       responseType: 'blob',
       handleJsonBlob: true,

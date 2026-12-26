@@ -173,7 +173,7 @@
               <div><dt>{{ t('Affected location') }}</dt><dd>{{ form.location }}</dd></div>
               <div v-if="form.stationCode"><dt>{{ t('Related LRT station (optional)') }}</dt><dd>{{ selectedStationName }}</dd></div>
               <div v-if="pin"><dt>{{ t('Selected coordinates') }}</dt><dd>{{ Number(pin.latitude).toFixed(6) }}, {{ Number(pin.longitude).toFixed(6) }}</dd></div>
-              <div><dt>{{ t('Attachments') }}</dt><dd>{{ uploads.filter(file => file.status === 'success').length }}</dd></div>
+              <div><dt>{{ t('Attachments') }}</dt><dd>{{ uploads.filter(file => file.status === 'success' && attachmentId(file.response)).length }}</dd></div>
             </dl>
 
             <el-alert
@@ -239,6 +239,7 @@ import LrtMap from '@/components/LrtMap.vue';
 import { mutiaraStations, stationName, stationByCode } from '@/data/mutiaraStations.js';
 import { useRoute, useRouter } from 'vue-router';
 import request from '@/utils/request.js';
+import { attachmentId, submittedAttachmentIds, validateImageFile, postImage } from '@/utils/imageUploads.js';
 import { ElMessage } from 'element-plus';
 
 const route = useRoute(), router = useRouter(), formRef = ref(), saving = ref(false), constructions = ref([]), pin = ref(null);
@@ -253,8 +254,7 @@ const form = reactive({
   stationCode: '',
   shareStationPublic: false,
   description: '',
-  showOnMap: false,
-  attachmentIds: []
+  showOnMap: false
 });
 const currentStep = ref(0);
 
@@ -283,9 +283,9 @@ async function nextStep() {
     return;
   }
 
-  if (currentStep.value === 1 && uploads.value.some(file => file.status === 'fail')) {
-    ElMessage.error(t('Image upload failed'));
-    return;
+  if (currentStep.value === 1) {
+    try { submittedAttachmentIds(uploads.value); }
+    catch { ElMessage.error(t('Image upload failed')); return; }
   }
 
   currentStep.value = Math.min(2, currentStep.value + 1);
@@ -314,7 +314,7 @@ function onStationChanged() {
 }
 
 const lastAutoLocation = ref(''), uploads = ref([]), uploadingCount = ref(0), previewVisible = ref(false), previewUrl = ref('');
-const cancelledUploadIds = new Set(), imagePreviewUrls = new Set();
+const cancelledUploadIds = new Set(), activeUploadIds = new Set(), imagePreviewUrls = new Set();
 const FORM_LANGUAGE_SNAPSHOT = 'lrt322-feedback-language-snapshot';
 
 watch(() => language.locale, () => {
@@ -338,7 +338,7 @@ function saveDraftForLanguageChange(event) {
       currentStep: currentStep.value,
       pin: pin.value,
       lastAutoLocation: lastAutoLocation.value,
-      uploads: uploads.value.filter(f => f.status === 'success' && Number(f.response?.id) > 0)
+      uploads: uploads.value.filter(f => f.status === 'success' && attachmentId(f.response))
         .map(f => ({ name: f.name, status: 'success', uid: f.uid, response: { id: f.response.id } }))
     }));
   }
@@ -363,7 +363,7 @@ function restoreDraftAfterLanguageChange() {
       pin.value = saved.pin;
     lastAutoLocation.value = saved.lastAutoLocation || '';
     currentStep.value = Number.isInteger(saved.currentStep) ? Math.max(0, Math.min(2, saved.currentStep)) : 0;
-    uploads.value = (saved.uploads || []).filter(f => Number(f.response?.id) > 0);
+    uploads.value = (saved.uploads || []).filter(f => attachmentId(f.response));
     for (const entry of uploads.value) {
       void request.get(`/files/feedback/${entry.response.id}`, { responseType: 'blob' }).then(blob => {
         const url = URL.createObjectURL(blob);
@@ -417,6 +417,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => {
   window.removeEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange);
+  activeUploadIds.forEach(uid => cancelledUploadIds.add(uid));
   imagePreviewUrls.forEach(url => URL.revokeObjectURL(url));
 });
 
@@ -425,16 +426,8 @@ function validateImage(file) {
     ElMessage.warning(t('Please log in as a community user'));
     return false;
   }
-  const typeOk = ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
-  const extensionOk = /\.(png|jpe?g|webp)$/i.test(file.name);
-  if (!typeOk || !extensionOk) {
-    ElMessage.error(t('Only PNG JPG or WEBP images'));
-    return false;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    ElMessage.error(t('Image must be under 5 MB'));
-    return false;
-  }
+  const error = validateImageFile(file);
+  if (error) { ElMessage.error(t(error)); return false; }
   return true;
 }
 
@@ -475,45 +468,34 @@ async function deleteTemporaryImage(id) {
   catch { }
 }
 
-async function uploadImage({ file, onSuccess, onError }) {
-  // Element Plus calls onSuccess with the response body; keep that ID for case submission.
+async function uploadImage({ file }) {
+  activeUploadIds.add(file.uid);
   uploadingCount.value++;
-  const fd = new FormData();
-  fd.append('file', file);
   try {
-    const r = await request.post('/files/upload/feedback', fd, { timeout: 60000 });
-    if (r.code === '200' && Number.isInteger(Number(r.data?.id))) {
-      const id = Number(r.data.id);
-      if (cancelledUploadIds.delete(file.uid)) {
-        await deleteTemporaryImage(id);
-        onError(new Error('Cancelled'));
-        return;
-      }
-      form.attachmentIds.push(id);
-      onSuccess({ id, name: r.data.name });
+    const data = await postImage(request, '/files/upload/feedback', file);
+    const id = attachmentId(data);
+    if (!id) throw new Error('Image upload failed');
+    if (cancelledUploadIds.delete(file.uid) || !uploads.value.some(item => item.uid === file.uid)) {
+      await deleteTemporaryImage(id);
+      throw new Error('Cancelled');
     }
-    else {
-      ElMessage.error(t('Image upload failed'));
-      onError(new Error(r.msg || 'Upload failed'));
-    }
-  }
-  catch (e) {
-    ElMessage.error(t('Image upload failed'));
-    onError(e);
-  }
-  finally {
+    return { id, name: data.name };
+  } catch (error) {
+    if (error.message !== 'Cancelled' && !cancelledUploadIds.has(file.uid))
+      ElMessage.error(error.userMessage || t('Image upload failed'));
+    throw error;
+  } finally {
+    activeUploadIds.delete(file.uid);
+    cancelledUploadIds.delete(file.uid);
     uploadingCount.value--;
   }
 }
 
 function removeImage(file) {
-  if (file.status === 'uploading')
+  if (activeUploadIds.has(file.uid))
     cancelledUploadIds.add(file.uid);
-  const id = Number(file.response?.id || file.serverId);
-  if (Number.isInteger(id) && id > 0) {
-    form.attachmentIds = form.attachmentIds.filter(x => Number(x) !== id);
-    void deleteTemporaryImage(id);
-  }
+  const id = attachmentId(file.response);
+  if (id) void deleteTemporaryImage(id);
   if (file.url && imagePreviewUrls.has(file.url)) {
     URL.revokeObjectURL(file.url);
     imagePreviewUrls.delete(file.url);
@@ -528,10 +510,9 @@ async function submit() {
     ElMessage.warning(t('Image upload in progress'));
     return;
   }
-  if (uploads.value.some(f => f.status === 'fail')) {
-    ElMessage.error(t('Image upload failed'));
-    return;
-  }
+  let attachmentIds;
+  try { attachmentIds = submittedAttachmentIds(uploads.value); }
+  catch { ElMessage.error(t('Image upload failed')); return; }
   if (!isUser.value) {
     ElMessage.warning(t('Please log in as a community user'));
     router.push('/login');
@@ -541,10 +522,10 @@ async function submit() {
     return;
   saving.value = true;
   try {
-    const r = await request.post('/lrt/feedback/submit', { ...form, ...(pin.value ? { latitude: pin.value.latitude, longitude: pin.value.longitude } : {}) });
+    const r = await request.post('/lrt/feedback/submit', { ...form, attachmentIds, ...(pin.value ? { latitude: pin.value.latitude, longitude: pin.value.longitude } : {}) });
     if (r.code === '200') {
       ElMessage.success(t('Feedback submitted') + ' · ' + r.data.id);
-      router.push('/front/my-feedback');
+      router.push({ path: '/front/my-feedback', query: { case: r.data.id } });
     }
     else
       ElMessage.error(r.msg || t('Unable to submit'));

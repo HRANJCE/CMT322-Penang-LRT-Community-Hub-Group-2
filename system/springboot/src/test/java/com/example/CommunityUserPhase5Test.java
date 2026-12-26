@@ -34,6 +34,14 @@ class CommunityUserPhase5Test {
     }
 
     @Test
+    void profileAcceptsHostIndependentUploadedAvatar() {
+        when(mapper.findById(7)).thenReturn(new HashMap<>(Map.of("id", 7, "name", "Resident")));
+        String avatar = "/files/download/1234.png";
+        service.updateProfile(7, Map.of("name", "Resident", "avatar", avatar));
+        verify(mapper).updateProfile(7, "Resident", null, null, avatar);
+    }
+
+    @Test
     void registrationClaimsUsernameAcrossAllAccountTypes() {
         when(mapper.create(anyMap())).thenAnswer(invocation -> {
             Map<String, Object> row = invocation.getArgument(0);

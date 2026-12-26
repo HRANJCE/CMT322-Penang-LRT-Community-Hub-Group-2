@@ -25,6 +25,7 @@
           <el-tag :type="row.status==='RESOLVED'||row.status==='CLOSED'?'success':row.status==='SUBMITTED'?'info':'warning'">{{enumLabel(row.status)}}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column prop="attachmentCount" :label="t('Attachments')" width="110"/>
       <el-table-column :label="t('Details')" width="95">
         <template #default="{row}">
           <el-button link type="primary" @click="open(row)">{{t('View')}}</el-button>
@@ -32,7 +33,7 @@
       </el-table-column>
     </el-table>
     <el-empty v-if="!records.length&&!loading" :description="t('You have not submitted feedback yet')"/>
-    <el-dialog v-model="visible" :title="t('Case #') + selected?.id" width="min(640px,96%)">
+    <el-dialog v-model="visible" :close-on-click-modal="!saving" :close-on-press-escape="!saving" :show-close="!saving" :title="t('Case #') + selected?.id" width="min(640px,96%)">
       <div v-if="selected" class="u-mb-18">
         <h3>{{ t('Issue title') }}</h3>
         <FeedbackTranslationText :key="selected.id + '-title'" :raw="selected.title" :entry="entry('field','title',selected.title)" />
@@ -48,7 +49,7 @@
         <h3>{{t('Reported location')}}</h3>
         <LrtMap mode="read" :markers="[selected]" height="220px" />
       </div>
-      <AttachmentGallery :key="galleryRevision" :feedback-id="selected?.id||0"/>
+      <AttachmentGallery v-if="visible && selected" :key="galleryRevision" :feedback-id="Number(selected.id)" :history="history"/>
       <h3>{{t('Latest official response')}}</h3>
       <div v-if="selected?.staffReply" class="response-box">
         <FeedbackTranslationText :key="selected.id + '-reply'" :raw="selected.staffReply" :entry="entry('field','staffReply',selected.staffReply)" />
@@ -57,7 +58,7 @@
       <h3>{{t('Case history')}}</h3>
       <el-timeline>
         <el-timeline-item v-for="h in history" :key="h.id" :timestamp="h.createdAt">
-          <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}}<div v-if="h.note" class="muted">
+          <b>{{enumLabel(h.newStatus)}}</b> · {{enumLabel(h.operatorRole)}} <el-tag v-if="Number(h.attachmentCount) > 0" size="small" type="info">{{ t('Attachments') }}: {{ h.attachmentCount }}</el-tag><div v-if="h.note" class="muted">
             <span v-if="isInitialFeedbackHistory(h)">{{ t('Feedback received for review') }}</span>
             <FeedbackTranslationText v-else-if="isReplyHistory(h)" :raw="h.note" :entry="entry('history',String(h.id),h.note)" />
             <span v-else>{{ h.note }}</span>
@@ -75,7 +76,7 @@
       </el-upload>
       <p class="muted">{{ t('Evidence will be saved with this case after you send your reply.') }}</p>
       <el-button type="primary" :loading="saving" :disabled="pendingUploads > 0" @click="sendReply" class="u-mt-12">{{t('Send reply / reopen case')}}</el-button>
-      <el-button v-if="selected?.status === 'RESOLVED'" :loading="saving" @click="confirmCase" class="u-mt-12">{{t('Confirm resolved and close case')}}</el-button>
+      <el-button v-if="selected?.status === 'RESOLVED'" :disabled="pendingUploads > 0" :loading="saving" @click="confirmCase" class="u-mt-12">{{t('Confirm resolved and close case')}}</el-button>
     </el-dialog>
   </div>
 </template>
@@ -88,6 +89,7 @@ import AttachmentGallery from '@/components/AttachmentGallery.vue';
 import LrtMap from '@/components/LrtMap.vue';
 import { stationByCode, stationName } from '@/data/mutiaraStations.js';
 import request from '@/utils/request.js';
+import { attachmentId, submittedAttachmentIds, validateImageFile, postImage } from '@/utils/imageUploads.js';
 import FeedbackTranslationText from '@/components/FeedbackTranslationText.vue';
 import { useFeedbackTranslations, isInitialFeedbackHistory, isReplyHistory } from '@/utils/useFeedbackTranslations.js';
 import { ElMessage } from 'element-plus';
@@ -97,7 +99,7 @@ const records = ref([]), loading = ref(false), visible = ref(false), selected = 
 const history = ref([]), reply = ref(''), saving = ref(false), route = useRoute();
 const { entry } = useFeedbackTranslations(selected, visible);
 const replyImages = ref([]), pendingUploads = ref(0), galleryRevision = ref(0);
-const cancelledEvidenceUploadIds = new Set();
+const cancelledEvidenceUploadIds = new Set(), activeEvidenceUploadIds = new Set();
 
 let loadSequence = 0;
 let loadController = null;
@@ -146,12 +148,15 @@ async function open(row) {
 }
 
 async function sendReply() {
-  if (!reply.value.trim() && !replyImages.value.some(x => x.status === 'success')) {
-    ElMessage.warning(t('Add a message or attach evidence'));
+  if (pendingUploads.value > 0) {
+    ElMessage.warning(t('Image upload in progress'));
     return;
   }
-  if (pendingUploads.value > 0 || replyImages.value.some(x => x.status === 'fail')) {
-    ElMessage.warning(t('Image upload in progress'));
+  let attachmentIds;
+  try { attachmentIds = submittedAttachmentIds(replyImages.value); }
+  catch { ElMessage.error(t('Image upload failed')); return; }
+  if (!reply.value.trim() && !attachmentIds.length) {
+    ElMessage.warning(t('Add a message or attach evidence'));
     return;
   }
   saving.value = true;
@@ -159,7 +164,7 @@ async function sendReply() {
     const r = await request.put('/lrt/feedback/reply/' + selected.value.id, {
       reply: reply.value,
       version: selected.value.version,
-      attachmentIds: replyImages.value.map(item => Number(item.response?.id)).filter(x => x > 0)
+      attachmentIds
     });
     if (r.code === '200') {
       ElMessage.success(t('Reply sent'));
@@ -205,15 +210,8 @@ async function confirmCase() {
 }
 
 function validateEvidence(file) {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-      !/\.(png|jpe?g|webp)$/i.test(file.name)) {
-    ElMessage.error(t('Only PNG JPG or WEBP images'));
-    return false;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    ElMessage.error(t('Image must be under 5 MB'));
-    return false;
-  }
+  const error = validateImageFile(file);
+  if (error) { ElMessage.error(t(error)); return false; }
   return true;
 }
 
@@ -221,25 +219,25 @@ function imageLimit() {
   ElMessage.warning(t('Image limit reached'));
 }
 
-async function uploadEvidence({ file, onSuccess, onError }) {
+async function uploadEvidence({ file }) {
+  activeEvidenceUploadIds.add(file.uid);
   pendingUploads.value++;
-  const data = new FormData();
-  data.append('file', file);
   try {
-    const r = await request.post('/files/upload/feedback', data, { timeout: 60000 });
-    if (r.code === '200') {
-      if (cancelledEvidenceUploadIds.delete(file.uid)) {
-        await deletePendingImage(r.data?.id);
-        onError(new Error('Cancelled'));
-      } else {
-        onSuccess(r.data);
-      }
-    } else {
-      onError(new Error(r.msg || 'Upload failed'));
+    const data = await postImage(request, '/files/upload/feedback', file);
+    const id = attachmentId(data);
+    if (!id) throw new Error('Image upload failed');
+    if (cancelledEvidenceUploadIds.delete(file.uid) || !replyImages.value.some(item => item.uid === file.uid)) {
+      await deletePendingImage(id);
+      throw new Error('Cancelled');
     }
-  } catch (e) {
-    onError(e);
+    return { id, name: data.name };
+  } catch (error) {
+    if (error.message !== 'Cancelled' && !cancelledEvidenceUploadIds.has(file.uid))
+      ElMessage.error(error.userMessage || t('Image upload failed'));
+    throw error;
   } finally {
+    activeEvidenceUploadIds.delete(file.uid);
+    cancelledEvidenceUploadIds.delete(file.uid);
     pendingUploads.value--;
   }
 }
@@ -251,15 +249,15 @@ async function deletePendingImage(id) {
 }
 
 function removeEvidence(item) {
-  if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
-  void deletePendingImage(item.response?.id);
+  if (activeEvidenceUploadIds.has(item.uid)) cancelledEvidenceUploadIds.add(item.uid);
+  void deletePendingImage(attachmentId(item.response));
 }
 
 watch(visible, isOpen => {
   if (!isOpen && replyImages.value.length) {
     for (const item of replyImages.value) {
-      if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
-      void deletePendingImage(item.response?.id);
+      if (activeEvidenceUploadIds.has(item.uid)) cancelledEvidenceUploadIds.add(item.uid);
+      void deletePendingImage(attachmentId(item.response));
     }
     replyImages.value = [];
   }
@@ -285,8 +283,8 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('lrt322:notification-visit', openQuery);
   for (const item of replyImages.value) {
-    if (item.status === 'uploading') cancelledEvidenceUploadIds.add(item.uid);
-    void deletePendingImage(item.response?.id);
+    if (activeEvidenceUploadIds.has(item.uid)) cancelledEvidenceUploadIds.add(item.uid);
+    void deletePendingImage(attachmentId(item.response));
   }
 });
 useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !visible.value && !saving.value });

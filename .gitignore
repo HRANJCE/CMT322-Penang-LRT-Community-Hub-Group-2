@@ -50,3 +50,4 @@ SETUP_GITHUB.txt
 
 # Local deployment build output
 /artifacts/
+/release/

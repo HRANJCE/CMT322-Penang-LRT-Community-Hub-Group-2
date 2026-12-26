@@ -1739,20 +1739,20 @@
     "zh": "页面导航",
     "ms": "Navigasi halaman"
   },
-  "Verify your username, registered email and phone before resetting your password.": {
-    "en": "Verify your username, registered email and phone before resetting your password.",
-    "zh": "请填写用户名、已登记的邮箱和电话号码，核对成功后才能重设密码。",
-    "ms": "Masukkan nama pengguna, e-mel dan nombor telefon berdaftar sebelum menetapkan semula kata laluan."
+  "Verify your username and registered email before resetting your password.": {
+    "en": "Verify your username and registered email before resetting your password.",
+    "zh": "请填写用户名和已登记的邮箱，核对成功后才能重设密码。",
+    "ms": "Masukkan nama pengguna dan e-mel berdaftar sebelum menetapkan semula kata laluan."
   },
   "Identity matched. Set your new password within five minutes.": {
     "en": "Identity matched. Set your new password within five minutes.",
     "zh": "信息核对成功。请在五分钟内设置新密码。",
     "ms": "Maklumat sepadan. Tetapkan kata laluan baharu dalam masa lima minit."
   },
-  "Both email and phone must match your saved profile.": {
-    "en": "Both email and phone must match your saved profile.",
-    "zh": "邮箱和电话号码必须同时与账户资料一致。",
-    "ms": "E-mel dan nombor telefon kedua-duanya mesti sepadan dengan profil akaun."
+  "Your username and email must match your saved account.": {
+    "en": "Your username and email must match your saved account.",
+    "zh": "用户名和邮箱必须与账户资料一致。",
+    "ms": "Nama pengguna dan e-mel mesti sepadan dengan akaun berdaftar anda."
   },
   "Verify account details": {
     "en": "Verify account details",
@@ -1774,10 +1774,10 @@
     "zh": "账户信息不匹配，请检查后重试",
     "ms": "Maklumat akaun tidak sepadan. Sila semak dan cuba lagi."
   },
-  "Enter a valid username, email and phone": {
-    "en": "Enter a valid username, email and phone",
-    "zh": "请填写有效的用户名、邮箱及电话号码",
-    "ms": "Masukkan nama pengguna, e-mel dan nombor telefon yang sah"
+  "Enter a valid username and email": {
+    "en": "Enter a valid username and email",
+    "zh": "请填写有效的用户名和邮箱",
+    "ms": "Masukkan nama pengguna dan e-mel yang sah"
   },
   "Enter a valid email and phone": {
     "en": "Enter a valid email and phone",
@@ -1809,10 +1809,10 @@
     "zh": "尝试次数过多，请稍后再试。",
     "ms": "Terlalu banyak percubaan. Sila cuba lagi kemudian."
   },
-  "Save both email and phone so you can recover your password.": {
-    "en": "Save both email and phone so you can recover your password.",
-    "zh": "请保存邮箱和电话号码，以便日后找回密码。",
-    "ms": "Simpan e-mel dan nombor telefon supaya anda boleh memulihkan kata laluan."
+  "Save your email so you can recover your password.": {
+    "en": "Save your email so you can recover your password.",
+    "zh": "请保存邮箱，以便日后找回密码。",
+    "ms": "Simpan e-mel anda supaya anda boleh memulihkan kata laluan."
   },
   "Map style": {
     "en": "Map style",
@@ -4073,5 +4073,30 @@
     "en": "Passwords do not match. Enter the same password twice.",
     "zh": "两次输入的密码不一致，请输入相同的新密码。",
     "ms": "Kata laluan tidak sepadan. Masukkan kata laluan yang sama dua kali."
+  },
+  "Same-origin network error": {
+    "en": "The request did not receive a server response. Check the network or browser blocking settings and retry.",
+    "zh": "请求未收到服务器响应，请检查网络或浏览器拦截设置后重试。",
+    "ms": "Permintaan tidak menerima respons pelayan. Semak rangkaian atau tetapan sekatan pelayar dan cuba lagi."
+  },
+  "No attachments in this case": {
+    "en": "No attachments in this case",
+    "zh": "此工单暂无附件",
+    "ms": "Tiada lampiran dalam kes ini"
+  },
+  "Initial submission images": {
+    "en": "Initial submission images",
+    "zh": "首次提交的图片",
+    "ms": "Imej penghantaran awal"
+  },
+  "Reply images": {
+    "en": "Reply images",
+    "zh": "补充回复的图片",
+    "ms": "Imej balasan"
+  },
+  "Case attachment": {
+    "en": "Case attachment",
+    "zh": "工单附件",
+    "ms": "Lampiran kes"
   }
 }

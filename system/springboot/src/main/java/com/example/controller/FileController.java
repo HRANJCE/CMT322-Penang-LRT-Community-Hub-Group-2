@@ -64,9 +64,6 @@ public class FileController {
 
     private static final int MAX_SIZE = 5 * 1024 * 1024;
 
-    @Value("${fileBaseUrl:}")
-    private String fileBaseUrl;
-
     @Resource
     private Phase5Mapper files;
 
@@ -140,7 +137,7 @@ public class FileController {
     }
 
     private String avatarUrl(Saved saved) {
-        return fileBaseUrl + "/files/download/" + saved.fileName();
+        return "/files/download/" + saved.fileName();
     }
 
     @PostMapping("/upload")
@@ -173,7 +170,9 @@ public class FileController {
         String name = file.getOriginalFilename() == null ? "image" : file.getOriginalFilename();
         item.put("originalName", name.substring(0, Math.min(name.length(), 180)));
         try {
-            files.createAttachment(item);
+            if (files.createAttachment(item) != 1 || !(item.get("id") instanceof Number id) || id.intValue() <= 0) {
+                throw new CustomException("500", "Unable to store image");
+            }
         } catch (RuntimeException e) {
             deleteStoredFile(saved.fileName());
             throw e;
@@ -226,7 +225,7 @@ public class FileController {
                     byte[] data = Files.readAllBytes(path);
                     MediaType type = MediaType.parseMediaType(mime);
                     return ResponseEntity.ok().contentType(type).header(HttpHeaders.CACHE_CONTROL,
-                            "private, no-store").body(data);
+                            "private, no-store").header("X-Content-Type-Options", "nosniff").body(data);
                 }
             }
             throw new CustomException("404", "Image not found");

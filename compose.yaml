@@ -88,7 +88,7 @@ services:
         max-size: "10m"
         max-file: "3"
     ports:
-      - "127.0.0.1:8080:80"
+      - "0.0.0.0:80:80"
     networks:
       - application
     depends_on:

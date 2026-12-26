@@ -506,6 +506,7 @@ class SecurityIntegrationTest {
         String token = userToken();
         for (String path : List.of("/lrt/events/logistics/list", "/lrt/events/analytics/overview",
                 "/lrt/events/analytics/export/csv", "/lrt/events/analytics/export/pdf",
+                "/lrt/events/management/overview", "/lrt/events/management/export/csv", "/lrt/events/management/export/pdf",
                 "/lrt/feedback/admin/list")) {
             expectCode(auth(get(path), token), "403");
         }
@@ -535,12 +536,13 @@ class SecurityIntegrationTest {
     @Test
     void accountDetailsAloneCannotIssueResetProof() throws Exception {
         expectCode(body(post("/auth/password-reset/verify"), Map.of(
-                "role", "USER", "username", "member7", "email", "member@example.test",
-                "phone", "60123456789")), "400");
+                "role", "USER", "username", "member7", "email", "member@example.test")), "400");
 
         expectCode(body(post("/auth/password-reset/send-code"), Map.of(
-                "role", "USER", "username", "member7", "email", "wrong@example.test",
-                "phone", "60123456789")), "200");
+                "role", "USER", "username", "member7", "email", "wrong@example.test")), "200");
+
+        expectCode(body(post("/auth/password-reset/send-code"), Map.of(
+                "role", "USER", "username", "unknown_member", "email", "member@example.test")), "200");
         verify(mail, never()).sendPasswordResetCode(anyString(), anyString());
 
         expectCode(body(post("/auth/password-reset/confirm"), Map.of(
@@ -549,10 +551,33 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void administratorAndStaffCanRequestCodeWithoutPhone() throws Exception {
+        Admin manager = managed(2, "ADMIN", adminHash);
+        manager.setEmail("admin@example.test");
+        Admin worker = managed(4, "STAFF", staffHash);
+        worker.setEmail("staff@example.test");
+        when(admins.selectByUsername("admin2")).thenReturn(manager);
+        when(staff.selectByUsername("staff4")).thenReturn(worker);
+
+        expectCode(body(post("/auth/password-reset/send-code"), Map.of(
+                "role", "ADMIN", "username", "admin2", "email", "admin@example.test")), "200");
+        expectCode(body(post("/auth/password-reset/send-code"), Map.of(
+                "role", "STAFF", "username", "staff4", "email", "staff@example.test")), "200");
+
+        verify(mail).sendPasswordResetCode(eq("admin@example.test"), matches("[0-9]{6}"));
+        verify(mail).sendPasswordResetCode(eq("staff@example.test"), matches("[0-9]{6}"));
+    }
+
+    @Test
     void emailCodeAndResetProofCanOnlyBeUsedOnce() throws Exception {
+        // A registered account without a telephone number can recover its password.
+        when(users.findByUsername("member7")).thenAnswer(call -> {
+            Map<String, Object> row = resident(7, userHash);
+            row.put("phone", null);
+            return row;
+        });
         byte[] response = expectCode(body(post("/auth/password-reset/send-code"), Map.of(
-                "role", "USER", "username", "member7", "email", "member@example.test",
-                "phone", "60123456789")), "200")
+                "role", "USER", "username", "member7", "email", "member@example.test")), "200")
                 .andReturn().getResponse().getContentAsByteArray();
 
         JsonNode data = json.readTree(response).get("data");

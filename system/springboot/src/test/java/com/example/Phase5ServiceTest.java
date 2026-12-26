@@ -30,6 +30,14 @@ class Phase5ServiceTest {
     }
 
     @Test
+    void associationLinksImageToCaseHistory() {
+        when(mapper.attach(42, 7, 5)).thenReturn(1);
+        when(mapper.markAttachmentHistory(5, 42, 57)).thenReturn(1);
+        assertEquals(1, phase5.attachEvidence(42, 7, List.of(5), 57));
+        verify(mapper).markAttachmentHistory(5, 42, 57);
+    }
+
+    @Test
     void uploadOwnershipEnforcedOnAssociation() {
         assertThrows(CustomException.class, () ->phase5.attach(42, 7, List.of(99)));
     }

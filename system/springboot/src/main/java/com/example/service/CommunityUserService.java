@@ -94,7 +94,7 @@ public class CommunityUserService {
         String avatar = str(body.get("avatar"));
         if (name.isBlank() || name.length() > 80 || email.length() > 120 || phone.length() > 32 ||
                 avatar.length() > 255 || (!email.isBlank() && !email.matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$")) ||
-                (!avatar.isBlank() && !avatar.matches("^https?://[^ ]+/files/download/[A-Za-z0-9._-]+$"))) {
+                (!avatar.isBlank() && !avatar.matches("^(?:https?://[^ /?#]+)?(?:/api)?/files/download/[A-Za-z0-9._-]+$"))) {
             throw new CustomException("400", "Invalid profile fields");
         }
         users.updateProfile(id, name, phone.isBlank() ? null : phone, email.isBlank() ? null : email,

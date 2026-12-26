@@ -48,11 +48,7 @@ public class PasswordResetService {
     @Resource
     private PasswordResetChallengeStore challenges;
 
-    private record AccountDetails(int id, String role, String email, String phone, String passwordHash) {
-    }
-
-    private String digits(String phone) {
-        return phone.replaceAll("[^0-9]", "");
+    private record AccountDetails(int id, String role, String email, String username, String passwordHash) {
     }
 
     private boolean validEmail(String email) {
@@ -61,7 +57,7 @@ public class PasswordResetService {
 
     private PasswordResetChallengeStore.Identity identity(AccountDetails account) {
         return new PasswordResetChallengeStore.Identity(account.role(), account.id(),
-                challenges.fingerprint(account.passwordHash(), account.email(), digits(account.phone())));
+                challenges.fingerprint(account.passwordHash(), account.email(), account.username()));
     }
 
     // No database transaction is held while waiting for the SMTP server.
@@ -69,11 +65,9 @@ public class PasswordResetService {
         String role = CommunityUserService.str(body.get("role")).toUpperCase(Locale.ROOT);
         String username = CommunityUserService.str(body.get("username"));
         String email = CommunityUserService.str(body.get("email"));
-        String phone = CommunityUserService.str(body.get("phone"));
 
         if (!Set.of("USER", "ADMIN", "STAFF").contains(role) || username.isBlank() ||
-                username.length() > 255 || !validEmail(email) || phone.length() > 32 ||
-                !digits(phone).matches("[0-9]{6,20}")) {
+                username.length() > 255 || !validEmail(email)) {
             throw new CustomException("400", "Please enter valid account details");
         }
 
@@ -88,7 +82,7 @@ public class PasswordResetService {
         AccountDetails account = findByUsername(role, username);
         // A mismatched account returns the same response shape and never sends to user-provided addresses.
         if (account == null || !validEmail(account.email()) || !account.email().equalsIgnoreCase(email) ||
-                !digits(account.phone()).equals(digits(phone)) || account.passwordHash().isBlank()) {
+                account.passwordHash().isBlank()) {
             // Keep the public response generic, but make local diagnostics unambiguous.
             log.info("Password reset send skipped: submitted account details did not match");
             return response(challenges.randomToken());
@@ -144,7 +138,7 @@ public class PasswordResetService {
         String role = proof.role();
         int accountId = proof.id();
 
-        // Re-read under a row lock: a changed password/email/phone invalidates the proof.
+        // Re-read under a row lock: a changed password/email/username invalidates the proof.
         AccountDetails account = findByIdForUpdate(role, accountId);
         if (account == null || !identity(account).equals(proof)) {
             throw new CustomException("400", "Invalid or expired reset session");
@@ -183,7 +177,7 @@ public class PasswordResetService {
             return null;
         }
         return new AccountDetails(((Number) row.get("id")).intValue(), "USER",
-                CommunityUserService.str(row.get("email")), CommunityUserService.str(row.get("phone")),
+                CommunityUserService.str(row.get("email")), CommunityUserService.str(row.get("username")),
                 CommunityUserService.str(row.get("password")));
     }
 
@@ -192,6 +186,6 @@ public class PasswordResetService {
             return null;
         }
         return new AccountDetails(row.getId(), role, CommunityUserService.str(row.getEmail()),
-                CommunityUserService.str(row.getPhone()), CommunityUserService.str(row.getPassword()));
+                CommunityUserService.str(row.getUsername()), CommunityUserService.str(row.getPassword()));
     }
 }

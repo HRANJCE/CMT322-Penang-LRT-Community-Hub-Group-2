@@ -24,8 +24,8 @@ if docker ps -aq --filter label=com.docker.compose.project=lrt-compose | grep -q
     echo "Existing Compose project. Inspect before initializing." >&2
     exit 1
 fi
-if ss -H -lnt '( sport = :8080 )' | grep -q .; then
-    echo "Server port 8080 is already in use; inspect before changing anything." >&2
+if ss -H -lnt '( sport = :80 )' | grep -q .; then
+    echo "Server port 80 is already in use; inspect before changing anything." >&2
     exit 1
 fi
 echo "Existing project322.sql includes stored accounts/data and DROP TABLE statements."

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/lrt/events/analytics/export")
+@RequestMapping({"/lrt/events/analytics/export", "/lrt/events/management/export"})
 public class EventAnalyticsExportController {
 
     @Resource

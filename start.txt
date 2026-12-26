@@ -1,2 +1,0 @@
-cd D:\zuoye\project322\system\vue
-npm run dev

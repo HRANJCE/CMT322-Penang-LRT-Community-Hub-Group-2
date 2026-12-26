@@ -13,7 +13,7 @@ export function errorKey(code) {
   })[String(code)] || 'Request failed';
 }
 
-export function transportErrorKey(error, online = true) {
+export function transportErrorKey(error, online = true, sameOrigin = false) {
   if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError')
     return '';
   const status = error?.response?.status;
@@ -25,7 +25,7 @@ export function transportErrorKey(error, online = true) {
   if (online === false)
     return 'Device is offline';
   if (error?.code === 'ERR_NETWORK' || error?.request)
-    return 'Network or CORS error';
+    return sameOrigin ? 'Same-origin network error' : 'Network or CORS error';
 
   return 'Request could not be created';
 }
@@ -41,7 +41,7 @@ export function safeEndpoint(config = {}) {
     'login', 'register', 'updatePassword', 'password-reset', 'send-code', 'verify', 'confirm', 'session',
     'status', 'activity', 'logout', 'profile', 'feedback', 'construction', 'events', 'public',
     'list', 'translations', 'translation', 'public-pins', 'map', 'stations', 'analytics',
-    'overview', 'export', 'csv', 'pdf', 'attendance', 'registration', 'logistics',
+    'management', 'overview', 'export', 'csv', 'pdf', 'attendance', 'registration', 'logistics',
     'mine', 'detail', 'attachments', 'stats', 'audit', 'selectAll', 'selectPage', 'selectById',
     'add', 'update', 'delete', 'upload', 'avatar', 'download', 'pending', 'expired',
     'read', 'read-all', 'unread', 'committee', 'tasks'

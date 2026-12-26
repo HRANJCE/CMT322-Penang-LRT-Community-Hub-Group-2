@@ -8,7 +8,7 @@
       <h1>{{ t('Reset password') }}</h1>
       <p>{{ verified ? t('Identity matched. Set your new password within five minutes.') :
         challengeId ? t('If your account details match, check your registered email for a verification code.') :
-        t('Verify your username, registered email and phone before resetting your password.') }}</p>
+        t('Verify your username and registered email before resetting your password.') }}</p>
 
       <el-form v-if="!challengeId && !verified" :model="form" label-position="top" @submit.prevent="sendCode">
         <el-form-item :label="t('Account type')">
@@ -24,10 +24,7 @@
         <el-form-item :label="t('Email')">
           <el-input v-model.trim="form.email" type="email" maxlength="120" autocomplete="email" />
         </el-form-item>
-        <el-form-item :label="t('Phone')">
-          <el-input v-model.trim="form.phone" maxlength="32" autocomplete="tel" />
-        </el-form-item>
-        <p class="recovery-tip">{{ t('Both email and phone must match your saved profile.') }}</p>
+        <p class="recovery-tip">{{ t('Your username and email must match your saved account.') }}</p>
         <el-button native-type="submit" type="primary" size="large" :loading="loading" class="u-full-width">
           {{ t('Send verification code') }}
         </el-button>
@@ -85,7 +82,7 @@ import { t } from '@/i18n/index.js';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 
 const router = useRouter();
-const form = reactive({ role: 'USER', username: '', email: '', phone: '' });
+const form = reactive({ role: 'USER', username: '', email: '' });
 const challengeId = ref('');
 const code = ref('');
 const verified = ref(false);
@@ -134,9 +131,8 @@ async function sendCode() {
   if (loading.value || cooldown.value > 0)
     return;
 
-  if (!form.username || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email) ||
-      !/^[0-9()+.\s-]{6,32}$/.test(form.phone) || form.phone.replace(/\D/g, '').length < 6) {
-    ElMessage.warning(t('Enter a valid username, email and phone'));
+  if (!form.username || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) {
+    ElMessage.warning(t('Enter a valid username and email'));
     return;
   }
 

@@ -153,8 +153,8 @@ public class PasswordResetChallengeStore {
         return proof.identity();
     }
 
-    String fingerprint(String passwordHash, String email, String phone) {
-        return digest("credential:" + passwordHash + "\n" + email.toLowerCase(Locale.ROOT) + "\n" + phone);
+    String fingerprint(String passwordHash, String email, String username) {
+        return digest("credential:" + passwordHash + "\n" + email.toLowerCase(Locale.ROOT) + "\n" + username);
     }
 
     String randomToken() {
