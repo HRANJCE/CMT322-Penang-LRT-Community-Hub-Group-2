@@ -15,5 +15,8 @@ public interface NoticeMapper {
     @Select("select * from `notice` where id = #{id}")
     Notice selectById(Integer id);
 
+    @Select("SELECT * FROM notice WHERE id=#{id} FOR UPDATE")
+    Notice lock(Integer id);
+
     List<Notice> selectAll(Notice notice);
 }

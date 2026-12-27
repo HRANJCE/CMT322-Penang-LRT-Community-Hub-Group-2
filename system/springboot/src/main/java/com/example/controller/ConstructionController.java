@@ -18,6 +18,7 @@ public class ConstructionController {
 
     @Resource
     private LocalizationService localization;
+    @Resource private com.example.service.OfficialTranslationService translations;
 
     @Resource
     private com.example.service.Phase5Service phase5;
@@ -26,6 +27,7 @@ public class ConstructionController {
     private static final Set<String> STATUSES = Set.of("PLANNED", "ONGOING", "COMPLETED");
 
     @GetMapping("/list")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Result list(@RequestParam(defaultValue = "") String zone,
             @RequestParam(defaultValue = "") String keyword, @RequestHeader(value = "X-Language",
             defaultValue = "en") String lang) {
@@ -41,6 +43,7 @@ public class ConstructionController {
     }
 
     @GetMapping("/detail/{id}")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Result one(@PathVariable int id) {
         return Result.success(localization.attach("construction", mapper.byId(id)));
     }
@@ -56,7 +59,8 @@ public class ConstructionController {
             throw new CustomException("400", "Invalid type or status");
         }
         if (String.valueOf(body.get("title")).length() > 180 || String.valueOf(body.get("zone")).length() > 120 ||
-                String.valueOf(body.get("roadName")).length() > 160) {
+                String.valueOf(body.get("roadName")).length() > 160 || String.valueOf(body.get("details")).length() > 5000 ||
+                Objects.toString(body.get("alternateRoute"),"").length() > 5000) {
             throw new CustomException("400", "Text is too long");
         }
         try {
@@ -76,7 +80,7 @@ public class ConstructionController {
         validate(body);
         mapper.create(body);
         int id = ((Number)body.get("id")).intValue();
-        localization.save("construction", id, body);
+        translations.saved("construction", id);
         phase5.audit(req, "CONSTRUCTION_CREATE", "construction_update", id, null);
         return Result.success();
     }
@@ -88,9 +92,12 @@ public class ConstructionController {
         if (body.get("id") == null) {
             throw new CustomException("400", "Missing id");
         }
-        mapper.update(body);
         int id = ((Number)body.get("id")).intValue();
-        localization.save("construction", id, body);
+        Map<String,Object> old = mapper.lock(id);
+        if (old == null) throw new CustomException("404","Construction item not found");
+        mapper.update(body);
+        localization.invalidateChanged("construction",id,old,body);
+        translations.saved("construction",id);
         phase5.audit(req, "CONSTRUCTION_UPDATE", "construction_update", id, null);
         return Result.success();
     }

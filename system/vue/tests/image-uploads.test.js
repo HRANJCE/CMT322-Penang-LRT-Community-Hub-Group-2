@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { avatarSource, submittedAttachmentIds, postImage, validateImageFile } from '../src/utils/imageUploads.js';
+import { avatarSource, submittedAttachmentIds, postImage, validateImageFile, recordImageFailure, clearImageFailure } from '../src/utils/imageUploads.js';
 import { transportErrorKey } from '../src/utils/requestErrors.js';
 
 test('upload promise preserves ID and submit rejects missing or duplicate IDs', async () => {
@@ -40,4 +40,17 @@ test('image limits and network errors', () => {
   assert.equal(transportErrorKey({code:'ERR_NETWORK'}, true, false), 'Network or CORS error');
   assert.equal(transportErrorKey({code:'ERR_CANCELED'}, true, true), '');
   assert.equal(transportErrorKey({response:{status:403}}, true, true), 'Permission denied');
+});
+
+test('a failed upload removed by Element Plus still blocks submission until retried or explicitly removed', () => {
+  const file = { name: 'evidence.png', size: 500 };
+  let failures = recordImageFailure([], file, 'Disconnected');
+  assert.equal(failures.length, 1);
+  assert.throws(() => submittedAttachmentIds([], failures));
+  failures = recordImageFailure(failures, file, 'Retry failed');
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].message, 'Retry failed');
+  assert.throws(() => submittedAttachmentIds([], clearImageFailure(failures, {name:'evidence.png',size:501})));
+  failures = clearImageFailure(failures, file);
+  assert.deepEqual(submittedAttachmentIds([{status:'success',response:{id:7}}], failures), [7]);
 });

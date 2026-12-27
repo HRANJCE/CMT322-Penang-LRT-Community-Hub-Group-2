@@ -1,7 +1,7 @@
 <template>
   <div class="card u-password-panel">
     <h2>{{t('Change Password')}}</h2>
-    <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
+    <el-form ref="formRef" :model="form" :rules="rules" :disabled="saving" label-position="top">
       <el-form-item :label="t('Old password')" prop="password">
         <el-input v-model="form.password" type="password" show-password />
       </el-form-item>
@@ -32,10 +32,10 @@ const rules = computed(() => ({
 }));
 
 async function save() {
-  if (!await formRef.value.validate().catch(() => false))
-    return;
+  if (saving.value) return;
   saving.value = true;
   try {
+    if (!await formRef.value.validate().catch(() => false)) return;
     const r = await request.put('/updatePassword', { password: form.password, newPassword: form.newPassword });
     if (r.code === '200') {
       removeSessionUser();
@@ -45,6 +45,7 @@ async function save() {
     else
       ElMessage.error(r.msg);
   }
+  catch { /* Request interceptor reports transport failures. */ }
   finally {
     saving.value = false;
   }

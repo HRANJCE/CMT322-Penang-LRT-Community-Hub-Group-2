@@ -21,7 +21,7 @@ public final class FeedbackTranslationText {
     public static String hash(String raw,String hint) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                .digest((Objects.requireNonNullElse(hint,"en")+":"+raw).getBytes(StandardCharsets.UTF_8)));
+                .digest(("auto-v2:"+Objects.requireNonNullElse(hint,"en")+":"+raw).getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) { throw new IllegalStateException(e); }
     }
     public static String source(String raw,String hint) {

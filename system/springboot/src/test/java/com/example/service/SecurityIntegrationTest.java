@@ -82,6 +82,8 @@ class SecurityIntegrationTest {
     void setUp() {
         context = new AnnotationConfigWebApplicationContext();
         context.setServletContext(new MockServletContext());
+        context.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource(
+                "translation-test", Map.of("index-translate.event-auto-enabled", "false")));
         context.register(SecurityIntegrationConfig.class);
         context.refresh();
 

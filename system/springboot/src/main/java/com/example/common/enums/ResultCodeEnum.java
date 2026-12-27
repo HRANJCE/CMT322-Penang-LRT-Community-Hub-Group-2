@@ -8,7 +8,7 @@ public enum ResultCodeEnum {
     TOKEN_CHECK_ERROR("401", "token验证失败，请重新登录"),
     PARAM_LOST_ERROR("4001", "参数缺失"),
 
-    SYSTEM_ERROR("500", "系统异常"),
+    SYSTEM_ERROR("500", "Server error"),
     USER_EXIST_ERROR("5001", "用户名已存在"),
     USER_NOT_LOGIN("5002", "用户未登录"),
     USER_ACCOUNT_ERROR("5003", "账号或密码错误"),

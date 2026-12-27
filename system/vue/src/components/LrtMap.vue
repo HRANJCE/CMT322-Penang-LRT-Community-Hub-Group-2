@@ -35,6 +35,8 @@
       <button v-if="validPoint(modelValue) && mode === 'pick'" type="button"
         @click="$emit('update:modelValue', null)">{{ t('Remove pin') }}</button>
     </div>
+    <PublicMapCaseDialog v-if="mode === 'browse'" v-model="fullCaseVisible" :item="fullCaseItem"
+      :detail="fullCaseData" :state="fullCaseState" @retry="loadFullCase()" />
   </div>
 </template>
 
@@ -43,6 +45,9 @@ import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { t, enumLabel, content, language } from '@/i18n/index.js';
 import { loadOpenFreeMap, OPENFREEMAP_STYLES } from '@/utils/openFreeMapLoader.js';
 import { validPoint, lngLat, pointFromLngLat } from '@/utils/mapCoordinates.js';
+import request from '@/utils/request.js';
+import { publicMapPopup } from '@/utils/publicMapPopup.js';
+import PublicMapCaseDialog from '@/components/PublicMapCaseDialog.vue';
 
 const props = defineProps({
   mode: { type: String, default: 'browse' },
@@ -66,8 +71,62 @@ let selectedMarker = null;
 let publicMarkers = [];
 let publicMarkerLookup = new Map();
 let popup = null;
+let openMarkerId = null;
+let detailSequence = 0;
 let resizeObserver = null;
 let active = true;
+const fullCaseVisible = ref(false);
+const fullCaseItem = ref(null);
+const fullCaseData = ref(null);
+const fullCaseState = ref('summary');
+let fullCaseSequence = 0;
+let fullCaseController = null;
+
+function openFullCase(item) {
+  fullCaseItem.value = item;
+  fullCaseData.value = null;
+  fullCaseVisible.value = true;
+  void loadFullCase();
+}
+
+async function loadFullCase() {
+  const id = Number(fullCaseItem.value?.id);
+  const sequence = ++fullCaseSequence;
+  fullCaseController?.abort();
+  fullCaseController = null;
+  if (!id || !fullCaseVisible.value || !Number(fullCaseItem.value?.detailsPublished)) {
+    fullCaseData.value = null;
+    fullCaseState.value = fullCaseItem.value?.detailsPublished == null ? 'incompatible' : 'summary';
+    return;
+  }
+  const controller = new AbortController();
+  fullCaseController = controller;
+  if (!fullCaseData.value) fullCaseState.value = 'loading';
+  try {
+    const r = await request.get(`/lrt/map/public/${id}/timeline`, {silentError: true, signal: controller.signal});
+    if (sequence !== fullCaseSequence || !fullCaseVisible.value || !active) return;
+    if (r.code === '200' && r.data) {
+      fullCaseData.value = r.data;
+      fullCaseState.value = 'ready';
+    } else {
+      fullCaseData.value = null;
+      fullCaseState.value = String(r.code) === '404' ? 'summary' : 'error';
+    }
+  } catch {
+    if (sequence !== fullCaseSequence || !fullCaseVisible.value || !active) return;
+    fullCaseData.value = null;
+    fullCaseState.value = 'error';
+  }
+}
+
+watch(fullCaseVisible, shown => {
+  if (!shown) {
+    fullCaseSequence++;
+    fullCaseController?.abort();
+    fullCaseData.value = null;
+    fullCaseItem.value = null;
+  }
+});
 
 function pointText(point) {
   return `${Number(point.latitude).toFixed(5)}, ${Number(point.longitude).toFixed(5)}`;
@@ -96,25 +155,35 @@ function pinElement(color, selected = false) {
   return pin;
 }
 
-function popupContent(item) {
-  const pane = document.createElement('div');
-  pane.className = 'lrt-map-popup';
-  const title = document.createElement('b');
-  title.textContent = `${t('Case #')}${item.id} · ${props.mode === 'read' ? (item.title ?? '') : content(item, 'title')}`;
-  pane.appendChild(title);
-  const state = document.createElement('p');
-  state.textContent = `${enumLabel(item.category)} · ${enumLabel(item.status)}`;
-  pane.appendChild(state);
-  const location = document.createElement('small');
-  location.textContent = props.mode === 'read' ? (item.location ?? '') : content(item, 'location');
-  pane.appendChild(location);
-  return pane;
-}
-
 function showDetails(marker, item) {
-  if (!popup || !map)
+  if (!popup || !map) return;
+  const sequence = ++detailSequence;
+  const id = String(item.id);
+  openMarkerId = id;
+  const label = field => {
+    if (props.mode === 'read') return item[field] ?? '';
+    // Keep original text visible while public title/location translation is pending.
+    return item.__translations?.[language.locale]?.[field] || item[field] || content(item, field) || '';
+  };
+  const set = (detail, state) => {
+    if (sequence !== detailSequence || openMarkerId !== id || !active) return;
+    const pane = publicMapPopup(item, {
+      t, enumLabel, label, detail, state, browse: props.mode === 'browse',
+      imageUrl: attachmentId => request.getUri({ url: `/files/public-map/${Number(item.id)}/${Number(attachmentId)}` }),
+      retry: () => showDetails(marker, item),
+      more: () => openFullCase(item)
+    });
+    popup.setDOMContent(pane).setLngLat(marker.getLngLat());
+    if (!popup.isOpen()) popup.addTo(map);
+  };
+  if (props.mode !== 'browse' || !Number(item.detailsPublished)) {
+    set(null, props.mode === 'browse' && item.detailsPublished == null ? 'incompatible' : 'summary');
     return;
-  popup.setDOMContent(popupContent(item)).setLngLat(marker.getLngLat()).addTo(map);
+  }
+  set(null, 'loading');
+  request.get(`/lrt/map/public/${Number(item.id)}`, { silentError: true })
+    .then(r => r.code === '200' && r.data ? set(r.data, 'ready') : set(null, 'error'))
+    .catch(() => set(null, 'error'));
 }
 
 function clearPins() {
@@ -128,6 +197,7 @@ function clearPins() {
 function rebuildPins() {
   if (!map || !maplibre)
     return;
+  const previousOpen = openMarkerId;
   clearPins();
   for (const item of props.markers) {
     if (!validPoint(item))
@@ -140,9 +210,23 @@ function rebuildPins() {
       ev.stopPropagation();
       showDetails(marker, item);
     });
-    marker.getElement().addEventListener('mouseenter', () => showDetails(marker, item));
+    marker.getElement().tabIndex = 0;
+    marker.getElement().setAttribute('role', 'button');
+    marker.getElement().setAttribute('aria-label', marker.getElement().title);
+    marker.getElement().addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        showDetails(marker, item);
+      }
+    });
     publicMarkers.push(marker);
     publicMarkerLookup.set(String(item.id), marker);
+  }
+  if (previousOpen != null) {
+    const item = props.markers.find(entry => String(entry.id) === previousOpen);
+    const marker = publicMarkerLookup.get(previousOpen);
+    if (item && marker) showDetails(marker, item);
   }
 }
 
@@ -205,7 +289,8 @@ async function init() {
       attributionControl: true, dragRotate: false, pitchWithRotate: false
     });
     map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'bottom-right');
-    popup = new maplibre.Popup({ closeButton: true, maxWidth: '290px', offset: 20 });
+    popup = new maplibre.Popup({ closeButton: true, closeOnClick: false, maxWidth: 'min(380px, 82vw)', offset: 20 });
+    popup.on('close', () => { openMarkerId = null; detailSequence++; });
     map.on('error', event => {
       // Network errors can also be transient tile errors; only show a blocking error
       // if the base style never finished loading.
@@ -233,6 +318,7 @@ async function init() {
     });
     if (props.mode !== 'read') {
       map.on('click', event => {
+        popup?.remove();
         const point = pointFromLngLat(event.lngLat);
         if (point)
           emit('update:modelValue', point);
@@ -263,14 +349,20 @@ watch(styleName, next => {
   // MapLibre markers are DOM overlays and remain at their coordinates after setStyle.
 });
 watch(() => props.markers, () => {
+  if (fullCaseVisible.value) {
+    const next = props.markers.find(row => String(row.id) === String(fullCaseItem.value?.id));
+    if (!next) fullCaseVisible.value = false;
+    else { fullCaseItem.value = next; void loadFullCase(); }
+  }
+  const focusedWasPresent = publicMarkerLookup.has(String(props.focusMarkerId));
   rebuildPins();
-  focusPublicMarker();
+  if (!focusedWasPresent && props.focusMarkerId != null) focusPublicMarker();
   if (props.mode === 'read' && map && !validPoint(props.modelValue)) {
     const first = props.markers.find(validPoint);
     if (first)
       map.jumpTo({ center: lngLat(first), zoom: 15 });
   }
-}, { deep: true });
+});
 watch(() => props.modelValue, drawSelected, { deep: true });
 watch(() => props.focusMarkerId, focusPublicMarker);
 watch(() => language.locale, () => {
@@ -283,6 +375,8 @@ watch(() => language.locale, () => {
 onMounted(init);
 onBeforeUnmount(() => {
   active = false;
+  fullCaseSequence++;
+  fullCaseController?.abort();
   resizeObserver?.disconnect();
   popup?.remove();
   clearPins();

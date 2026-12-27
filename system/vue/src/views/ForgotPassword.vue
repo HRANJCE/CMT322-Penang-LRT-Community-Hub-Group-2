@@ -48,7 +48,7 @@
 
       <el-form v-else label-position="top" @submit.prevent="changePassword">
         <p id="reset-password-format" class="recovery-tip">
-          {{ t('Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces.') }}
+          {{ t('Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces. Maximum 72 UTF-8 bytes.') }}
         </p>
         <el-form-item :label="t('New password')">
           <el-input v-model="password" type="password" show-password

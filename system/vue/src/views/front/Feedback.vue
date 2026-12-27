@@ -29,7 +29,7 @@
           </el-steps>
         </div>
 
-        <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
+        <el-form ref="formRef" :model="form" :rules="rules" :disabled="saving" label-position="top">
           <section v-show="currentStep === 0" class="transit-form-stage" :aria-label="t('Issue details')">
             <h2>{{ t('Issue details') }}</h2>
             <p class="transit-stage-intro">{{ t('Describe the issue and choose the category.') }}</p>
@@ -134,7 +134,7 @@
                   {{ t('Share this report on the public community map') }}
                 </el-checkbox>
                 <p class="lrt-map-hint">
-                  {{ t('Public pins show the report title, category and status without your name. Leave unchecked to keep your report private.') }}
+                  {{ t('Map detail sharing notice') }}
                   {{ t('Public sharing requires administrator approval.') }}
                 </p>
               </div>
@@ -156,7 +156,7 @@
               >
                 <el-button :disabled="!isUser || saving">{{ t('Add images (max 5 MB each)') }}</el-button>
                 <template #tip>
-                  <div class="el-upload__tip">{{ t('Image upload privacy') }}</div>
+                  <div class="el-upload__tip">{{ t(form.showOnMap && pin ? 'Map image sharing notice' : 'Image upload privacy') }}</div>
                 </template>
               </el-upload>
             </el-form-item>
@@ -187,14 +187,22 @@
             <div class="transit-review-privacy">
               <p>{{ t('Share the feedback title and status on the station page') }}: <b>{{ form.stationCode && form.shareStationPublic ? t('Yes') : t('No') }}</b></p>
               <p>{{ t('Share this report on the public community map') }}: <b>{{ pin && form.showOnMap ? t('Yes') : t('No') }}</b></p>
+              <p v-if="pin && form.showOnMap" class="muted">{{ t('Map detail sharing notice') }}</p>
             </div>
           </section>
 
+          <div v-if="imageFailures.length" class="u-mb-18">
+  <el-alert :title="t('Some images failed to upload. Retry the image or explicitly remove it before submitting.')" type="warning" show-icon :closable="false" />
+  <div v-for="failure in imageFailures" :key="failure.key" class="u-my-16">
+    <span>{{ failure.name }}: {{ failure.message }}</span>
+    <el-button link type="danger" :disabled="saving" @click="discardFailure(failure.key)">{{ t('Remove failed image') }}</el-button>
+  </div>
+</div>
           <div class="transit-step-actions">
-            <el-button v-if="currentStep > 0" :disabled="saving || uploadingCount > 0" @click="currentStep -= 1">
+            <el-button v-if="currentStep > 0" :disabled="saving || advancing || uploadingCount > 0" @click="currentStep -= 1">
               {{ t('Previous step') }}
             </el-button>
-            <el-button v-if="currentStep < 2" type="primary" :disabled="saving || uploadingCount > 0" @click="nextStep">
+            <el-button v-if="currentStep < 2" type="primary" :disabled="saving || advancing || uploadingCount > 0" @click="nextStep">
               {{ t('Next step') }}
             </el-button>
             <el-button v-else type="primary" size="large" :loading="saving" :disabled="uploadingCount > 0" @click="submit">
@@ -232,14 +240,13 @@
 
 <script setup>
 import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
-import { autoTranslateRows } from '@/utils/autoTranslate.js';
 import { getSessionUser } from '@/utils/authSession.js';
 import { reactive, ref, onMounted, onBeforeUnmount, computed, watch } from 'vue';
 import LrtMap from '@/components/LrtMap.vue';
 import { mutiaraStations, stationName, stationByCode } from '@/data/mutiaraStations.js';
 import { useRoute, useRouter } from 'vue-router';
 import request from '@/utils/request.js';
-import { attachmentId, submittedAttachmentIds, validateImageFile, postImage } from '@/utils/imageUploads.js';
+import { attachmentId, submittedAttachmentIds, validateImageFile, postImage, recordImageFailure, clearImageFailure } from '@/utils/imageUploads.js';
 import { ElMessage } from 'element-plus';
 
 const route = useRoute(), router = useRouter(), formRef = ref(), saving = ref(false), constructions = ref([]), pin = ref(null);
@@ -256,7 +263,9 @@ const form = reactive({
   description: '',
   showOnMap: false
 });
-const currentStep = ref(0);
+const currentStep = ref(0), advancing = ref(false);
+const imageFailures = ref([]);
+const discardFailure = key => { imageFailures.value = imageFailures.value.filter(item => item.key !== key); };
 
 const categoryName = computed(() => {
   const category = categories.find(item => item.value === form.category);
@@ -269,27 +278,24 @@ const selectedStationName = computed(() => {
 });
 
 async function nextStep() {
+  if (saving.value || advancing.value || currentStep.value >= 2) return;
   if (uploadingCount.value > 0) {
     ElMessage.warning(t('Image upload in progress'));
     return;
   }
-
-  const fields = currentStep.value === 0
-    ? ['title', 'category', 'description']
-    : ['location'];
-
-  const valid = await formRef.value.validateField(fields).catch(() => false);
-  if (!valid) {
-    return;
+  advancing.value = true;
+  try {
+    const fields = currentStep.value === 0 ? ['title', 'category', 'description'] : ['location'];
+    if (!await formRef.value.validateField(fields).catch(() => false)) return;
+    if (currentStep.value === 1) {
+      try { submittedAttachmentIds(uploads.value, imageFailures.value); }
+      catch { ElMessage.error(t('Image upload failed')); return; }
+    }
+    currentStep.value = Math.min(2, currentStep.value + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } finally {
+    advancing.value = false;
   }
-
-  if (currentStep.value === 1) {
-    try { submittedAttachmentIds(uploads.value); }
-    catch { ElMessage.error(t('Image upload failed')); return; }
-  }
-
-  currentStep.value = Math.min(2, currentStep.value + 1);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 const lastStationLocation = ref('');
@@ -315,6 +321,7 @@ function onStationChanged() {
 
 const lastAutoLocation = ref(''), uploads = ref([]), uploadingCount = ref(0), previewVisible = ref(false), previewUrl = ref('');
 const cancelledUploadIds = new Set(), activeUploadIds = new Set(), imagePreviewUrls = new Set();
+let disposed = false;
 const FORM_LANGUAGE_SNAPSHOT = 'lrt322-feedback-language-snapshot';
 
 watch(() => language.locale, () => {
@@ -325,7 +332,7 @@ watch(() => language.locale, () => {
 
 function saveDraftForLanguageChange(event) {
   // Do not interrupt a pending upload when the map locale changes and reloads the page.
-  if (uploadingCount.value > 0) {
+  if (saving.value || uploadingCount.value > 0) {
     event?.preventDefault?.();
     ElMessage.warning(t('Image upload in progress'));
     return;
@@ -334,12 +341,14 @@ function saveDraftForLanguageChange(event) {
     sessionStorage.setItem(FORM_LANGUAGE_SNAPSHOT, JSON.stringify({
       path: window.location.pathname,
       savedAt: Date.now(),
+      owner: String(current.id),
+      imageFailures: imageFailures.value,
       form: { ...form },
       currentStep: currentStep.value,
       pin: pin.value,
       lastAutoLocation: lastAutoLocation.value,
       uploads: uploads.value.filter(f => f.status === 'success' && attachmentId(f.response))
-        .map(f => ({ name: f.name, status: 'success', uid: f.uid, response: { id: f.response.id } }))
+        .map(f => ({ name: f.name, size: f.size ?? f.raw?.size, status: 'success', uid: f.uid, response: { id: f.response.id } }))
     }));
   }
   catch { }
@@ -352,7 +361,7 @@ function restoreDraftAfterLanguageChange() {
       return;
     sessionStorage.removeItem(FORM_LANGUAGE_SNAPSHOT);
     const saved = JSON.parse(raw);
-    if (saved.path !== window.location.pathname || Date.now() - saved.savedAt > 120000)
+    if (!isUser.value || saved.owner !== String(current.id) || saved.path !== window.location.pathname || Date.now() - saved.savedAt > 120000)
       return;
     for (const key of Object.keys(form)) {
       if (Object.prototype.hasOwnProperty.call(saved.form || {}, key))
@@ -363,13 +372,21 @@ function restoreDraftAfterLanguageChange() {
       pin.value = saved.pin;
     lastAutoLocation.value = saved.lastAutoLocation || '';
     currentStep.value = Number.isInteger(saved.currentStep) ? Math.max(0, Math.min(2, saved.currentStep)) : 0;
+    imageFailures.value = Array.isArray(saved.imageFailures) ? saved.imageFailures : [];
     uploads.value = (saved.uploads || []).filter(f => attachmentId(f.response));
     for (const entry of uploads.value) {
-      void request.get(`/files/feedback/${entry.response.id}`, { responseType: 'blob' }).then(blob => {
+      void request.get(`/files/feedback/${entry.response.id}`, { responseType: 'blob', silentError: true }).then(blob => {
+        if (disposed || !uploads.value.some(item => item.uid === entry.uid)) return;
+        if (!blob.type.startsWith('image/')) throw new Error('Invalid image');
         const url = URL.createObjectURL(blob);
         imagePreviewUrls.add(url);
-        entry.url = url;
-      }).catch(() => { });
+        const target = uploads.value.find(item => item.uid === entry.uid);
+        if (target) target.url = url;
+      }).catch(() => {
+        if (disposed || !uploads.value.some(item => item.uid === entry.uid)) return;
+        // A failed preview is not proof of a failed upload. Keep the saved ID.
+        ElMessage.warning(t('Unable to load image'));
+      });
     }
     return true;
   }
@@ -405,7 +422,7 @@ onMounted(async () => {
     const r = await request.get('/lrt/construction/list');
     if (r.code === '200') {
       constructions.value = r.data || [];
-      void autoTranslateRows(constructions.value, 'construction');
+
     }
     if (route.query.constructionId) {
       const id = Number(route.query.constructionId);
@@ -416,6 +433,7 @@ onMounted(async () => {
   catch { }
 });
 onBeforeUnmount(() => {
+  disposed = true;
   window.removeEventListener('lrt322:before-map-locale-reload', saveDraftForLanguageChange);
   activeUploadIds.forEach(uid => cancelledUploadIds.add(uid));
   imagePreviewUrls.forEach(url => URL.revokeObjectURL(url));
@@ -427,7 +445,7 @@ function validateImage(file) {
     return false;
   }
   const error = validateImageFile(file);
-  if (error) { ElMessage.error(t(error)); return false; }
+  if (error) { imageFailures.value = recordImageFailure(imageFailures.value, file, t(error)); ElMessage.error(t(error)); return false; }
   return true;
 }
 
@@ -447,6 +465,8 @@ async function previewImage(file) {
   else if (file.response?.id) {
     try {
       const blob = await request.get(`/files/feedback/${file.response.id}`, { responseType: 'blob' });
+      if (disposed || !uploads.value.some(item => item.uid === file.uid)) return;
+      if (!blob.type.startsWith('image/')) { ElMessage.error(t('Unable to load image')); return; }
       const url = URL.createObjectURL(blob);
       imagePreviewUrls.add(url);
       file.url = url;
@@ -479,10 +499,14 @@ async function uploadImage({ file }) {
       await deleteTemporaryImage(id);
       throw new Error('Cancelled');
     }
+    imageFailures.value = clearImageFailure(imageFailures.value, file);
     return { id, name: data.name };
   } catch (error) {
-    if (error.message !== 'Cancelled' && !cancelledUploadIds.has(file.uid))
-      ElMessage.error(error.userMessage || t('Image upload failed'));
+    if (!disposed && error.message !== 'Cancelled' && !cancelledUploadIds.has(file.uid)) {
+      const message = error.userMessage || t('Image upload failed');
+      imageFailures.value = recordImageFailure(imageFailures.value, file, message);
+      ElMessage.error(message);
+    }
     throw error;
   } finally {
     activeUploadIds.delete(file.uid);
@@ -503,7 +527,7 @@ function removeImage(file) {
 }
 
 async function submit() {
-  if (currentStep.value !== 2) {
+  if (saving.value || advancing.value || currentStep.value !== 2) {
     return;
   }
   if (uploadingCount.value > 0) {
@@ -511,18 +535,20 @@ async function submit() {
     return;
   }
   let attachmentIds;
-  try { attachmentIds = submittedAttachmentIds(uploads.value); }
+  try { attachmentIds = submittedAttachmentIds(uploads.value, imageFailures.value); }
   catch { ElMessage.error(t('Image upload failed')); return; }
   if (!isUser.value) {
     ElMessage.warning(t('Please log in as a community user'));
     router.push('/login');
     return;
   }
-  if (!await formRef.value.validate().catch(() => false))
-    return;
   saving.value = true;
   try {
-    const r = await request.post('/lrt/feedback/submit', { ...form, attachmentIds, ...(pin.value ? { latitude: pin.value.latitude, longitude: pin.value.longitude } : {}) });
+    if (!await formRef.value.validate().catch(() => false)) return;
+    if (disposed) return;
+    try { attachmentIds = submittedAttachmentIds(uploads.value, imageFailures.value); }
+    catch { ElMessage.error(t('Image upload failed')); return; }
+    const r = await request.post('/lrt/feedback/submit', { ...form, attachmentIds, shareMapDetails: Boolean(pin.value && form.showOnMap), ...(pin.value ? { latitude: pin.value.latitude, longitude: pin.value.longitude } : {}) });
     if (r.code === '200') {
       ElMessage.success(t('Feedback submitted') + ' · ' + r.data.id);
       router.push({ path: '/front/my-feedback', query: { case: r.data.id } });

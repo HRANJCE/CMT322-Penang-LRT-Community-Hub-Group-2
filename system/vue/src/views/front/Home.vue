@@ -598,7 +598,7 @@ async function loadHome(silent = false) {
     if (construction.status === 'fulfilled' && construction.value.code === '200') {
       updates.value = construction.value.data || [];
       error.value = '';
-      void autoTranslateRows(updates.value.slice(0, 4), 'construction');
+
     }
     else if (!updates.value.length) {
       error.value = construction.status === 'fulfilled' ? construction.value.msg :
@@ -607,7 +607,7 @@ async function loadHome(silent = false) {
 
     if (announcements.status === 'fulfilled' && announcements.value.code === '200') {
       notices.value = announcements.value.data || [];
-      void autoTranslateRows(notices.value.slice(0, 5), 'notice');
+
     }
 
     if (pins.status === 'fulfilled' && pins.value.code === '200') {
@@ -636,13 +636,13 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleHeroPageVisibility);
   heroVideo.value?.pause();
 });
-useSmartRefresh(() => loadHome(true), { intervalMs: 30000 });
+useSmartRefresh(() => loadHome(true), { intervalMs: 15000 });
 watch(() => language.locale, () => {
   if (selectedStationCode.value && stationDrawerOpen.value) {
     void loadStationOverview(selectedStationCode.value);
   }
-  void autoTranslateRows(updates.value.slice(0, 4), 'construction');
-  void autoTranslateRows(notices.value.slice(0, 5), 'notice');
+
+
   void autoTranslateRows(publicPins.value, 'pin');
 });
 </script>

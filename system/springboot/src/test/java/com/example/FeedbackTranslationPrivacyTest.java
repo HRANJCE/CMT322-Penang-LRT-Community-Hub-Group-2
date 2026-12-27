@@ -28,7 +28,6 @@ class FeedbackTranslationPrivacyTest {
         IndexTranslateService translator = mock(IndexTranslateService.class);
         PrivateFeedbackTranslationService saved = mock(PrivateFeedbackTranslationService.class);
         ReflectionTestUtils.setField(controller, "feedback", mapper);
-        ReflectionTestUtils.setField(controller, "translator", translator);
         ReflectionTestUtils.setField(controller, "privateTranslations", saved);
         Map<String,Object> source = Map.of("userId", 7, "description", "Private text");
         Map<String,Object> result = Map.of("fields", Map.of("description", "私人文本"), "history", Map.of());
@@ -60,14 +59,14 @@ class FeedbackTranslationPrivacyTest {
         FeedbackMapMapper mapper = mock(FeedbackMapMapper.class);
         IndexTranslateService translator = mock(IndexTranslateService.class);
         ReflectionTestUtils.setField(controller, "mapPins", mapper);
-        ReflectionTestUtils.setField(controller, "translator", translator);
         when(mapper.publicPinById(1)).thenReturn(Map.of("title", "Road closure", "location", "Call +60 12-345 6789"));
         when(mapper.publicPinById(2)).thenReturn(null);
-        when(translator.translate(Map.of("1_title", "Road closure"), "en", "zh"))
-                .thenReturn(Map.of("1_title", "道路封闭"));
-
+        PrivateFeedbackTranslationService saved=mock(PrivateFeedbackTranslationService.class);
+        ReflectionTestUtils.setField(controller,"privateTranslations",saved);
+        when(saved.publicFields(eq(1),anyMap(),eq("zh"),eq(List.of("title","location"))))
+                .thenReturn(Map.of("title","道路封闭"));
         assertEquals(Map.of("1", Map.of("title", "道路封闭")), controller.pins("1,2", "zh").getData());
-        verify(translator).translate(Map.of("1_title", "Road closure"), "en", "zh");
+        verifyNoInteractions(translator);
         verifyNoMoreInteractions(translator);
     }
 
@@ -77,19 +76,20 @@ class FeedbackTranslationPrivacyTest {
         StationFeedbackMapper mapper = mock(StationFeedbackMapper.class);
         IndexTranslateService translator = mock(IndexTranslateService.class);
         ReflectionTestUtils.setField(controller, "stationFeedback", mapper);
-        ReflectionTestUtils.setField(controller, "translator", translator);
         Map<String, Object> report = new LinkedHashMap<>(Map.of("id", 1, "title", "Road closure", "contentLang", "en"));
         Map<String, Object> sensitive = new LinkedHashMap<>(Map.of("id", 2, "title", "Contact person@example.test", "contentLang", "en"));
         when(mapper.publicCases("A01")).thenReturn(List.of(report, sensitive));
-        when(translator.translate(Map.of("1", "Road closure"), "en", "zh")).thenReturn(Map.of("1", "道路封闭"));
-
+        PrivateFeedbackTranslationService saved=mock(PrivateFeedbackTranslationService.class);
+        ReflectionTestUtils.setField(controller,"privateTranslations",saved);
+        when(saved.publicFields(eq(1),anyMap(),eq("zh"),eq(List.of("title")))).thenReturn(Map.of("title","道路封闭"));
+        when(saved.publicFields(eq(2),anyMap(),eq("zh"),eq(List.of("title")))).thenReturn(Map.of());
         controller.overview("A01", "zh");
         assertEquals("道路封闭", report.get("displayTitle"));
         assertEquals(false, report.get("privacyProtected"));
         assertFalse(report.containsKey("title"));
         assertEquals("Contact person@example.test", sensitive.get("displayTitle"));
         assertEquals(true, sensitive.get("privacyProtected"));
-        verify(translator).translate(Map.of("1", "Road closure"), "en", "zh");
+        verifyNoInteractions(translator);
         verifyNoMoreInteractions(translator);
     }
 
@@ -100,7 +100,6 @@ class FeedbackTranslationPrivacyTest {
         IndexTranslateService translator = mock(IndexTranslateService.class);
         PrivateFeedbackTranslationService saved = mock(PrivateFeedbackTranslationService.class);
         ReflectionTestUtils.setField(controller, "feedback", mapper);
-        ReflectionTestUtils.setField(controller, "translator", translator);
         ReflectionTestUtils.setField(controller, "privateTranslations", saved);
         Map<String,Object> original = Map.of("id", 1, "userId", 7, "title", "Road closure");
         Map<String,Object> result = Map.of("fields", Map.of("title", "道路封闭"), "history", Map.of());

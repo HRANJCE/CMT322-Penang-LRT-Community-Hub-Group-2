@@ -12,7 +12,7 @@ const recent = new Map();
 
 function rowKey(row, type) {
   return JSON.stringify([row.id, ...fields[type].map(field =>
-    [row[field], row[field + 'Zh'], row[field + 'Ms']]), row.contentLang]);
+    [row[field], row[field + 'Zh'], row[field + 'Ms'], row[field + 'En']]), row.contentLang]);
 }
 
 function readTranslations(type, locale, rows) {
@@ -26,24 +26,24 @@ function readTranslations(type, locale, rows) {
   const endpoint = type === 'pin' ? '/lrt/translation/public-pins' : '/lrt/translation/public';
   const pending = request.get(endpoint, {
     params: { ...(type === 'pin' ? {} : { type }), locale, ids: rows.map(row => row.id).join(',') },
-    timeout: 150000, silentError: true
+    timeout: 10000, silentError: true
   }).then(response => {
     // Never persist public content to browser storage. Brief caching avoids repeated
     // polling of the same database records during automatic refresh.
-    const suffix = locale === 'zh' ? 'Zh' : 'Ms';
+    const suffix = locale === 'zh' ? 'Zh' : locale === 'ms' ? 'Ms' : 'En';
     const complete = response.code === '200' && rows.every(row =>
       fields[type].every(field => {
         const needed = type === 'pin' ? needsTranslation(row, field, locale)
           : needsOfficialTranslation(row, field, locale, suffix);
         return !needed || Boolean(String(response.data?.[row.id]?.[type === 'pin' ? field : field + suffix] || '').trim());
       }));
-    recent.set(key, { response, expires: Date.now() + (complete ? 120000 : 20000) });
+    recent.set(key, { response, expires: Date.now() + (complete ? 120000 : 3000) });
     while (recent.size > 120)
       recent.delete(recent.keys().next().value);
     return response;
   }).catch(() => {
     const response = { code: '503', data: {} };
-    recent.set(key, { response, expires: Date.now() + 20000 });
+    recent.set(key, { response, expires: Date.now() + 5000 });
     while (recent.size > 120)
       recent.delete(recent.keys().next().value);
     return response;
@@ -62,13 +62,13 @@ function authored(row, field) {
 }
 
 function needsTranslation(row, field, locale) {
-  return !!String(row?.[field] || '').trim() && authored(row, field) !== locale &&
+  return !!String(row?.[field] || '').trim() &&
     !String(row?.__translations?.[locale]?.[field] || '').trim();
 }
 
 function needsOfficialTranslation(row, field, locale, suffix) {
   const raw = row?.[field];
-  return locale !== 'en' && !!String(raw ?? '').trim() && !isNumericText(raw) &&
+  return !!String(raw ?? '').trim() && !isNumericText(raw) &&
     !String(row[field + suffix] || '').trim();
 }
 
@@ -91,9 +91,9 @@ function markState(row, locale, value) {
 // Official content and approved map pins can be translated automatically.
 export async function autoTranslateRows(rows, type) {
   const locale = language.locale;
-  if (!fields[type] || !Array.isArray(rows) || !rows.length)
+  if (type !== 'pin' || !Array.isArray(rows) || !rows.length)
     return;
-  const suffix = locale === 'zh' ? 'Zh' : 'Ms';
+  const suffix = locale === 'zh' ? 'Zh' : locale === 'ms' ? 'Ms' : 'En';
   const needed = rows.filter(row => {
     if (!Number.isSafeInteger(Number(row?.id)) || Number(row.id) <= 0)
       return false;

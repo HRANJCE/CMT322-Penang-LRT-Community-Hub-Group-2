@@ -4,7 +4,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 import java.util.Map;
 
-/** Separate private translation storage; never query it from public endpoints. */
+/** Case-scoped translation storage. Public views may read explicitly approved fields only. */
 public interface FeedbackTranslationMapper {
     String LANGUAGES = "(SELECT 'en' AS target_locale UNION ALL SELECT 'zh' UNION ALL SELECT 'ms')";
     String DUE = """
@@ -14,7 +14,7 @@ public interface FeedbackTranslationMapper {
                  OR (t.status='RUNNING' AND t.lease_until <= UTC_TIMESTAMP()))))
             """;
 
-    @Select("""
+    String FEEDBACK_CANDIDATES = """
             WITH originals AS (
               SELECT f.id AS row_id, f.id AS case_id, k.field_name,
                 CASE k.field_name WHEN 'title' THEN f.title WHEN 'location' THEN f.location
@@ -26,7 +26,7 @@ public interface FeedbackTranslationMapper {
                  UNION ALL SELECT 'description' UNION ALL SELECT 'staffReply') k
               LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id
             ), source_rows AS (
-              SELECT originals.*, SHA2(CONCAT(source_hint, ':', source_text),256) AS source_hash
+              SELECT originals.*, SHA2(CONCAT('auto-v2:',source_hint, ':', source_text),256) AS source_hash
               FROM originals WHERE source_text IS NOT NULL AND TRIM(source_text)<>''
             )
             SELECT s.row_id AS rowId, s.case_id AS caseId, s.field_name AS fieldName,
@@ -37,14 +37,18 @@ public interface FeedbackTranslationMapper {
              l LEFT JOIN feedback_translation t ON t.feedback_id=s.row_id
                  AND t.field_name=s.field_name AND t.target_locale=l.target_locale
              WHERE
-            """ + DUE + " ORDER BY s.row_id DESC, l.target_locale, s.field_name LIMIT 36")
+            """ + DUE;
+    @Select(FEEDBACK_CANDIDATES + " ORDER BY s.row_id DESC, l.target_locale, s.field_name LIMIT 36")
     List<Map<String,Object>> feedbackCandidates();
 
-    @Select("""
+    @Select(FEEDBACK_CANDIDATES + " AND s.case_id=#{id} ORDER BY s.row_id DESC, l.target_locale, s.field_name")
+    List<Map<String,Object>> feedbackCandidatesFor(@Param("id") int id);
+
+    String HISTORY_CANDIDATES = """
             WITH source_rows AS (
               SELECT h.id AS row_id,h.feedback_id AS case_id,h.note AS source_text,
                      COALESCE(hl.note_locale,'en') AS source_hint,
-                     SHA2(CONCAT(COALESCE(hl.note_locale,'en'), ':', h.note),256) AS source_hash
+                     SHA2(CONCAT('auto-v2:',COALESCE(hl.note_locale,'en'), ':', h.note),256) AS source_hash
               FROM feedback_history h LEFT JOIN feedback_history_locale hl ON hl.history_id=h.id
               WHERE h.note IS NOT NULL AND TRIM(h.note)<>''
                  AND h.action_type IN ('REPLY','STATUS','REQUEST_APPROVAL','APPROVE','REJECT')
@@ -58,8 +62,12 @@ public interface FeedbackTranslationMapper {
              l LEFT JOIN feedback_history_translation t ON t.history_id=s.row_id
                  AND t.target_locale=l.target_locale
              WHERE
-            """ + DUE + " ORDER BY s.row_id DESC, l.target_locale LIMIT 36")
+            """ + DUE;
+    @Select(HISTORY_CANDIDATES + " ORDER BY s.row_id DESC, l.target_locale LIMIT 36")
     List<Map<String,Object>> historyCandidates();
+
+    @Select(HISTORY_CANDIDATES + " AND s.case_id=#{id} ORDER BY s.row_id DESC, l.target_locale LIMIT 36")
+    List<Map<String,Object>> historyCandidatesFor(@Param("id") int id);
 
     @Select("""
             SELECT field_name AS fieldName,source_hash AS sourceHash,translated_text AS translatedText,

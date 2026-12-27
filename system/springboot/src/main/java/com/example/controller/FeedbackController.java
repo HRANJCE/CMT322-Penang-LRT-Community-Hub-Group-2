@@ -80,6 +80,24 @@ public class FeedbackController {
         return Result.success();
     }
 
+    @PutMapping("/map-details/{id}")
+    public Result requestMapDetails(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
+        feedback.requestMapDetails(id, body, req);
+        return Result.success();
+    }
+
+    @PutMapping("/admin/map-details/{id}")
+    public Result approveMapDetails(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
+        feedback.approveMapDetails(id, body, req);
+        return Result.success();
+    }
+
+    @PutMapping("/admin/map-replies/{id}")
+    public Result publishMapReplies(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
+        feedback.publishMapReplies(id, body, req);
+        return Result.success();
+    }
+
     @PutMapping("/admin/status/{id}")
     public Result status(@PathVariable int id, @RequestBody Map<String, Object> body, HttpServletRequest req) {
         feedback.status(id, body, req);

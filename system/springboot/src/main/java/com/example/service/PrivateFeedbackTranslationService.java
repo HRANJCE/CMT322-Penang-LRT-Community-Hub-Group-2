@@ -3,10 +3,11 @@ package com.example.service;
 import com.example.mapper.FeedbackMapper;
 import com.example.mapper.FeedbackTranslationMapper;
 import jakarta.annotation.Resource;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -26,6 +27,32 @@ public class PrivateFeedbackTranslationService {
     @Value("${index-translate.feedback-auto-enabled:true}") private boolean enabled=true;
     @Value("${index-translate.enabled:true}") private boolean upstreamEnabled=true;
 
+    private CommitTranslationQueue<Integer> queue;
+    @PostConstruct void start() {
+        if(enabled && upstreamEnabled) queue=new CommitTranslationQueue<>("lrt-feedback-translation",this::processSaved,this::process);
+    }
+    @PreDestroy void stop() { if(queue!=null) queue.close(); }
+    public void saved(int id) { if(queue!=null) queue.afterCommit(id); }
+
+    private void processSaved(int id) {
+        try {
+            List<Job> candidates=new ArrayList<>();
+            candidates.addAll(jobs.feedbackCandidatesFor(id).stream().map(r->Job.of(false,r)).toList());
+            candidates.addAll(jobs.historyCandidatesFor(id).stream().map(r->Job.of(true,r)).toList());
+            for(String target:List.of("en","zh","ms")) {
+                List<Job> group=candidates.stream().filter(j->target.equals(j.target())).toList();
+                // At most the newest fields/history per wake; recovery scans remaining history.
+                for(int from=0;from<Math.min(group.size(),12);) {
+                    int to=from+1, chars=group.get(from).raw().length();
+                    while(to<Math.min(group.size(),12) && to-from<8 && chars+group.get(to).raw().length()<=3500)
+                        chars+=group.get(to++).raw().length();
+                    runBatch(group.subList(from,to)); from=to;
+                }
+            }
+        } catch(Exception e) {
+            log.warn("Saved feedback translation deferred ({})",e.getClass().getSimpleName());
+        }
+    }
     private boolean historyFirst=false;
     private boolean databaseWarning=false;
 
@@ -35,12 +62,10 @@ public class PrivateFeedbackTranslationService {
                 str(r.get("fieldName")),str(r.get("sourceText")),str(r.get("sourceHint")),
                 str(r.get("sourceHash")),str(r.get("targetLocale")));
         }
-        String source() { return FeedbackTranslationText.source(raw,hint); }
     }
     private record Claimed(Job job,String token,FeedbackTranslationText.Prepared prepared) {}
 
     // One bounded upstream batch per tick; Spring runs this off the servlet request thread.
-    @Scheduled(initialDelayString="2000",fixedDelayString="2000")
     public void process() {
         if (!enabled || !upstreamEnabled) return;
         try {
@@ -67,7 +92,7 @@ public class PrivateFeedbackTranslationService {
         List<Claimed> batch=new ArrayList<>();
         int characters=0;
         for (Job job:candidates) {
-            if (FeedbackTranslationText.neutral(job.raw()) || job.source().equals(job.target())) {
+            if (FeedbackTranslationText.neutral(job.raw())) {
                 String token=claim(job);
                 if (token!=null) finish(job,token,"SAME",null);
                 continue;
@@ -87,7 +112,7 @@ public class PrivateFeedbackTranslationService {
             // Never mix the contents of unrelated private cases in one upstream request.
             if (!batch.isEmpty()) {
                 Job first=batch.get(0).job();
-                if (first.caseId()!=job.caseId() || !first.source().equals(job.source()) ||
+                if (first.caseId()!=job.caseId() ||
                     !first.target().equals(job.target()) || batch.size()>=8 ||
                     characters+prepared.screened().length()>4500) continue;
             }
@@ -108,7 +133,7 @@ public class PrivateFeedbackTranslationService {
         Job first=batch.get(0).job();
         Map<String,String> translated;
         try {
-            translated=translator.translatePrivate(inputs,first.source(),first.target());
+            translated=translator.translatePrivate(inputs,"auto",first.target());
             if(translated==null) translated=Map.of();
         } catch (Exception e) {
             translated=Map.of();
@@ -116,7 +141,10 @@ public class PrivateFeedbackTranslationService {
         }
         for (Claimed task:batch) {
             String restored=task.prepared().restore(translated.get(keys.get(task)));
-            if (restored!=null && restored.length()<=20000) finish(task.job(),task.token(),"READY",restored);
+            if (restored!=null && restored.length()<=20000) {
+                boolean same=restored.trim().equals(task.job().raw().trim());
+                finish(task.job(),task.token(),same?"SAME":"READY",same?null:restored);
+            }
             else finish(task.job(),task.token(),"RETRY",null);
         }
     }
@@ -168,10 +196,24 @@ public class PrivateFeedbackTranslationService {
         return Map.of("fields",fields,"history",history,"fieldStates",fieldStates,"historyStates",historyStates,
             "fieldOriginals",fieldOriginals,"historyOriginals",historyOriginals);
     }
+    public Map<String,String> publicFields(int id,Map<String,Object> approved,String locale,List<String> fields) {
+        Map<String,Map<String,Object>> byField=index(jobs.feedbackResults(id,locale),"fieldName");
+        Map<String,String> result=new LinkedHashMap<>();
+        for(String field:fields) {
+            String raw=str(approved.get(field));
+            // Maintain the pre-existing public-data privacy screen independently of private masking.
+            if(!TranslationPrivacy.canTranslatePublicText(raw)) continue;
+            Map<String,Object> texts=new LinkedHashMap<>(), states=new LinkedHashMap<>(), originals=new LinkedHashMap<>();
+            append(field,raw,hint(approved.get("contentLang")),locale,byField.get(field),texts,states,originals);
+            if("READY".equals(states.get(field))) result.put(field,str(texts.get(field)));
+            else if("SAME".equals(states.get(field))) result.put(field,raw);
+        }
+        return result;
+    }
     private void append(String key,String raw,String hint,String locale,Map<String,Object> stored,
             Map<String,Object> texts,Map<String,Object> states,Map<String,Object> originals) {
         originals.put(key,raw);
-        if(FeedbackTranslationText.neutral(raw) || FeedbackTranslationText.source(raw,hint).equals(locale)) {
+        if(FeedbackTranslationText.neutral(raw)) {
             states.put(key,"SAME"); return;
         }
         if(stored!=null && FeedbackTranslationText.hash(raw,hint).equals(stored.get("sourceHash"))) {

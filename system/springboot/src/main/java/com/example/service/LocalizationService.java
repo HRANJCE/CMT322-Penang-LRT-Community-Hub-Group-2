@@ -14,15 +14,17 @@ public class LocalizationService {
             "zone", "roadName", "details", "alternateRoute"), "notice", List.of("title", "content"));
 
     private static String suffix(String locale) {
-        return "zh".equals(locale) ? "Zh" : "Ms";
+        return "zh".equals(locale) ? "Zh" : "ms".equals(locale) ? "Ms" : "En";
     }
 
     public Map<String, Object> translations(String type, int id) {
         Map<String, Object> result = new HashMap<>();
+        for (String field : FIELDS.getOrDefault(type,List.of())) for (String locale : List.of("en","zh","ms"))
+            result.put(field+suffix(locale),null);
         for (Map<String, Object> item : mapper.entries(type, id)) {
             String locale = String.valueOf(item.get("locale"));
             String field = String.valueOf(item.get("fieldName"));
-            if (("zh".equals(locale) || "ms".equals(locale)) &&
+            if (Set.of("zh","ms","en").contains(locale) &&
                     FIELDS.getOrDefault(type, List.of()).contains(field)) {
                 result.put(field + suffix(locale), item.get("valueText"));
             }
@@ -44,18 +46,11 @@ public class LocalizationService {
         return data;
     }
 
-    public void save(String type, int id, Map<String, ?> data) {
-        for (String field : FIELDS.getOrDefault(type, List.of())) for (String locale : List.of("zh", "ms")) {
-            String key = field + suffix(locale);
-            if (!data.containsKey(key)) {
-                continue;
-            }
-            String value = data.get(key) == null ? "" : String.valueOf(data.get(key)).trim();
-            if (value.isEmpty()) {
-                mapper.remove(type, id, locale, field);
-            } else {
-                mapper.upsert(type, id, locale, field, value);
-            }
+    /** Preserve existing manual translations until their original field actually changes. */
+    public void invalidateChanged(String type,int id,Map<String,?> old,Map<String,?> current) {
+        for(String field:FIELDS.getOrDefault(type,List.of())) {
+            if(!Objects.equals(Objects.toString(old.get(field),""),Objects.toString(current.get(field),"")))
+                mapper.clearField(type,id,field);
         }
     }
 

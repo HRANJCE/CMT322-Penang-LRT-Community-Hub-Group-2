@@ -5,6 +5,12 @@ public class Notice {
     private String title;
     private String content;
     private String time;
+    private String titleEn;
+    private String contentEn;
+    public String getTitleEn() { return titleEn; }
+    public void setTitleEn(String value) { titleEn=value; }
+    public String getContentEn() { return contentEn; }
+    public void setContentEn(String value) { contentEn=value; }
     private String titleZh;
     private String titleMs;
     private String contentZh;

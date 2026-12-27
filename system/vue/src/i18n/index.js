@@ -61,6 +61,8 @@ const enums = {
   PLANNED: 'Planned', ONGOING: 'Ongoing', COMPLETED: 'Completed',
   SUBMITTED: 'Case submitted', UNDER_REVIEW: 'Under review', IN_PROGRESS: 'In progress', PENDING_APPROVAL: 'Pending administrator approval', RESOLVED: 'Resolved', CLOSED: 'Closed',
   NOT_REQUESTED: 'Not requested', PENDING: 'Pending public review', APPROVED: 'Approved for public display', REJECTED: 'Public sharing rejected',
+  OFFICIAL: 'Official response', MAP_REPLY_PUBLISH: 'Public reply published', MAP_REPLY_HIDE: 'Public reply hidden',
+  MAP_DETAILS_REQUEST: 'Map details awaiting review', MAP_DETAILS_APPROVE: 'Map details published', MAP_DETAILS_HIDE: 'Map details hidden',
   SUBMIT: 'SUBMIT', REPLY: 'REPLY', ASSIGN: 'ASSIGN', CLAIM: 'CLAIM', PUBLICATION: 'PUBLICATION', CONFIRM: 'CONFIRM', APPROVE: 'APPROVE', REJECT: 'REJECT', STATUS: 'STATUS', REQUEST_APPROVAL: 'REQUEST_APPROVAL'
 };
 export const enumLabel = (key) => key == null ? '' : t(enums[String(key)] || 'Other');
@@ -92,6 +94,14 @@ function pendingText(row, locale) {
   return t(row?.__translationState?.[locale] === 'failed'
     ? 'Automatic translation failed' : 'Translating content...');
 }
+export function officialTranslationMissing(row, fields) {
+  if (!row) return false;
+  const suffix = language.locale === 'zh' ? 'Zh' : language.locale === 'ms' ? 'Ms' : 'En';
+  return fields.some(field => {
+    const raw = String(row[field] ?? '').trim();
+    return raw && /\p{L}/u.test(raw) && !String(row[field + suffix] ?? '').trim();
+  });
+}
 export function content(row, field) {
   if (!row)
     return '';
@@ -100,27 +110,18 @@ export function content(row, field) {
     ('titleZh' in row || 'contentZh' in row || 'titleMs' in row || 'contentMs' in row)) {
     if (isNumericText(row[field]))
       return String(row[field]);
-    const suffix = loc === 'zh' ? 'Zh' : 'Ms';
-    const raw = loc === 'en' ? row[field] : row[field + suffix];
-    if (!raw) {
-      if (row[field] && row.__translationState?.[loc] === 'failed')
-        return t('Translation unavailable: {text}', { text: row[field] });
-      return row[field] ? pendingText(row, loc) : '';
-    }
-    return validScript(raw, loc) ? String(raw) : pendingText(row, loc);
+    const suffix = loc === 'zh' ? 'Zh' : loc === 'ms' ? 'Ms' : 'En';
+    const value = row[field + suffix];
+    // The base field is the authored original, NOT necessarily English.
+    // Display it while the worker is running or if the translation is unavailable.
+    return value != null && String(value).trim() ? String(value) : String(row[field] ?? '');
   }
   const raw = row[field];
   if (raw == null || raw === '')
     return '';
-  const authored = /[\u3400-\u9fff]/.test(String(raw)) ? 'zh' :
-    safeLanguage(row[field === 'staffReply' ? 'replyLang' : field === 'note' ? 'noteLang' : 'contentLang']);
-  if (authored === loc && validScript(raw, loc))
-    return String(raw);
   const translated = row.__translations?.[loc]?.[field];
-  if (translated && validScript(translated, loc))
-    return String(translated);
-  if (row.__translationState?.[loc] === 'private')
-    return String(raw);
+  if (translated && String(translated).trim()) return String(translated);
+  return String(raw);
 }
 const apiMessages = {
   "Attendance database has not been initialized": "Attendance database has not been initialized",

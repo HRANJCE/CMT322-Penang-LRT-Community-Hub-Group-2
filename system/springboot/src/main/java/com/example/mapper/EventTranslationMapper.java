@@ -27,7 +27,7 @@ public interface EventTranslationMapper {
                OR (t.status='RUNNING' AND t.lease_until<=UTC_TIMESTAMP()))))
             """;
 
-    @Select("WITH originals AS (" + ORIGINALS + "), source_rows AS (" + SOURCE_ROWS + ") " + """
+    String CANDIDATES = "WITH originals AS (" + ORIGINALS + "), source_rows AS (" + SOURCE_ROWS + ") " + """
             SELECT s.event_id AS eventId,s.field_name AS fieldName,s.source_text AS sourceText,
                    s.source_hash AS sourceHash,l.target_locale AS targetLocale
             FROM source_rows s CROSS JOIN
@@ -35,8 +35,12 @@ public interface EventTranslationMapper {
              l LEFT JOIN community_event_translation t ON t.event_id=s.event_id
               AND t.field_name=s.field_name AND t.target_locale=l.target_locale
             WHERE
-            """ + DUE + " ORDER BY s.event_id DESC,l.target_locale,s.field_name LIMIT 90")
+            """ + DUE;
+    @Select(CANDIDATES + " ORDER BY s.event_id DESC,l.target_locale,s.field_name LIMIT 90")
     List<Map<String,Object>> candidates();
+
+    @Select(CANDIDATES + " AND s.event_id=#{id} ORDER BY l.target_locale,s.field_name")
+    List<Map<String,Object>> candidatesFor(@Param("id") int id);
 
     @Select({"<script>",
             "WITH originals AS (" + ORIGINALS + " AND e.id IN",

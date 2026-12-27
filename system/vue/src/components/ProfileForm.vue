@@ -1,9 +1,13 @@
 <template>
  <div class="card u-profile-panel">
     <h2>{{t('My Profile')}}</h2>
-    <el-form :model="form" label-width="125px" v-loading="loading" class="u-pt-18">
+    <div v-if="loadError" class="u-mb-18">
+      <el-alert :title="loadError" type="warning" :closable="false" />
+      <el-button link type="primary" @click="load">{{ t('Retry loading') }}</el-button>
+    </div>
+    <el-form :model="form" :disabled="loading || saving || !loaded" label-width="125px" v-loading="loading" class="u-pt-18">
       <el-form-item :label="t('Avatar')">
-        <el-upload :show-file-list="false" :http-request="uploadAvatar" :before-upload="beforeImage" :disabled="saving || uploading" accept="image/png,image/jpeg,image/webp">
+        <el-upload :show-file-list="false" :http-request="uploadAvatar" :before-upload="beforeImage" :disabled="loading || !loaded || saving || uploading" accept="image/png,image/jpeg,image/webp">
           <el-image v-if="imageSource(form.avatar)" :src="imageSource(form.avatar)" class="u-avatar-large"><template #error>{{ t('Unable to load image') }}</template></el-image>
           <el-button v-else>{{t('Upload avatar')}}</el-button>
         </el-upload>
@@ -36,14 +40,22 @@ import { t } from '@/i18n/index.js';
 import { getSessionUser, setSessionUser } from '@/utils/authSession.js';
 
 const form = reactive({ username: '', name: '', phone: '', email: '', avatar: '' }), loading = ref(false), saving = ref(false), uploading = ref(false);
+const loaded = ref(false), loadError = ref('');
 const imageSource = value => avatarSource(value, import.meta.env.VITE_BASE_URL);
 
 async function load() {
+  if (loading.value || saving.value || uploading.value) return;
   loading.value = true;
+  loaded.value = false;
+  loadError.value = '';
   try {
-    const r = await request.get('/account/profile');
-    if (r.code === '200')
-      Object.assign(form, r.data || {});
+    const r = await request.get('/account/profile', { silentError: true });
+    if (r.code === '200' && r.data) {
+      Object.assign(form, r.data);
+      loaded.value = true;
+    } else loadError.value = r.msg || t('Unable to load profile');
+  } catch (error) {
+    loadError.value = error.userMessage || t('Unable to load profile');
   }
   finally {
     loading.value = false;
@@ -53,7 +65,7 @@ async function load() {
 function beforeImage(file) {
   const error = validateImageFile(file);
   if (error) ElMessage.error(t(error));
-  return !error && !uploading.value && !saving.value;
+  return !error && loaded.value && !loading.value && !uploading.value && !saving.value;
 }
 
 async function uploadAvatar({ file }) {
@@ -73,6 +85,7 @@ async function uploadAvatar({ file }) {
 }
 
 async function save() {
+  if (!loaded.value || loading.value || saving.value || uploading.value) return;
   if (!form.name.trim()) {
     ElMessage.warning(t('Enter name'));
     return;
@@ -89,6 +102,7 @@ async function save() {
     else
       ElMessage.error(r.msg);
   }
+  catch { /* Request interceptor reports transport failures. */ }
   finally {
     saving.value = false;
   }

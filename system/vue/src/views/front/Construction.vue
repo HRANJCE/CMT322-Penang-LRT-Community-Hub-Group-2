@@ -19,6 +19,7 @@
           <el-tag :type="u.status==='ONGOING'?'warning':u.status==='COMPLETED'?'success':'info'">{{enumLabel(u.status)}}</el-tag>
         </div>
         <h2>{{content(u,'title')}}</h2>
+        <p v-if="officialTranslationMissing(u,['title','zone','roadName','details','alternateRoute'])" class="u-muted-note">{{t('Showing original until translation is available')}}</p>
         <p>{{content(u,'details')}}</p>
         <div class="update-meta">
           <span>📍 {{content(u,'zone')}} · {{content(u,'roadName')}}</span>
@@ -33,8 +34,7 @@
 </template>
 <script setup>
 import { onScopeDispose } from 'vue';
-import { t, enumLabel, content, displayName, language } from "@/i18n/index.js";
-import { autoTranslateRows } from '@/utils/autoTranslate.js';
+import { t, enumLabel, content, officialTranslationMissing, displayName, language } from "@/i18n/index.js";
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import request from '@/utils/request.js';
@@ -71,7 +71,7 @@ async function load(silent = false) {
     if (r.code === '200') {
       items.value = r.data || [];
       error.value = '';
-      void autoTranslateRows(items.value, 'construction');
+
     }
     else if (!silent)
       error.value = r.msg;
@@ -85,13 +85,10 @@ async function load(silent = false) {
       loading.value = false;
   }
 }
-watch(() => language.locale, () => {
-  void autoTranslateRows(items.value, 'construction');
-});
 onMounted(() => load());
 watch(() => route.query.keyword, value => {
   keyword.value = typeof value === 'string' ? value.slice(0, 120) : '';
   void load();
 });
-useSmartRefresh(() => load(true), { intervalMs: 30000 });
+useSmartRefresh(() => load(true), { intervalMs: 10000 });
 </script>

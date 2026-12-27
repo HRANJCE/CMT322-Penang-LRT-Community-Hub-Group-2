@@ -44,7 +44,6 @@ import { ref, onMounted, watch } from 'vue';
 import EventAnalytics from '@/components/EventAnalytics.vue';
 import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
-import { autoTranslateRows } from '@/utils/autoTranslate.js';
 import { getSessionUser } from '@/utils/authSession.js';
 
 const user = getSessionUser(), construction = ref([]), stats = ref({});
@@ -61,7 +60,7 @@ async function loadDashboard(silent = false) {
     ]);
     if (a.status === 'fulfilled' && a.value.code === '200') {
       construction.value = a.value.data || [];
-      void autoTranslateRows(construction.value.slice(0, 5), 'construction');
+
     }
     if (b.status === 'fulfilled' && b.value.code === '200')
       stats.value = b.value.data || {};
@@ -71,6 +70,5 @@ async function loadDashboard(silent = false) {
   }
 }
 onMounted(loadDashboard);
-useSmartRefresh(() => loadDashboard(true), { intervalMs: 30000 });
-watch(() => language.locale, () => void autoTranslateRows(construction.value.slice(0, 5), 'construction'));
+useSmartRefresh(() => loadDashboard(true), { intervalMs: 15000 });
 </script>

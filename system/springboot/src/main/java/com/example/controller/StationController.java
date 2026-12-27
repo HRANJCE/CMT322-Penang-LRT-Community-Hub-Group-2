@@ -4,8 +4,6 @@ import com.example.common.MutiaraStations;
 import com.example.common.Result;
 import com.example.exception.CustomException;
 import com.example.mapper.StationFeedbackMapper;
-import com.example.service.IndexTranslateService;
-import com.example.service.TranslationPrivacy;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,8 +23,7 @@ public class StationController {
     @Resource
     private StationFeedbackMapper stationFeedback;
 
-    @Resource
-    private IndexTranslateService translator;
+    @Resource private com.example.service.PrivateFeedbackTranslationService privateTranslations;
 
     /**
      * Public station overview: summary counts for linked cases, and the titles
@@ -46,31 +43,12 @@ public class StationController {
         Map<String, Object> summary = stationFeedback.summary(code);
         List<Map<String, Object>> cases = stationFeedback.publicCases(code);
 
-        Map<String, Map<String, String>> groups = new LinkedHashMap<>();
-        for (Map<String, Object> report : cases) {
-            String original = String.valueOf(report.getOrDefault("title", ""));
-            String source = normalizeLocale(String.valueOf(report.get("contentLang")));
-            if (containsChinese(original)) {
-                source = "zh";
-            }
-            report.put("displayTitle", original);
-            report.put("privacyProtected", !source.equals(locale));
-            if (!source.equals(locale) && TranslationPrivacy.canTranslatePublicText(original)) {
-                groups.computeIfAbsent(source, ignored -> new LinkedHashMap<>())
-                        .put(String.valueOf(report.get("id")), original);
-            }
+        for (Map<String,Object> report:cases) {
+            String original=String.valueOf(report.getOrDefault("title",""));
+            String value=privateTranslations.publicFields(((Number)report.get("id")).intValue(),report,locale,List.of("title")).get("title");
+            report.put("displayTitle",value==null?original:value);
+            report.put("privacyProtected",value==null);
             report.remove("title");
-        }
-
-        for (var group : groups.entrySet()) {
-            Map<String, String> translated = translator.translate(group.getValue(), group.getKey(), locale);
-            for (Map<String, Object> report : cases) {
-                String value = translated.get(String.valueOf(report.get("id")));
-                if (value != null && !value.isBlank()) {
-                    report.put("displayTitle", value);
-                    report.put("privacyProtected", false);
-                }
-            }
         }
 
         Map<String, Object> output = new LinkedHashMap<>();
@@ -80,11 +58,6 @@ public class StationController {
         output.put("publicCount", summary == null ? 0 : summary.getOrDefault("publicCount", 0));
         output.put("publicCases", cases);
         return Result.success(output);
-    }
-
-    private static boolean containsChinese(String text) {
-        return text.codePoints().anyMatch(codepoint ->
-                codepoint >= 0x3400 && codepoint <= 0x9FFF);
     }
 
     private static String normalizeLocale(String input) {

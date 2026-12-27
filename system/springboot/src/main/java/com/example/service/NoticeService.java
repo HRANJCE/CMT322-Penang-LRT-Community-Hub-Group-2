@@ -37,6 +37,8 @@ public class NoticeService {
         }
     }
 
+    public Notice lock(Integer id) { return noticeMapper.lock(id); }
+
     public Notice selectById(Integer id) {
         return noticeMapper.selectById(id);
     }

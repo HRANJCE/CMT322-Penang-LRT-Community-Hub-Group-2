@@ -4,7 +4,23 @@ export function attachmentId(response) {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-export function submittedAttachmentIds(files) {
+// Keep failed files separate: Element Plus removes rejected items from its file list.
+function failureKey(file) {
+  const raw = file.raw || file;
+  return String(raw.name || '') + ':' + String(raw.size ?? '');
+}
+
+export function recordImageFailure(failures, file, message) {
+  const key = failureKey(file);
+  return [...failures.filter(item => item.key !== key), { key, name: file.name, message }];
+}
+
+export function clearImageFailure(failures, file) {
+  return failures.filter(item => item.key !== failureKey(file));
+}
+
+export function submittedAttachmentIds(files, failures = []) {
+  if (failures.length) throw new Error('Image upload failed');
   const ids = files.map(file => file.status === 'success' ? attachmentId(file.response) : null);
   if (ids.some(id => id === null) || new Set(ids).size !== ids.length)
     throw new Error('Image upload failed');
@@ -23,7 +39,7 @@ export function validateImageFile(file) {
 export async function postImage(request, path, file) {
   const data = new FormData();
   data.append('file', file);
-  const result = await request.post(path, data, { timeout: 60000 });
+  const result = await request.post(path, data, { timeout: 60000, silentError: true });
   if (String(result.code) !== '200')
     throw Object.assign(new Error(result.msg || 'Image upload failed'), { userMessage: result.msg });
   return result.data;

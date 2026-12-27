@@ -44,12 +44,12 @@ class PrivateFeedbackTranslationServiceTest {
                 job("location","5.34, 100.30",numeric,"zh")));
         when(jobs.historyCandidates()).thenReturn(List.of());
         when(jobs.claimFeedback(eq(1),anyString(),eq("zh"),anyString(),anyString())).thenReturn(1);
-        when(translator.translatePrivate(Map.of("text1","Road closure"),"en","zh"))
+        when(translator.translatePrivate(Map.of("text1","Road closure"),"auto","zh"))
                 .thenReturn(Map.of("text1","道路封闭"));
         service.process();
         verify(jobs).finishFeedback(eq(1),eq("title"),eq("zh"),eq(hash),anyString(),eq("READY"),eq("道路封闭"));
         verify(jobs).finishFeedback(eq(1),eq("location"),eq("zh"),eq(numeric),anyString(),eq("SAME"),isNull());
-        verify(translator,times(1)).translatePrivate(anyMap(),eq("en"),eq("zh"));
+        verify(translator,times(1)).translatePrivate(anyMap(),eq("auto"),eq("zh"));
     }
 
     @Test
@@ -81,7 +81,7 @@ class PrivateFeedbackTranslationServiceTest {
         when(jobs.feedbackCandidates()).thenReturn(List.of(job("title","Road closure",hash,"ms")));
         when(jobs.historyCandidates()).thenReturn(List.of());
         when(jobs.claimFeedback(eq(1),eq("title"),eq("ms"),eq(hash),anyString())).thenReturn(1);
-        when(translator.translatePrivate(anyMap(),eq("en"),eq("ms"))).thenReturn(Map.of());
+        when(translator.translatePrivate(anyMap(),eq("auto"),eq("ms"))).thenReturn(Map.of());
         service.process();
         verify(jobs).finishFeedback(eq(1),eq("title"),eq("ms"),eq(hash),anyString(),eq("RETRY"),isNull());
     }

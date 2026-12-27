@@ -291,7 +291,8 @@ class FeedbackPhase5Test {
     @Test
     void allMutationsRemainTransactionalInService() {
         Set<String> expected = Set.of("submit", "residentReply", "residentConfirm",
-                "claim", "assign", "publication", "status");
+                "claim", "assign", "publication", "status",
+                "requestMapDetails", "approveMapDetails", "publishMapReplies");
         Set<String> transactionalMethods = new HashSet<>();
         for (Method method : FeedbackService.class.getDeclaredMethods()) {
             if (method.isAnnotationPresent(Transactional.class)) {

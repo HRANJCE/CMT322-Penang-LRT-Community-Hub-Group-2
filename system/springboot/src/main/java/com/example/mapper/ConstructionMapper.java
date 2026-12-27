@@ -27,6 +27,9 @@ public interface ConstructionMapper {
             + "construction_update WHERE id=#{id}")
     Map<String, Object> byId(@Param("id") int id);
 
+    @Select("SELECT title,zone,road_name AS roadName,details,alternate_route AS alternateRoute FROM construction_update WHERE id=#{id} FOR UPDATE")
+    Map<String,Object> lock(@Param("id") int id);
+
     @Insert("INSERT INTO construction_update(title,zone,road_name,impact_type,start_time,"
             + "end_time,status,details,alternate_route) VALUES(#{title},#{zone},#{roadName},"
             + "#{impactType},#{startTime},#{endTime},#{status},#{details},#{alternateRoute})")

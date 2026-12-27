@@ -41,7 +41,7 @@ function pathOf(config = {}) {
 function isPublic(config = {}) {
   const path = pathOf(config);
   return publicPaths.has(path) || ['/notice/selectById/', '/files/download/',
-    '/lrt/construction/detail/', '/lrt/stations/public/'].some(prefix => path.startsWith(prefix));
+    '/lrt/construction/detail/', '/lrt/stations/public/', '/lrt/map/public/'].some(prefix => path.startsWith(prefix));
 }
 
 function isStaleSession(config = {}) {

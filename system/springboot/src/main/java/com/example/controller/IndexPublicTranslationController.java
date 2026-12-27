@@ -4,7 +4,6 @@ import com.example.common.Result;
 import com.example.entity.Notice;
 import com.example.exception.CustomException;
 import com.example.mapper.ConstructionMapper;
-import com.example.service.IndexTranslateService;
 import com.example.service.LocalizationService;
 import com.example.service.NoticeService;
 import jakarta.annotation.Resource;
@@ -12,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * Only translates existing public notices and construction records; never accepts arbitrary text.
+ * Read-only storage lookup; never invokes the upstream translator.
  */
 @RestController
 @RequestMapping("/lrt/translation")
@@ -27,8 +26,6 @@ public class IndexPublicTranslationController {
     @Resource
     private LocalizationService localization;
 
-    @Resource
-    private IndexTranslateService translator;
     private static final List<String> NOTICE_FIELDS = List.of("title", "content");
     private static final List<String> CONSTRUCTION_FIELDS = List.of("title", "zone", "roadName",
             "details", "alternateRoute");
@@ -36,7 +33,7 @@ public class IndexPublicTranslationController {
     @GetMapping("/public")
     public Result publicContent(@RequestParam String type, @RequestParam String ids,
             @RequestParam String locale) {
-        if (!Set.of("notice", "construction").contains(type) || !Set.of("zh", "ms").contains(locale)) {
+        if (!Set.of("notice", "construction").contains(type) || !Set.of("en", "zh", "ms").contains(locale)) {
             throw new CustomException("400", "Unsupported translation request");
         }
         if (ids.length() > 120) {
@@ -58,9 +55,8 @@ public class IndexPublicTranslationController {
             throw new CustomException("400", "Specify 1 to 10 records");
         }
         List<String> fields = "notice".equals(type) ? NOTICE_FIELDS : CONSTRUCTION_FIELDS;
-        String suffix = "zh".equals(locale) ? "Zh" : "Ms";
+        String suffix = "zh".equals(locale) ? "Zh" : "ms".equals(locale) ? "Ms" : "En";
         Map<String, Map<String, String>> translations = new LinkedHashMap<>();
-        Map<String, String> missing = new LinkedHashMap<>();
         for (Integer id : requested) {
             Map<String, String> original = source(type, id);
             if (original == null) continue; // do not expose nonexistent records
@@ -71,28 +67,9 @@ public class IndexPublicTranslationController {
                 String manualValue = (String)manual.get(field + suffix);
                 if (manualValue != null && !manualValue.isBlank()) {
                     localized.put(field + suffix, manualValue);
-                } else {
-                    String text = original.get(field);
-                    if (text != null && !text.isBlank()) {
-                        missing.put(id + "_" + field, text);
-                    }
                 }
             }
             translations.put(key, localized);
-        }
-        // One small batch per group of fields instead of a request for every word or page element.
-        Map<String, String> generated = translator.translateOfficial(missing, locale);
-        for (var e : generated.entrySet()) {
-            String key = e.getKey();
-            int split = key.indexOf('_');
-            if (split < 1) {
-                continue;
-            }
-            String id = key.substring(0, split);
-            String field = key.substring(split + 1);
-            if (translations.containsKey(id) && fields.contains(field)) {
-                translations.get(id).put(field + suffix, e.getValue());
-            }
         }
         return Result.success(translations);
     }

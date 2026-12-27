@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { t } from '@/i18n/index.js';
 import { getSessionUser } from '@/utils/authSession.js';
 
 const routes = [
@@ -50,4 +52,16 @@ router.beforeEach(to => {
   if (to.matched.some(r => r.meta.requiresUser) && (!user.token || user.role !== 'USER'))
     return '/login';
 });
+// A tab can still reference the previous release's hashed lazy-loaded chunks.
+let lastChunkWarning = 0;
+function reportChunkLoadFailure() {
+  if (Date.now() - lastChunkWarning < 5000) return;
+  lastChunkWarning = Date.now();
+  ElMessage.error(t('Page files may have changed after deployment or failed to load. Save any unsent work and refresh the page.'));
+}
+router.onError(error => {
+  if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk .* failed|Unable to preload CSS/i.test(String(error?.message)))
+    reportChunkLoadFailure();
+});
+window.addEventListener('vite:preloadError', reportChunkLoadFailure);
 export default router;

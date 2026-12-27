@@ -14,7 +14,7 @@ public class Result {
     public static Result success() {
         Result result = new Result();
         result.setCode("200");
-        result.setMsg("请求成功");
+        result.setMsg("Request successful");
         return result;
     }
 
@@ -27,7 +27,7 @@ public class Result {
     public static Result error() {
         Result result = new Result();
         result.setCode("500");
-        result.setMsg("系统异常");
+        result.setMsg("Server error");
         return result;
     }
 

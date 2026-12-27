@@ -21,6 +21,9 @@ public interface LocalizationMapper {
     int remove(@Param("type") String type, @Param("id") int id, @Param("locale") String locale,
             @Param("field") String field);
 
+    @Delete("DELETE FROM localized_content WHERE resource_type=#{type} AND resource_id=#{id} AND field_name=#{field}")
+    int clearField(@Param("type") String type,@Param("id") int id,@Param("field") String field);
+
     @Delete("DELETE FROM localized_content WHERE resource_type=#{type} AND resource_id=#{id}")
     int clear(@Param("type") String type, @Param("id") int id);
 }

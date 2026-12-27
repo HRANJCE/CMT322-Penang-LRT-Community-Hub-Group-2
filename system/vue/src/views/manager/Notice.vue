@@ -14,7 +14,7 @@
       <el-table stripe :data="data.tableData" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" />
         <el-table-column :label="t('Title')" min-width="225">
-          <template #default="{row}">{{content(row,'title')}}</template>
+          <template #default="{row}">{{content(row,'title')}}<div v-if="officialTranslationMissing(row,['title','content'])" class="u-muted-note">{{t('Showing original until translation is available')}}</div></template>
         </el-table-column>
         <el-table-column :label="t('Content')" min-width="320">
           <template #default="{row}">{{content(row,'content')}}</template>
@@ -34,14 +34,14 @@
       <el-pagination @current-change="load" background layout="prev, pager, next" :page-size="data.pageSize" v-model:current-page="data.pageNum" :total="data.total" />
     </div>
     <el-dialog class="lrt-spacious-dialog" :title="t('Announcement')" v-model="data.formVisible" width="min(780px,94vw)" destroy-on-close>
-      <div class="u-muted-strip">{{t('Content language')}}: {{t(language.locale==='en'?'English version':language.locale==='zh'?'Chinese version':'Malay version')}}</div>
+      <div class="u-muted-strip">{{t('Write in any language. Translations are generated automatically after saving.')}}</div>
       <el-form ref="form" :model="data.form" label-position="top" class="u-p-20">
         <el-form-item prop="title" :label="t('Title')">
-          <el-input v-model="data.form[localKey('title')]" :placeholder="t('Title')">
+          <el-input v-model="data.form.title" :placeholder="t('Title')">
           </el-input>
         </el-form-item>
         <el-form-item prop="content" :label="t('Content')">
-          <el-input type="textarea" :rows="4" v-model="data.form[localKey('content')]" :placeholder="t('Content')">
+          <el-input type="textarea" :rows="4" v-model="data.form.content" :placeholder="t('Content')">
           </el-input>
         </el-form-item>
       </el-form>
@@ -57,16 +57,14 @@
 
 <script setup>
 import { onScopeDispose } from 'vue';
-import { t, enumLabel, content, displayName } from "@/i18n/index.js";
+import { t, enumLabel, content, officialTranslationMissing, displayName } from "@/i18n/index.js";
 import { reactive, watch, onMounted } from "vue";
 import { useSmartRefresh } from "@/utils/useSmartRefresh.js";
-import { autoTranslateRows } from "@/utils/autoTranslate.js";
 import { language } from "@/i18n/index.js";
 import request from "@/utils/request.js";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Delete, Edit } from "@element-plus/icons-vue";
 
-const localKey = (key) => key + (language.locale === 'zh' ? 'Zh' : language.locale === 'ms' ? 'Ms' : '');
 const data = reactive({
   formVisible: false,
   saving: false,
@@ -104,7 +102,7 @@ const load = async (silent = false) => {
 
     if (res.code === '200') {
       data.tableData = res.data?.list || [];
-      void autoTranslateRows(data.tableData, 'notice');
+
       data.total = res.data?.total;
     }
     else if (!silent)
@@ -116,26 +114,25 @@ const load = async (silent = false) => {
   }
 };
 const handleAdd = () => {
-  if (language.locale !== 'en') {
-    ElMessage.warning(t('Create base first'));
-    return;
-  }
-  data.form = {};
+  data.form = { title: '', content: '' };
   data.formVisible = true;
 };
 const handleEdit = (row) => {
-  data.form = JSON.parse(JSON.stringify(row));
+  data.form = { id: row.id, title: row.title, content: row.content };
   data.formVisible = true;
 };
 const save = async () => {
   if (data.saving) return;
+  if (!String(data.form.title || "").trim() || !String(data.form.content || "").trim()) {
+    ElMessage.warning(t("Required")); return;
+  }
   data.saving = true;
   try {
     const res = data.form.id
       ? await request.put('/notice/update', data.form)
       : await request.post('/notice/add', data.form);
     if (res.code === '200') {
-      ElMessage.success(t('Operation successful'));
+      ElMessage.success(t('Saved. Translations are being generated in the background.'));
       data.formVisible = false;
       await load();
     }
@@ -186,11 +183,8 @@ const reset = () => {
   data.title = null;
   load();
 };
-watch(() => language.locale, () => {
-  void autoTranslateRows(data.tableData, 'notice');
-});
 onMounted(() => {
   void load();
 });
-useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !data.formVisible && !data.saving && !data.deleting && data.ids.length === 0 });
+useSmartRefresh(() => load(true), { intervalMs: 10000, enabled: () => !data.formVisible && !data.saving && !data.deleting && data.ids.length === 0 });
 </script>

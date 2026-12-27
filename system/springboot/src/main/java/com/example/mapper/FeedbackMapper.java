@@ -5,6 +5,10 @@ import java.util.*;
 
 public interface FeedbackMapper {
 
+    @Update("UPDATE community_feedback SET version=version+1 WHERE id=#{id} AND version=#{version}")
+    int touchVersion(@Param("id") int id, @Param("version") int version);
+
+
     @Select("SELECT f.id, f.user_id AS userId, f.title, f.location, f.description, f.staff_reply"
             + " AS staffReply, COALESCE(fl.author_locale,'en') AS contentLang, COALESCE("
             + "fl.reply_locale,'en') AS replyLang FROM community_feedback f LEFT JOIN "
@@ -23,6 +27,7 @@ public interface FeedbackMapper {
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
             + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "COALESCE((SELECT h.action_type FROM feedback_history h WHERE h.id=(" + FeedbackMapMapper.DETAIL_EVENT + ")), 'NOT_REQUESTED') AS mapDetailState,"
             + "(SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount,"
             + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
@@ -37,6 +42,7 @@ public interface FeedbackMapper {
             + ",'%Y-%m-%d %H:%i') AS updatedAt,c.name AS reporter,COALESCE(fl.author_locale,"
             + "'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,"
             + "p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,"
+            + "COALESCE((SELECT h.action_type FROM feedback_history h WHERE h.id=(" + FeedbackMapMapper.DETAIL_EVENT + ")), 'NOT_REQUESTED') AS mapDetailState,"
             + "(SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount,"
             + "sf.station_code AS stationCode FROM community_feedback f JOIN "
             + "community_user c ON c.id=f.user_id LEFT JOIN feedback_locale fl ON "
@@ -110,6 +116,7 @@ public interface FeedbackMapper {
     SELECT f.id,f.user_id AS userId,f.construction_id AS constructionId,f.title,f.category,f.location,f.description,f.status,f.staff_reply AS staffReply,f.version,f.assigned_staff_id AS assignedStaffId,COALESCE(f.publication_status,'NOT_REQUESTED') AS publicationStatus,
     DATE_FORMAT(f.created_at,'%Y-%m-%d %H:%i') AS createdAt,DATE_FORMAT(f.updated_at,'%Y-%m-%d %H:%i') AS updatedAt,
     c.name AS reporter,COALESCE(fl.author_locale,'en') AS contentLang,COALESCE(fl.reply_locale,'en') AS replyLang,p.latitude,p.longitude,COALESCE(p.show_on_map,0) AS showOnMap,
+    COALESCE((SELECT h.action_type FROM feedback_history h WHERE h.id=(SELECT MAX(d.id) FROM feedback_history d WHERE d.feedback_id=f.id AND d.action_type IN ('MAP_DETAILS_REQUEST','MAP_DETAILS_APPROVE','MAP_DETAILS_HIDE'))), 'NOT_REQUESTED') AS mapDetailState,
     (SELECT COUNT(*) FROM feedback_attachment a WHERE a.feedback_id=f.id) AS attachmentCount, sf.station_code AS stationCode
     FROM community_feedback f JOIN community_user c ON c.id=f.user_id
     LEFT JOIN feedback_locale fl ON fl.feedback_id=f.id LEFT JOIN feedback_map_pin p ON p.feedback_id=f.id

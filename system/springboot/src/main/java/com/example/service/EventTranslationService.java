@@ -22,20 +22,46 @@ public class EventTranslationService {
     @Resource private IndexTranslateService translator;
     @Value("${index-translate.enabled:true}") private boolean upstreamEnabled = true;
     @Value("${index-translate.event-auto-enabled:true}") private boolean enabled = true;
-    private ScheduledExecutorService executor;
+    private CommitTranslationQueue<Integer> queue;
     private boolean warned;
 
-    // Independent scheduler: a slow event translation does not hold up the existing feedback scheduler.
     @PostConstruct
     void start() {
-        if (!enabled || !upstreamEnabled) return;
-        executor = Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task,"lrt-event-translation"); thread.setDaemon(true); return thread;
-        });
-        executor.scheduleWithFixedDelay(this::process,2,2,TimeUnit.SECONDS);
+        if (enabled && upstreamEnabled)
+            queue = new CommitTranslationQueue<>("lrt-event-translation",this::processSaved,this::process);
     }
     @PreDestroy
-    void stop() { if (executor != null) executor.shutdownNow(); }
+    void stop() { if (queue != null) queue.close(); }
+    public void saved(int id) { if (queue != null) queue.afterCommit(id); }
+
+    private void processSaved(int id) {
+        try {
+            List<Job> jobs=mapper.candidatesFor(id).stream().map(Job::of).toList();
+            // Drain all three target languages for the freshly committed event, rather than
+            // waiting behind the global scan and processing only one locale per tick.
+            // Independent target languages may overlap their network waits. The shared
+            // translator still enforces a global limit of two upstream calls.
+            try (var parallel = Executors.newVirtualThreadPerTaskExecutor()) {
+                List<Future<?>> requests=new ArrayList<>();
+                for (String locale : List.of("en","zh","ms")) {
+                    List<Job> group=jobs.stream().filter(j->locale.equals(j.locale())).toList();
+                    if(group.isEmpty()) continue;
+                    requests.add(parallel.submit(()-> {
+                        int from=0;
+                        while (from<group.size()) {
+                            int to=from+1, chars=group.get(from).raw().length();
+                            while (to<group.size() && chars+group.get(to).raw().length()<=3500)
+                                chars+=group.get(to++).raw().length();
+                            runBatch(group.subList(from,to)); from=to;
+                        }
+                    }));
+                }
+                for(var request:requests) request.get();
+            }
+        } catch (Exception ex) {
+            log.warn("Saved event translation deferred to recovery worker ({})",ex.getClass().getSimpleName());
+        }
+    }
 
     record Job(int id,String field,String raw,String hash,String locale) {
         static Job of(Map<String,Object> r) {
@@ -79,7 +105,7 @@ public class EventTranslationService {
                 continue;
             }
             if (target != null && (!target.equals(job.locale()) || batch.size()>=8
-                    || characters+prepared.screened().length()>4000)) continue;
+                    || characters+prepared.screened().length()>6500)) continue;
             String token = claim(job);
             if (token == null) continue;
             target = job.locale();

@@ -4098,5 +4098,500 @@
     "en": "Case attachment",
     "zh": "工单附件",
     "ms": "Lampiran kes"
+  },
+  "Requesting camera access…": {
+    "en": "Requesting camera access…",
+    "zh": "正在请求摄像头权限…",
+    "ms": "Sedang meminta akses kamera…"
+  },
+  "Enable camera": {
+    "en": "Enable camera",
+    "zh": "启用摄像头",
+    "ms": "Aktifkan kamera"
+  },
+  "Take QR photo": {
+    "en": "Take QR photo",
+    "zh": "拍摄二维码",
+    "ms": "Ambil foto kod QR"
+  },
+  "Live camera requires HTTPS. Take a QR photo or choose an image.": {
+    "en": "Live camera requires HTTPS. Take a QR photo or choose an image.",
+    "zh": "实时扫码需要 HTTPS。现在可以拍摄二维码或选择图片识别。",
+    "ms": "Imbasan langsung memerlukan HTTPS. Ambil foto kod QR atau pilih imej."
+  },
+  "Camera access denied. Allow camera access in browser site permissions, then try again.": {
+    "en": "Camera access denied. Allow camera access in browser site permissions, then try again.",
+    "zh": "摄像头权限被拒绝。请在浏览器的网站权限中允许摄像头后重试。",
+    "ms": "Akses kamera ditolak. Benarkan kamera dalam kebenaran laman pelayar, kemudian cuba lagi."
+  },
+  "No compatible camera found. Take a QR photo or choose an image.": {
+    "en": "No compatible camera found. Take a QR photo or choose an image.",
+    "zh": "未找到可用摄像头，请拍摄二维码或选择图片。",
+    "ms": "Tiada kamera yang serasi ditemui. Ambil foto kod QR atau pilih imej."
+  },
+  "Camera is busy or could not start. Close other camera apps and retry.": {
+    "en": "Camera is busy or could not start. Close other camera apps and retry.",
+    "zh": "摄像头被占用或启动失败，请关闭其他使用摄像头的应用后重试。",
+    "ms": "Kamera sedang digunakan atau gagal dimulakan. Tutup aplikasi kamera lain dan cuba lagi."
+  },
+  "Point the camera at a QR code. Keep the whole code in view.": {
+    "en": "Point the camera at a QR code. Keep the whole code in view.",
+    "zh": "将摄像头对准二维码，确保完整二维码在取景画面内。",
+    "ms": "Halakan kamera pada kod QR. Pastikan keseluruhan kod kelihatan."
+  },
+  "Scanning live": {
+    "en": "Scanning live",
+    "zh": "正在实时检测",
+    "ms": "Mengimbas secara langsung"
+  },
+  "frames analysed": {
+    "en": "frames analysed",
+    "zh": "帧已分析",
+    "ms": "bingkai dianalisis"
+  },
+  "No QR decoded yet. Move closer, hold steady and avoid reflections.": {
+    "en": "No QR decoded yet. Move closer, hold steady and avoid reflections.",
+    "zh": "暂未解码成功，请靠近二维码、保持稳定并避免反光。",
+    "ms": "Kod QR belum dinyahkod. Dekatkan kamera, pegang dengan stabil dan elakkan pantulan."
+  },
+  "Multiple QR codes detected": {
+    "en": "Multiple QR codes detected",
+    "zh": "检测到多个二维码",
+    "ms": "Beberapa kod QR dikesan"
+  },
+  "QR code decoded successfully": {
+    "en": "QR code decoded successfully",
+    "zh": "二维码解码成功",
+    "ms": "Kod QR berjaya dinyahkod"
+  },
+  "Show only one QR code at a time. No check-in was submitted.": {
+    "en": "Show only one QR code at a time. No check-in was submitted.",
+    "zh": "请一次仅扫描一个二维码，未提交签到。",
+    "ms": "Imbas satu kod QR sahaja pada satu masa. Tiada daftar masuk dihantar."
+  },
+  "Decoded content": {
+    "en": "Decoded content",
+    "zh": "识别出的原始内容",
+    "ms": "Kandungan yang dinyahkod"
+  },
+  "Live camera": {
+    "en": "Live camera",
+    "zh": "实时摄像头",
+    "ms": "Kamera langsung"
+  },
+  "QR image": {
+    "en": "QR image",
+    "zh": "二维码图片",
+    "ms": "Imej kod QR"
+  },
+  "Hide full pass code": {
+    "en": "Hide full pass code",
+    "zh": "隐藏完整通行码",
+    "ms": "Sembunyikan kod pas penuh"
+  },
+  "Show full pass code": {
+    "en": "Show full pass code",
+    "zh": "显示完整通行码",
+    "ms": "Tunjukkan kod pas penuh"
+  },
+  "LRT pass format is valid. Attendance is confirmed only by the server.": {
+    "en": "LRT pass format is valid. Attendance is confirmed only by the server.",
+    "zh": "符合 LRT 活动通行码格式，实际签到结果以服务器校验为准。",
+    "ms": "Format pas LRT sah. Kehadiran hanya disahkan oleh pelayan."
+  },
+  "Decoded correctly, but not an LRT event pass. No check-in was submitted.": {
+    "en": "Decoded correctly, but not an LRT event pass. No check-in was submitted.",
+    "zh": "二维码已成功识别，但不是本系统的活动通行码，未提交签到。",
+    "ms": "Kod QR berjaya dibaca, tetapi bukan pas acara LRT. Tiada daftar masuk dihantar."
+  },
+  "Empty QR content": {
+    "en": "Empty QR content",
+    "zh": "二维码内容为空",
+    "ms": "Kandungan kod QR kosong"
+  },
+  "Invalid pass format. Expected LRT-PASS followed by 64 lowercase hexadecimal characters.": {
+    "en": "Invalid pass format. Expected LRT-PASS followed by 64 lowercase hexadecimal characters.",
+    "zh": "通行码格式错误：应为 LRT-PASS: 开头，后接 64 位小写十六进制字符。",
+    "ms": "Format pas tidak sah: awalan LRT-PASS: diikuti 64 aksara heksadesimal huruf kecil."
+  },
+  "Valid pass format. Verifying attendance with the server…": {
+    "en": "Valid pass format. Verifying attendance with the server…",
+    "zh": "通行码格式正确，正在向服务器验证签到…",
+    "ms": "Format pas sah. Mengesahkan kehadiran dengan pelayan…"
+  },
+  "Server rejected check-in:": {
+    "en": "Server rejected check-in:",
+    "zh": "服务器拒绝签到：",
+    "ms": "Pelayan menolak daftar masuk:"
+  },
+  "Check-in could not be confirmed:": {
+    "en": "Check-in could not be confirmed:",
+    "zh": "未能确认签到结果：",
+    "ms": "Daftar masuk tidak dapat disahkan:"
+  },
+  "This browser does not provide live camera access. Open the page in a supported browser.": {
+    "en": "This browser does not provide live camera access. Open the page in a supported browser.",
+    "zh": "当前浏览器不提供实时摄像头接口，请使用支持摄像头的浏览器打开网页。",
+    "ms": "Pelayar ini tidak menyediakan akses kamera langsung. Buka halaman dalam pelayar yang disokong."
+  },
+  "Browser blocked live camera on this HTTP address. Open the secure HTTPS site to allow camera access.": {
+    "en": "Browser blocked live camera on this HTTP address. Open the secure HTTPS site to allow camera access.",
+    "zh": "浏览器禁止在当前 HTTP 地址访问实时摄像头。请使用受信任的 HTTPS 地址打开网页，再授权摄像头。",
+    "ms": "Pelayar menyekat kamera langsung pada alamat HTTP ini. Buka laman HTTPS yang dipercayai untuk membenarkan kamera."
+  },
+  "Camera preview could not start. Close the scanner and retry.": {
+    "en": "Camera preview could not start. Close the scanner and retry.",
+    "zh": "摄像头预览无法播放，请关闭扫码窗口后重试。",
+    "ms": "Pratonton kamera gagal dimulakan. Tutup pengimbas dan cuba lagi."
+  },
+  "Camera stream ended. Restart the camera.": {
+    "en": "Camera stream ended. Restart the camera.",
+    "zh": "摄像头视频流已中断，请重启摄像头。",
+    "ms": "Strim kamera telah terhenti. Mulakan semula kamera."
+  },
+  "Camera frame processing failed:": {
+    "en": "Camera frame processing failed:",
+    "zh": "摄像头画面处理失败：",
+    "ms": "Pemprosesan bingkai kamera gagal:"
+  },
+  "Camera opened but no new video frames arrived. Restart it or close other camera apps.": {
+    "en": "Camera opened but no new video frames arrived. Restart it or close other camera apps.",
+    "zh": "摄像头已打开，但未获取到新的画面，请重启摄像头或关闭其他占用摄像头的应用。",
+    "ms": "Kamera dibuka tetapi tiada bingkai video baharu diterima. Mulakan semula kamera atau tutup aplikasi kamera lain."
+  },
+  "No compatible camera detected. Check the device camera and retry.": {
+    "en": "No compatible camera detected. Check the device camera and retry.",
+    "zh": "未检测到兼容摄像头，请检查设备后重试。",
+    "ms": "Tiada kamera serasi dikesan. Periksa kamera peranti dan cuba lagi."
+  },
+  "Camera could not start:": {
+    "en": "Camera could not start:",
+    "zh": "摄像头启动失败：",
+    "ms": "Kamera gagal dimulakan:"
+  },
+  "Image exceeds 25 MB. Choose a smaller image.": {
+    "en": "Image exceeds 25 MB. Choose a smaller image.",
+    "zh": "图片超过 25 MB，请选择较小的图片。",
+    "ms": "Imej melebihi 25 MB. Pilih imej yang lebih kecil."
+  },
+  "Selected file is not an image. Choose a PNG or JPEG image.": {
+    "en": "Selected file is not an image. Choose a PNG or JPEG image.",
+    "zh": "所选文件不是图片，请选择 PNG 或 JPEG 图片。",
+    "ms": "Fail yang dipilih bukan imej. Pilih imej PNG atau JPEG."
+  },
+  "Reading image…": {
+    "en": "Reading image…",
+    "zh": "正在读取图片…",
+    "ms": "Membaca imej…"
+  },
+  "Image could not be opened. Format may be unsupported or the file damaged. Try PNG or JPEG.": {
+    "en": "Image could not be opened. Format may be unsupported or the file damaged. Try PNG or JPEG.",
+    "zh": "图片无法打开，可能是格式不受支持或文件损坏。请尝试 PNG 或 JPEG。",
+    "ms": "Imej tidak dapat dibuka. Format mungkin tidak disokong atau fail rosak. Cuba PNG atau JPEG."
+  },
+  "Image dimensions are unsupported or exceed 50 megapixels.": {
+    "en": "Image dimensions are unsupported or exceed 50 megapixels.",
+    "zh": "图片尺寸不受支持或超过 5000 万像素。",
+    "ms": "Dimensi imej tidak disokong atau melebihi 50 megapiksel."
+  },
+  "Analysing image": {
+    "en": "Analysing image",
+    "zh": "正在分析图片",
+    "ms": "Menganalisis imej"
+  },
+  "Image loaded, but no readable QR was decoded after full-image and detailed region scans. Use a sharp image with the complete QR and its border.": {
+    "en": "Image loaded, but no readable QR was decoded after full-image and detailed region scans. Use a sharp image with the complete QR and its border.",
+    "zh": "图片已成功读取，经过整图和局部高清扫描后仍未解码出可读二维码。请使用清晰且包含完整二维码及边缘留白的图片。",
+    "ms": "Imej dimuatkan, tetapi tiada kod QR dapat dibaca selepas imbasan penuh dan kawasan terperinci. Gunakan imej tajam yang memaparkan seluruh kod QR dan sempadannya."
+  },
+  "QR image processing failed:": {
+    "en": "QR image processing failed:",
+    "zh": "二维码图片解码处理失败：",
+    "ms": "Pemprosesan imej QR gagal:"
+  },
+  "Some images failed to upload. Retry the image or explicitly remove it before submitting.": {
+    "en": "Some images failed to upload. Retry the image or explicitly remove it before submitting.",
+    "zh": "部分图片上传失败。请重新上传，或明确移除失败图片后再提交。",
+    "ms": "Sesetengah imej gagal dimuat naik. Cuba semula atau buang imej yang gagal sebelum menghantar."
+  },
+  "Remove failed image": {
+    "en": "Remove failed image",
+    "zh": "移除失败图片",
+    "ms": "Buang imej yang gagal"
+  },
+  "Finish or discard your current reply before opening another case.": {
+    "en": "Finish or discard your current reply before opening another case.",
+    "zh": "请先发送或放弃当前回复，再打开其他工单。",
+    "ms": "Selesaikan atau buang balasan semasa sebelum membuka kes lain."
+  },
+  "Send or remove your unsent reply and images before closing the case.": {
+    "en": "Send or remove your unsent reply and images before closing the case.",
+    "zh": "关闭工单前，请先发送或移除尚未提交的回复与图片。",
+    "ms": "Hantar atau buang balasan dan imej yang belum dihantar sebelum menutup kes."
+  },
+  "Unable to load case history": {
+    "en": "Unable to load case history",
+    "zh": "无法加载工单记录",
+    "ms": "Tidak dapat memuatkan sejarah kes"
+  },
+  "Unable to load profile": {
+    "en": "Unable to load profile",
+    "zh": "无法加载个人资料",
+    "ms": "Tidak dapat memuatkan profil"
+  },
+  "Refresh the attendance roster before checking in.": {
+    "en": "Refresh the attendance roster before checking in.",
+    "zh": "请先刷新签到名单，再进行签到。",
+    "ms": "Muat semula senarai kehadiran sebelum mendaftar masuk."
+  },
+  "Camera paused because the page left the foreground. Enable the camera to continue.": {
+    "en": "Camera paused because the page left the foreground. Enable the camera to continue.",
+    "zh": "页面已切换到后台，相机已暂停。请重新启用相机继续扫描。",
+    "ms": "Kamera dijeda kerana halaman tidak aktif. Aktifkan kamera untuk meneruskan."
+  },
+  "Page files may have changed after deployment or failed to load. Save any unsent work and refresh the page.": {
+    "en": "Page files may have changed after deployment or failed to load. Save any unsent work and refresh the page.",
+    "zh": "部署后页面文件可能已更新或加载失败。请先保存未提交的内容，再刷新页面。",
+    "ms": "Fail halaman mungkin berubah selepas pelaksanaan atau gagal dimuatkan. Simpan kerja yang belum dihantar dan muat semula halaman."
+  },
+  "Image processing is busy. Try again shortly.": {
+    "en": "Image processing is busy. Try again shortly.",
+    "zh": "图片处理繁忙，请稍后重试。",
+    "ms": "Pemprosesan imej sibuk. Cuba lagi sebentar nanti."
+  },
+  "Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces. Maximum 72 UTF-8 bytes.": {
+    "en": "Use at least 6 characters. Letters, numbers and symbols are allowed; no spaces. Maximum 72 UTF-8 bytes.",
+    "zh": "至少6个字符，可使用字母、数字和特殊符号，不可包含空格；最多72个 UTF-8 字节。",
+    "ms": "Gunakan sekurang-kurangnya 6 aksara. Huruf, nombor dan simbol dibenarkan; tiada ruang. Maksimum 72 bait UTF-8."
+  },
+  "Unable to load feedback cases": {
+    "en": "Unable to load feedback cases",
+    "zh": "无法加载反馈工单",
+    "ms": "Tidak dapat memuatkan kes maklum balas"
+  },
+  "Unable to load staff accounts": {
+    "en": "Unable to load staff accounts",
+    "zh": "无法加载工作人员账号",
+    "ms": "Tidak dapat memuatkan akaun kakitangan"
+  },
+  "Map detail sharing notice": {
+    "en": "Your original description (including requests) and original uploaded images may be shown publicly after administrator review. Your account identity, private follow-up messages and their images remain hidden. Only share content suitable for everyone.",
+    "zh": "管理员审核后，你的原始问题描述（含诉求）及首次提交的图片可公开显示。账号身份、后续私密回复和补充图片不公开。请勿分享个人敏感信息。",
+    "ms": "Huraian asal (termasuk permintaan) dan gambar asal boleh dipaparkan kepada umum selepas semakan pentadbir. Identiti akaun, mesej susulan peribadi dan gambarnya kekal tersembunyi. Kongsi hanya kandungan yang sesuai untuk umum."
+  },
+  "Map image sharing notice": {
+    "en": "Original images will be public only after you choose map sharing and the administrator approves the details.",
+    "zh": "首次提交的图片仅在你选择地图公开且管理员批准详情后公开。",
+    "ms": "Gambar asal hanya akan dipaparkan kepada umum selepas anda memilih perkongsian peta dan pentadbir meluluskan butiran."
+  },
+  "Public map details": {
+    "en": "Public map details",
+    "zh": "公开地图详情",
+    "ms": "Butiran peta awam"
+  },
+  "Share original report and photos": {
+    "en": "Share original report and photos",
+    "zh": "申请公开原始反馈及图片",
+    "ms": "Kongsi laporan dan gambar asal"
+  },
+  "Hide public map details": {
+    "en": "Hide public map details",
+    "zh": "隐藏公开地图详情",
+    "ms": "Sembunyikan butiran peta awam"
+  },
+  "Hide public map details notice": {
+    "en": "Hide the description, original images and public response from the map? The approved basic pin remains visible.",
+    "zh": "隐藏地图上的问题描述、图片与公开回复？已批准的基础坐标标记仍会显示。",
+    "ms": "Sembunyikan huraian, gambar asal dan respons awam daripada peta? Penanda asas yang diluluskan kekal kelihatan."
+  },
+  "Map detail review notice": {
+    "en": "Review the original description and initial images for personal information. Publishing also makes the current official response public. Private follow-up messages and additional images are never published. Later responses are private unless explicitly published.",
+    "zh": "请审核原始描述及首次提交图片中是否包含个人信息。公开详情也会公开当前官方回复；后续私密回复和补充图片不会公开，之后的官方回复须主动公开。",
+    "ms": "Semak huraian dan gambar asal untuk maklumat peribadi. Penerbitan turut memaparkan respons rasmi semasa. Mesej susulan peribadi dan gambar tambahan tidak diterbitkan. Respons seterusnya kekal peribadi kecuali diterbitkan secara nyata."
+  },
+  "Publish map details and current response": {
+    "en": "Publish map details and current response",
+    "zh": "公开地图详情及当前官方回复",
+    "ms": "Terbitkan butiran peta dan respons semasa"
+  },
+  "Update published official response": {
+    "en": "Update published official response",
+    "zh": "更新地图公开回复",
+    "ms": "Kemas kini respons rasmi awam"
+  },
+  "Publish this response on the public map": {
+    "en": "Publish this response on the public map",
+    "zh": "同时将本次回复公开到地图",
+    "ms": "Terbitkan respons ini pada peta awam"
+  },
+  "Map details awaiting review": {
+    "en": "Map details awaiting review",
+    "zh": "地图详情待审核",
+    "ms": "Butiran peta menunggu semakan"
+  },
+  "Map details published": {
+    "en": "Map details published",
+    "zh": "地图详情已公开",
+    "ms": "Butiran peta diterbitkan"
+  },
+  "Map details hidden": {
+    "en": "Map details hidden",
+    "zh": "地图详情已隐藏",
+    "ms": "Butiran peta disembunyikan"
+  },
+  "Issue and requested action": {
+    "en": "Issue and requested action",
+    "zh": "反馈问题及诉求",
+    "ms": "Isu dan tindakan diminta"
+  },
+  "Reported photos": {
+    "en": "Reported photos",
+    "zh": "反馈现场图片",
+    "ms": "Gambar laporan"
+  },
+  "No photos attached": {
+    "en": "No photos attached",
+    "zh": "未上传图片",
+    "ms": "Tiada gambar dilampirkan"
+  },
+  "No public response yet": {
+    "en": "No public response yet",
+    "zh": "暂无公开回复",
+    "ms": "Belum ada respons awam"
+  },
+  "Map details not published": {
+    "en": "Only the basic report details have been published.",
+    "zh": "目前仅公开基础反馈信息。",
+    "ms": "Hanya butiran asas laporan diterbitkan."
+  },
+  "Unable to load public map details": {
+    "en": "Unable to load public map details",
+    "zh": "无法加载公开地图详情",
+    "ms": "Butiran peta awam tidak dapat dimuatkan"
+  },
+  "Image unavailable": {
+    "en": "Image unavailable",
+    "zh": "图片无法加载",
+    "ms": "Gambar tidak tersedia"
+  },
+  "Open reported photo": {
+    "en": "Open reported photo",
+    "zh": "查看现场原图",
+    "ms": "Buka gambar laporan"
+  },
+  "Published official response": {
+    "en": "Published official response",
+    "zh": "官方公开回复",
+    "ms": "Respons rasmi awam"
+  },
+  "Show more": {
+    "en": "Show more",
+    "zh": "显示更多",
+    "ms": "Lihat lagi"
+  },
+  "Public case details": {
+    "en": "Public case details",
+    "zh": "公开工单完整详情",
+    "ms": "Butiran lengkap kes awam"
+  },
+  "Public reply history": {
+    "en": "Public reply history",
+    "zh": "公开回复记录",
+    "ms": "Sejarah respons awam"
+  },
+  "Public replies: {count}": {
+    "en": "Public replies: {count}",
+    "zh": "公开回复：{count} 条",
+    "ms": "Respons awam: {count}"
+  },
+  "Official response": {
+    "en": "Official response",
+    "zh": "官方回复",
+    "ms": "Respons rasmi"
+  },
+  "Public reply published": {
+    "en": "Public reply published",
+    "zh": "回复已公开",
+    "ms": "Respons awam diterbitkan"
+  },
+  "Public reply hidden": {
+    "en": "Public reply hidden",
+    "zh": "回复已隐藏",
+    "ms": "Respons awam disembunyikan"
+  },
+  "Public reply": {
+    "en": "Public reply",
+    "zh": "已公开",
+    "ms": "Respons awam"
+  },
+  "Not published": {
+    "en": "Not published",
+    "zh": "未公开",
+    "ms": "Belum diterbitkan"
+  },
+  "Public reply review notice": {
+    "en": "Review the staff and administrator responses below. Publish them individually or publish all reviewed official responses at once. Private resident messages and internal actions are excluded.",
+    "zh": "请审核下方员工与管理员的回复，可单条公开，也可一次公开所有已审核的官方回复。住户私密消息及内部操作不会公开。",
+    "ms": "Semak respons kakitangan dan pentadbir di bawah. Terbitkan satu demi satu atau semua respons rasmi yang telah disemak sekaligus. Mesej peribadi penduduk dan tindakan dalaman tidak diterbitkan."
+  },
+  "Publish all official responses": {
+    "en": "Publish all official responses",
+    "zh": "公开全部官方回复",
+    "ms": "Terbitkan semua respons rasmi"
+  },
+  "Hide all public responses": {
+    "en": "Hide all public responses",
+    "zh": "隐藏全部公开回复",
+    "ms": "Sembunyikan semua respons awam"
+  },
+  "Publish this response": {
+    "en": "Publish this response",
+    "zh": "公开本条回复",
+    "ms": "Terbitkan respons ini"
+  },
+  "Hide this response": {
+    "en": "Hide this response",
+    "zh": "隐藏本条回复",
+    "ms": "Sembunyikan respons ini"
+  },
+  "Confirm publish reviewed responses": {
+    "en": "Publish {count} reviewed official response(s) for everyone to see? Check for private information first.",
+    "zh": "确认向所有访客公开 {count} 条已审核的官方回复？请先确认其中不含私人信息。",
+    "ms": "Terbitkan {count} respons rasmi yang telah disemak untuk semua pelawat? Semak maklumat peribadi dahulu."
+  },
+  "Confirm hide public responses": {
+    "en": "Hide {count} public response(s) from the map? The original case history is retained.",
+    "zh": "确认在地图隐藏 {count} 条公开回复？原始工单记录不会删除。",
+    "ms": "Sembunyikan {count} respons awam daripada peta? Sejarah kes asal dikekalkan."
+  },
+  "Map detail service version mismatch": {
+    "en": "Map service version mismatch. Update the backend and reload the page.",
+    "zh": "地图服务版本不匹配，请更新后端并重新加载页面。",
+    "ms": "Versi perkhidmatan peta tidak sepadan. Kemas kini pelayan dan muat semula halaman."
+  },
+  "Public map details require consent and review": {
+    "en": "Full details and original photos require the reporter’s consent and administrator approval.",
+    "zh": "完整详情和首次提交图片需由反馈人授权并经管理员审核。",
+    "ms": "Butiran lengkap dan gambar asal memerlukan persetujuan pelapor serta kelulusan pentadbir."
+  },
+  "Write in any language. Translations are generated automatically after saving.": {
+    "en": "Write in any language. Translations are generated automatically after saving.",
+    "zh": "可以使用任意语言填写原文，保存后系统自动生成翻译。",
+    "ms": "Tulis dalam apa-apa bahasa. Terjemahan dijana secara automatik selepas disimpan."
+  },
+  "Saved. Translations are being generated in the background.": {
+    "en": "Saved. Translations are being generated in the background.",
+    "zh": "原文已保存，后台正在自动生成翻译。",
+    "ms": "Disimpan. Terjemahan sedang dijana di latar belakang."
+  },
+  "Write in any language. Published events are translated automatically.": {
+    "en": "Write in any language. Published events are translated automatically.",
+    "zh": "可以使用任意语言填写；活动发布后自动翻译。",
+    "ms": "Tulis dalam apa-apa bahasa. Acara yang diterbitkan diterjemahkan secara automatik."
+  },
+  "Showing original until translation is available": {
+    "en": "Showing original until translation is available",
+    "zh": "当前语言译文尚未取得，暂时显示原文",
+    "ms": "Teks asal dipaparkan sehingga terjemahan tersedia"
   }
 }

@@ -116,7 +116,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseBody
     public Result error(Exception e) {
-        return failure("500", "系统异常", e);
+        return failure("500", "Server error", e);
     }
 
     private Result failure(String code, String message, Exception e) {

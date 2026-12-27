@@ -27,12 +27,15 @@ public class NoticeController {
 
     @Resource
     private LocalizationService localization;
+    @Resource private com.example.service.OfficialTranslationService translations;
 
     private Notice attach(Notice n) {
         if (n == null) {
             return null;
         }
         Map<String, Object> v = localization.translations("notice", n.getId());
+        n.setTitleEn((String)v.get("titleEn"));
+        n.setContentEn((String)v.get("contentEn"));
         n.setTitleZh((String)v.get("titleZh"));
         n.setTitleMs((String)v.get("titleMs"));
         n.setContentZh((String)v.get("contentZh"));
@@ -40,13 +43,14 @@ public class NoticeController {
         return n;
     }
 
-    private Map<String, Object> localeValues(Notice n) {
-        Map<String, Object> v = new HashMap<>();
-        v.put("titleZh", n.getTitleZh());
-        v.put("titleMs", n.getTitleMs());
-        v.put("contentZh", n.getContentZh());
-        v.put("contentMs", n.getContentMs());
-        return v;
+    private Map<String,Object> originals(Notice n) {
+        Map<String,Object> values=new HashMap<>(); values.put("title",n.getTitle()); values.put("content",n.getContent()); return values;
+    }
+    private void validate(Notice n) {
+        if(n.getTitle()==null || n.getTitle().isBlank() || n.getContent()==null || n.getContent().isBlank())
+            throw new com.example.exception.CustomException("400","Required parameter missing");
+        if(n.getTitle().length()>255 || n.getContent().length()>5000)
+            throw new com.example.exception.CustomException("400","Text is too long");
     }
 
     /**
@@ -56,8 +60,10 @@ public class NoticeController {
     @Transactional
     public Result add(@RequestBody
     Notice notice, jakarta.servlet.http.HttpServletRequest req) {
+        validate(notice);
+        notice.setId(null);
         noticeService.add(notice);
-        localization.save("notice", notice.getId(), localeValues(notice));
+        translations.saved("notice",notice.getId());
         phase5.audit(req, "NOTICE_CREATE", "notice", notice.getId(), null);
         return Result.success();
     }
@@ -69,8 +75,12 @@ public class NoticeController {
     @Transactional
     public Result update(@RequestBody
     Notice notice, jakarta.servlet.http.HttpServletRequest req) {
+        validate(notice);
+        Notice old=noticeService.lock(notice.getId());
+        if(old==null) throw new com.example.exception.CustomException("404","Record not found");
         noticeService.updateById(notice);
-        localization.save("notice", notice.getId(), localeValues(notice));
+        localization.invalidateChanged("notice",notice.getId(),originals(old),originals(notice));
+        translations.saved("notice",notice.getId());
         phase5.audit(req, "NOTICE_UPDATE", "notice", notice.getId(), null);
         return Result.success();
     }
@@ -79,6 +89,7 @@ public class NoticeController {
      * 单个删除
      */
     @DeleteMapping("/delete/{id}")
+    @Transactional
     public Result delete(@PathVariable Integer id, jakarta.servlet.http.HttpServletRequest req) {
         noticeService.deleteById(id);
         localization.remove("notice", id);
@@ -90,6 +101,7 @@ public class NoticeController {
      * 批量删除
      */
     @DeleteMapping("/delete/batch")
+    @Transactional
     public Result delete(@RequestBody List<Integer> ids, jakarta.servlet.http.HttpServletRequest req) {
         noticeService.deleteBatch(ids);
         for (Integer id : ids) {
@@ -103,6 +115,7 @@ public class NoticeController {
      * 单个查询
      */
     @GetMapping("/selectById/{id}")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Result selectById(@PathVariable Integer id) {
         Notice notice = noticeService.selectById(id);
         return Result.success(attach(notice));
@@ -112,6 +125,7 @@ public class NoticeController {
      * 查询所有
      */
     @GetMapping("/selectAll")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Result selectAll(Notice notice) {
         List<Notice> list = noticeService.selectAll(notice);
         list.forEach(this::attach);
@@ -122,6 +136,7 @@ public class NoticeController {
      * 分页查询
      */
     @GetMapping("/selectPage")
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public Result selectPage(Notice notice, @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         PageInfo<Notice> pageInfo = noticeService.selectPage(notice, pageNum, pageSize);

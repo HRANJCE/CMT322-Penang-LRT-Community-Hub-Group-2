@@ -16,6 +16,7 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) ('lrt-docker-' + [guid]::NewGuid()
 $payload = Join-Path $stage 'release'
 $originalJavaHome = $env:JAVA_HOME
 $originalViteUrl = $env:VITE_BASE_URL
+$mapRevision = 'lrt-public-map-v3'
 
 function Invoke-Checked {
     param([string]$Executable,[string[]]$Arguments)
@@ -32,8 +33,145 @@ function Copy-Relative {
     Copy-Item -LiteralPath $source -Destination $destination -Recurse -Force
 }
 
+
+function Publish-LocalWebPreview {
+    param([string]$BuiltDist)
+    $localDist = Join-Path $root 'system/vue/dist'
+    $staged = Join-Path (Split-Path -Parent $localDist) ('.dist-new-' + [guid]::NewGuid().ToString('N'))
+    $previous = Join-Path (Split-Path -Parent $localDist) ('.dist-old-' + [guid]::NewGuid().ToString('N'))
+    $movedOld = $false
+    try {
+        Copy-Item -LiteralPath $BuiltDist -Destination $staged -Recurse -Force
+        if (!(Test-Path -LiteralPath (Join-Path $staged 'index.html'))) { throw 'Local preview staging incomplete.' }
+        if (Test-Path -LiteralPath $localDist) {
+            Move-Item -LiteralPath $localDist -Destination $previous
+            $movedOld = $true
+        }
+        Move-Item -LiteralPath $staged -Destination $localDist
+    } catch {
+        $reason = $_.Exception.Message
+        if ($movedOld -and !(Test-Path -LiteralPath $localDist)) {
+            try { Move-Item -LiteralPath $previous -Destination $localDist }
+            catch { Write-Warning "Local preview backup retained at $previous" }
+        }
+        Write-Warning "Could not refresh local dist: $reason. Remote release still uses the newly built files."
+        return
+    } finally {
+        if (Test-Path -LiteralPath $staged) { Remove-Item -LiteralPath $staged -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    if ($movedOld -and (Test-Path -LiteralPath $previous)) {
+        Remove-Item -LiteralPath $previous -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host "Local preview refreshed: $localDist"
+}
+
+function Test-PublicMapUrl {
+    param([string]$BaseUrl,[string]$BuiltDist,[object[]]$MapBundles,[string]$CacheKey)
+    try {
+        $result = Invoke-RestMethod -Uri "$BaseUrl/api/lrt/map/public/version?v=$CacheKey" -TimeoutSec 8 -ErrorAction Stop
+        if ([string]$result.code -ne '200' -or $result.data.revision -cne $mapRevision) {
+            throw 'Public backend version does not match.'
+        }
+        $download = Join-Path $stage 'public-verify.bin'
+        Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/?v=$CacheKey" -Headers @{'Cache-Control'='no-cache'} -OutFile $download -TimeoutSec 8 -ErrorAction Stop
+        if ((Get-FileHash $download -Algorithm SHA256).Hash -cne (Get-FileHash (Join-Path $BuiltDist 'index.html') -Algorithm SHA256).Hash) {
+            throw 'Public HTML differs from the newly built release.'
+        }
+        foreach ($bundle in $MapBundles) {
+            Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/assets/$($bundle.Name)?v=$CacheKey" -Headers @{'Cache-Control'='no-cache'} -OutFile $download -TimeoutSec 8 -ErrorAction Stop
+            if ((Get-FileHash $download -Algorithm SHA256).Hash -cne (Get-FileHash $bundle.FullName -Algorithm SHA256).Hash) {
+                throw "Public map JavaScript differs from the newly built release: $($bundle.Name)"
+            }
+        }
+        return $true
+    } catch {
+        Write-Warning "Client-side check of $BaseUrl failed: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+function New-DeltaArchive {
+    param([string]$Archive)
+
+    $delta = Join-Path $stage 'delta'
+    $deltaPayload = Join-Path $delta 'payload'
+    New-Item -ItemType Directory -Path $deltaPayload -Force | Out-Null
+    $deltaScript = (Join-Path $PSScriptRoot 'Release-Delta.py')
+    $source = [IO.File]::ReadAllText($deltaScript).Replace("`r", '')
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($source))
+    $inventoryCommand = 'umask 077; printf %s ' + $encoded + ' | base64 -d | flock -s -n "$HOME/lrt-compose/.lrt-deploy.lock" python3 - inventory "$HOME/lrt-compose"'
+
+    Write-Host 'Checking the current server release (file hashes and JAR chunks)...'
+    $lines = & ssh.exe -p "$Port" $remote $inventoryCommand
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read the current server release. No update uploaded.' }
+    $inventory = ($lines -join "`n") | ConvertFrom-Json
+    if ($inventory.version -ne 1) { throw 'Unexpected server inventory format.' }
+
+    $oldFiles = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach ($file in $inventory.files) { $oldFiles.Add([string]$file.path, $file) }
+
+    $manifestFiles = @()
+    $changed = 0
+    $reused = 0
+    $jarDelta = $false
+    [long]$fullSize = 0
+
+    foreach ($file in (Get-ChildItem -LiteralPath $payload -Recurse -File -Force)) {
+        $relative = $file.FullName.Substring($payload.Length + 1).Replace('\','/')
+        $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $fullSize += $file.Length
+        $manifestFiles += [ordered]@{ path = $relative; size = $file.Length; sha256 = $hash }
+
+        if ($oldFiles.ContainsKey($relative) -and $oldFiles[$relative].sha256 -ceq $hash -and
+            $oldFiles[$relative].size -eq $file.Length) {
+            $reused++
+            continue
+        }
+        $changed++
+
+        if ($relative -ceq 'artifacts/backend.jar' -and @($inventory.jar_chunks).Count -gt 0) {
+            $baseline = Join-Path $stage 'jar-baseline.tsv'
+            $rows = @($inventory.jar_chunks | ForEach-Object {
+                "$($_.sha256)`t$($_.offset)`t$($_.size)"
+            })
+            [IO.File]::WriteAllLines($baseline, [string[]]$rows, [Text.UTF8Encoding]::new($false))
+            try {
+                $java = if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin/java.exe'))) {
+                    Join-Path $env:JAVA_HOME 'bin/java.exe'
+                } else { (Get-Command java.exe -ErrorAction Stop).Source }
+                & $java (Join-Path $PSScriptRoot 'JarDelta.java') $file.FullName $baseline $delta
+                if ($LASTEXITCODE -eq 0) {
+                    $jarDelta = $true
+                    continue
+                }
+                Write-Host 'JAR delta unavailable or not economical; uploading this JAR only.'
+            } catch {
+                Write-Host 'JAR delta unavailable; uploading this JAR only.'
+            }
+            foreach ($path in @('chunks','jar.plan.tsv')) {
+                $item = Join-Path $delta $path
+                if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
+            }
+        }
+
+        $destination = Join-Path $deltaPayload $relative
+        New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
+        Copy-Item -LiteralPath $file.FullName -Destination $destination
+    }
+
+    $manifest = [ordered]@{ version = 1; jar_delta = $jarDelta; files = $manifestFiles }
+    [IO.File]::WriteAllText((Join-Path $delta 'manifest.json'),
+        ($manifest | ConvertTo-Json -Depth 6 -Compress), [Text.UTF8Encoding]::new($false))
+    Invoke-Checked 'tar.exe' @('-czf',$Archive,'-C',$delta,'.')
+    $archiveSize = (Get-Item -LiteralPath $Archive).Length
+    Write-Host ("Release files: {0} changed, {1} reused." -f $changed,$reused)
+    Write-Host ("Upload: {0:N2} MB (full uncompressed release: {1:N2} MB)." -f ($archiveSize / 1MB),($fullSize / 1MB))
+}
+
 try {
     if ($Deploy -and $FirstInstall) { throw 'Use -Deploy or -FirstInstall, not both.' }
+    # Every normal update uses the verified incremental deployment path.
+    if (!$FirstInstall) { $Deploy = $true }
 
     foreach ($tool in @('ssh.exe','scp.exe','tar.exe')) {
         if (!(Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Missing Windows command: $tool" }
@@ -84,7 +222,7 @@ try {
         if (Test-Path (Join-Path $root 'system/files')) { Copy-Relative 'system/files' }
     }
 
-    # Build from current source in a separate temporary directory; leave local project unchanged.
+    # Build from current source in a separate temporary directory; refresh only local web dist after a valid build.
     $backendBuild = Join-Path $stage 'backend-build'
     $frontendBuild = Join-Path $stage 'frontend-build'
     New-Item -ItemType Directory -Path $backendBuild,$frontendBuild -Force | Out-Null
@@ -125,7 +263,18 @@ try {
         $env:VITE_BASE_URL = '/api'
         Invoke-Checked 'npm.cmd' @('run','build')
     } finally { Pop-Location }
-    if (!(Test-Path (Join-Path $frontendBuild 'dist/index.html'))) { throw 'Frontend build missing index.html.' }
+    $builtDist = Join-Path $frontendBuild 'dist'
+    if (!(Test-Path (Join-Path $builtDist 'index.html'))) { throw 'Frontend build missing index.html.' }
+    # Fail before upload if the bundle actually being deployed is missing the
+    # new map feature, even if the project source files themselves are correct.
+    $mapBundles = @(Get-ChildItem -LiteralPath (Join-Path $builtDist 'assets') -File -Filter '*.js' |
+        Where-Object {
+            (Select-String -LiteralPath $_.FullName -SimpleMatch -Pattern $mapRevision -Quiet) -and
+            (Select-String -LiteralPath $_.FullName -SimpleMatch -Pattern 'lrt-popup-more' -Quiet)
+        })
+    if ($mapBundles.Count -eq 0) { throw 'Built frontend is missing the current map popup and Show more feature. No files uploaded.' }
+    Write-Host ("PASS: built map UI {0}: {1}" -f $mapRevision, (($mapBundles | ForEach-Object { $_.Name }) -join ', '))
+    Publish-LocalWebPreview -BuiltDist $builtDist
     $artifacts = Join-Path $payload 'artifacts'
     New-Item -ItemType Directory -Path $artifacts | Out-Null
     Copy-Item -LiteralPath $jar -Destination (Join-Path $artifacts 'backend.jar')
@@ -134,7 +283,8 @@ try {
     $releaseId = [guid]::NewGuid().ToString('N')
     $archiveName = if ($Deploy) { ".lrt-release-$releaseId.tar.gz" } else { 'lrt-docker-source.tar.gz' }
     $archive = Join-Path $stage $archiveName
-    Invoke-Checked 'tar.exe' @('-czf',$archive,'-C',$payload,'.')
+    if ($Deploy) { New-DeltaArchive $archive }
+    else { Invoke-Checked 'tar.exe' @('-czf',$archive,'-C',$payload,'.') }
 
     if ($Deploy) {
         $helperName = ".lrt-release-$releaseId.sh"
@@ -142,9 +292,13 @@ try {
         $helper = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Deploy-LRT.sh')).Replace("`r", '')
         [IO.File]::WriteAllText($helperPath, $helper, [Text.UTF8Encoding]::new($false))
 
-        Write-Host 'Uploading compiled release to the existing LRT deployment...'
+        $deltaHelperPath = Join-Path $stage ".lrt-release-$releaseId.py"
+        $deltaHelper = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Release-Delta.py')).Replace("`r", '')
+        [IO.File]::WriteAllText($deltaHelperPath, $deltaHelper, [Text.UTF8Encoding]::new($false))
+
+        Write-Host 'Uploading changed release files and JAR chunks only...'
         # Unique names avoid collisions. The existing project directory is private.
-        Invoke-Checked 'scp.exe' @('-P',"$Port",$archive,$helperPath,"${remote}:~/lrt-compose/")
+        Invoke-Checked 'scp.exe' @('-P',"$Port",$archive,$helperPath,$deltaHelperPath,"${remote}:~/lrt-compose/")
 
         # Execute a real script file, so Docker cannot accidentally consume the script on stdin.
         $command = @'
@@ -153,14 +307,15 @@ umask 077
 id=RELEASE_ID
 script=".lrt-release-$id.sh"
 archive=".lrt-release-$id.tar.gz"
+delta_helper=".lrt-release-$id.py"
 done_path=".lrt-release-$id.done"
-chmod 600 -- "$script" "$archive" && bash "$script" "$id"
+chmod 600 -- "$script" "$archive" "$delta_helper" && bash "$script" "$id"
 result=$?
 if [ "$result" -eq 0 ] && [ ! -f "$done_path" ]; then
     echo 'Deployment did not reach its final health check.' >&2
     result=1
 fi
-rm -f -- "$script" "$archive" "$done_path"
+rm -f -- "$script" "$archive" "$delta_helper" "$done_path"
 exit "$result"
 '@
         $command = $command.Replace('RELEASE_ID', $releaseId).Replace("`r", '')
@@ -168,16 +323,28 @@ exit "$result"
 
         Write-Host 'Deploying on the server. Enter SSH and sudo passwords when prompted.'
         Invoke-Checked 'ssh.exe' @('-p',"$Port",'-t',$remote,"printf %s $encoded | base64 -d > ~/lrt-compose/.lrt-launch-$releaseId.sh && bash ~/lrt-compose/.lrt-launch-$releaseId.sh; result=`$?; rm -f ~/lrt-compose/.lrt-launch-$releaseId.sh; exit `$result")
+        Write-Host 'Server deployment verified.' -ForegroundColor Green
+        $httpsReady = Test-PublicMapUrl -BaseUrl "https://${Server}" -BuiltDist $builtDist -MapBundles $mapBundles -CacheKey $releaseId
+        if ($httpsReady) {
+            Write-Host "PASS: public HTTPS serves the exact new map frontend and backend ($mapRevision)." -ForegroundColor Green
+            Write-Host "Server URL: https://${Server}"
+        } elseif (Test-PublicMapUrl -BaseUrl "http://${Server}" -BuiltDist $builtDist -MapBundles $mapBundles -CacheKey $releaseId) {
+            Write-Host "PASS: public HTTP serves the exact new map frontend and backend ($mapRevision)." -ForegroundColor Green
+            Write-Host "Server URL: http://${Server}"
+            Write-Host 'Live QR scanning requires a browser-trusted secure context. HTTPS was not verified.'
+        } else {
+            Write-Warning 'Server-side release passed and is committed, but neither public client URL could be verified. Check connectivity or gateway before assuming the browser is serving the update.'
+            return
+        }
+        Write-Host 'Reload any previously opened browser tab (Ctrl+F5) before checking the map.'  
         Write-Host 'Deployment complete.' -ForegroundColor Green
-        Write-Host "Server URL: http://${Server}"
         return
     }
 
     Write-Host 'Uploading compiled release to the server via SSH...'
     Invoke-Checked 'ssh.exe' @('-p',"$Port",$remote,'umask 077; mkdir -p ~/.lrt-docker-inbox && chmod 700 ~/.lrt-docker-inbox')
     Invoke-Checked 'scp.exe' @('-P',"$Port",$archive,"${remote}:~/.lrt-docker-inbox/")
-    if ($FirstInstall) {
-        $command = @'
+    $command = @'
 set -e
 umask 077
 target="$HOME/lrt-compose"
@@ -193,30 +360,6 @@ mv -T "$incoming" "$target"
 rm -f "$HOME/.lrt-docker-inbox/lrt-docker-source.tar.gz"
 echo "Release uploaded to ~/lrt-compose."
 '@
-    } else {
-        $command = @'
-set -e
-umask 077
-target="$HOME/lrt-compose"
-test -f "$target/compose.yaml" && test -d "$target/runtime" || { echo "No initialized project. Start with -FirstInstall." >&2; exit 1; }
-incoming=$(mktemp -d "$HOME/.lrt-compose-incoming.XXXXXXXX")
-tar -xzf "$HOME/.lrt-docker-inbox/lrt-docker-source.tar.gz" -C "$incoming"
-test -f "$incoming/compose.yaml"
-test -s "$incoming/artifacts/backend.jar"
-test -f "$incoming/artifacts/web/index.html"
-find "$incoming/deploy/docker" -name '*.sh' -type f -exec sed -i 's/\r$//' {} \;
-backup=$(mktemp -d "$HOME/lrt-compose-source-backup.XXXXXXXX")
-mkdir -p "$backup/system" "$backup/deploy"
-for path in artifacts deploy/docker compose.yaml .dockerignore; do
-    if [ -e "$target/$path" ]; then mv "$target/$path" "$backup/$path"; fi
-    mv "$incoming/$path" "$target/$path"
-done
-rm -f "$HOME/.lrt-docker-inbox/lrt-docker-source.tar.gz"
-rm -rf "$incoming"
-echo "Updated release; previous release retained in $backup."
-echo "Existing runtime/secrets, uploaded media and MySQL volume unchanged."
-'@
-    }
     # Remove CRLF before passing Linux shell commands. Quote the entire script as one argument.
     # SSH sends the final string to the remote user's shell.
     $command = $command.Replace("`r","")

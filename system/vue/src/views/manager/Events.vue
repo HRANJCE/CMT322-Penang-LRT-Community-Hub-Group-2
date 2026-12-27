@@ -16,7 +16,7 @@
     <div class="card u-mb-xs">
       <el-table v-loading="loading" :data="items" stripe>
         <el-table-column :label="t('Title')" min-width="180">
-          <template #default="{ row }">{{ eventText(row, 'title') }}</template>
+          <template #default="{ row }">{{ eventText(row, 'title') }}<div v-if="row.status === 'PUBLISHED' && translationState(row)" class="u-muted-note">{{t('Showing original until translation is available')}}</div></template>
         </el-table-column>
         <el-table-column :label="t('Location')" min-width="150">
           <template #default="{ row }">{{ eventText(row, 'venue') }}</template>
@@ -49,6 +49,7 @@
     <el-dialog v-model="formVisible" class="lrt-spacious-dialog" :title="t(form.id ? 'Edit event' : 'Add event')"
       width="min(780px,94vw)" :close-on-click-modal="!saving" :close-on-press-escape="!saving" :show-close="!saving">
       <el-form :model="form" label-position="top" :disabled="saving">
+        <p class="u-muted-note">{{ t('Write in any language. Published events are translated automatically.') }}</p>
         <el-form-item :label="t('Title')" required>
           <el-input v-model="form.title" maxlength="180" show-word-limit />
         </el-form-item>
@@ -137,7 +138,7 @@ let loadId = 0;
 const rosterVisible = ref(false);
 const rosterLoading = ref(false);
 const rosterEvent = ref(null);
-const { eventText } = useEventTranslations(() => [...items.value, ...(rosterEvent.value ? [rosterEvent.value] : [])]);
+const { eventText, translationState } = useEventTranslations(() => [...items.value, ...(rosterEvent.value ? [rosterEvent.value] : [])]);
 const rosterItems = ref([]);
 const rosterError = ref('');
 const rosterPage = ref(1);
@@ -269,7 +270,7 @@ async function save() {
       await load();
       return;
     }
-    ElMessage.success(t('Saved successfully'));
+    ElMessage.success(t(body.status === 'PUBLISHED' ? 'Saved. Translations are being generated in the background.' : 'Saved successfully'));
     formVisible.value = false;
     search();
   } catch {

@@ -9,7 +9,7 @@
     </div>
     <el-table :data="records" stripe v-loading="loading">
       <el-table-column  :label="t('Title')" min-width="220">
-        <template #default="{row}">{{content(row,'title')}}</template>
+        <template #default="{row}">{{content(row,'title')}}<div v-if="officialTranslationMissing(row,['title','zone','roadName','details'])" class="u-muted-note">{{t('Showing original until translation is available')}}</div></template>
       </el-table-column>
       <el-table-column  :label="t('Area')" min-width="130">
         <template #default="{row}">{{content(row,'zone')}}</template>
@@ -30,20 +30,20 @@
     <el-empty v-if="!records.length&&!loading" :description="t('No construction records')"/>
   </div>
   <el-dialog class="lrt-spacious-dialog" v-model="visible" :title="form.id?t('Edit construction update'):t('New construction update')" width="min(780px,94vw)" destroy-on-close>
-    <div class="u-muted-note">{{t('Content language')}}: {{t(language.locale==='en'?'English version':language.locale==='zh'?'Chinese version':'Malay version')}}</div>
+    <div class="u-muted-note">{{t('Write in any language. Translations are generated automatically after saving.')}}</div>
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-      <el-form-item :label="t('Title')" :prop="language.locale==='en'?'title':undefined">
-        <el-input v-model="form[localKey('title')]" maxlength="180"/>
+      <el-form-item :label="t('Title')" prop="title">
+        <el-input v-model="form.title" maxlength="180"/>
       </el-form-item>
       <el-row :gutter="14">
         <el-col :xs="24" :sm="12">
-          <el-form-item :label="t('Area')" :prop="language.locale==='en'?'zone':undefined">
-            <el-input v-model="form[localKey('zone')]"/>
+          <el-form-item :label="t('Area')" prop="zone">
+            <el-input v-model="form.zone"/>
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">
-          <el-form-item :label="t('Road / Location')" :prop="language.locale==='en'?'roadName':undefined">
-            <el-input v-model="form[localKey('roadName')]"/>
+          <el-form-item :label="t('Road / Location')" prop="roadName">
+            <el-input v-model="form.roadName"/>
           </el-form-item>
         </el-col>
       </el-row>
@@ -75,11 +75,11 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item :label="t('Description')" :prop="language.locale==='en'?'details':undefined">
-        <el-input v-model="form[localKey('details')]" type="textarea" :rows="4"/>
+      <el-form-item :label="t('Description')" prop="details">
+        <el-input v-model="form.details" type="textarea" :rows="4"/>
       </el-form-item>
       <el-form-item :label="t('Access guidance / Alternative route')">
-        <el-input v-model="form[localKey('alternateRoute')]" type="textarea" :rows="2"/>
+        <el-input v-model="form.alternateRoute" type="textarea" :rows="2"/>
       </el-form-item>
       <el-alert :title="t('This is a classroom simulation. Do not publish unverified real-world traffic advisories.')" type="warning" show-icon :closable="false"/>
     </el-form>
@@ -91,17 +91,15 @@
 </template>
 <script setup>
 import { onScopeDispose } from 'vue';
-import { t, enumLabel, content, displayName } from "@/i18n/index.js";
+import { t, enumLabel, content, officialTranslationMissing, displayName } from "@/i18n/index.js";
 import { reactive, ref, onMounted, computed, watch } from 'vue';
 import request from '@/utils/request.js';
 import { useSmartRefresh } from '@/utils/useSmartRefresh.js';
 import { language } from "@/i18n/index.js";
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { autoTranslateRows } from '@/utils/autoTranslate.js';
 
 const records = ref([]), visible = ref(false), loading = ref(false), saving = ref(false), formRef = ref();
-const empty = () => ({ title: '', zone: '', roadName: '', impactType: 'GENERAL', status: 'PLANNED', startTime: '', endTime: '', details: '', alternateRoute: '', titleZh: '', titleMs: '', zoneZh: '', zoneMs: '', roadNameZh: '', roadNameMs: '', detailsZh: '', detailsMs: '', alternateRouteZh: '', alternateRouteMs: '' });
-const localKey = (key) => key + (language.locale === 'zh' ? 'Zh' : language.locale === 'ms' ? 'Ms' : '');
+const empty = () => ({ title: '', zone: '', roadName: '', impactType: 'GENERAL', status: 'PLANNED', startTime: '', endTime: '', details: '', alternateRoute: '' });
 const form = reactive(empty()), types = ['LANE_RESTRICTION', 'ROAD_CLOSURE', 'PEDESTRIAN_ACCESS', 'GENERAL'];
 const rules = computed(() => Object.fromEntries(['title', 'zone', 'roadName', 'impactType', 'status', 'startTime', 'endTime', 'details'].map(x => [x, [{ required: true, message: t('Required'), trigger: 'change' }]])));
 
@@ -126,7 +124,7 @@ async function load(silent = false) {
     if (sequence !== loadSequence) return;
     if (r.code === '200') {
       records.value = r.data || [];
-      void autoTranslateRows(records.value, 'construction');
+
     }
     else if (!silent)
       ElMessage.error(r.msg);
@@ -139,20 +137,21 @@ async function load(silent = false) {
 }
 
 function add() {
-  if (language.locale !== 'en') {
-    ElMessage.warning(t('Create base first'));
-    return;
-  }
+  Object.keys(form).forEach(key => delete form[key]);
   Object.assign(form, empty());
   visible.value = true;
 }
 
 function edit(row) {
-  Object.assign(form, empty(), row);
+  Object.keys(form).forEach(key => delete form[key]);
+  const base=empty();
+  for (const key of Object.keys(base)) if (row[key] != null) base[key]=row[key];
+  Object.assign(form, base, { id: row.id });
   visible.value = true;
 }
 
 async function save() {
+  if (saving.value) return;
   if (!await formRef.value.validate().catch(() => false))
     return;
   saving.value = true;
@@ -160,7 +159,7 @@ async function save() {
     const r = form.id ? await request.put('/lrt/construction/admin/update', form) : await request.post('/lrt/construction/admin/add', form);
     if (r.code === '200') {
       visible.value = false;
-      ElMessage.success(t('Saved'));
+      ElMessage.success(t('Saved. Translations are being generated in the background.'));
       await load();
     }
     else
@@ -185,9 +184,6 @@ async function remove(row) {
   }
   catch { }
 }
-watch(() => language.locale, () => {
-  void autoTranslateRows(records.value, 'construction');
-});
 onMounted(() => load());
-useSmartRefresh(() => load(true), { intervalMs: 30000, enabled: () => !visible.value && !saving.value });
+useSmartRefresh(() => load(true), { intervalMs: 10000, enabled: () => !visible.value && !saving.value });
 </script>

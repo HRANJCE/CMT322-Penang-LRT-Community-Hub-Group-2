@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 @Service
 public class FeedbackService {
@@ -39,6 +41,7 @@ public class FeedbackService {
 
     @Resource
     private Phase5Service phase5;
+    @Resource private PrivateFeedbackTranslationService translations;
 
     private static final Set<String> CATEGORIES = Set.of("ROAD_ACCESS", "PEDESTRIAN", "NOISE",
             "BUSINESS_ACCESS", "SAFETY", "OTHER");
@@ -88,8 +91,12 @@ public class FeedbackService {
         localeMapper.author(id, lang(request));
         int historyId = logHistory(id, null, "SUBMITTED", "Feedback received", request, "en", "SUBMIT");
         phase5.attachEvidence(id, Phase5Service.id(request), input.get("attachmentIds"), historyId);
+        if (showOnMap && Boolean.TRUE.equals(input.get("shareMapDetails"))) {
+            logHistory(id, "SUBMITTED", "SUBMITTED", "", request, "en", "MAP_DETAILS_REQUEST");
+        }
         phase5.team("New community feedback", "Case #" + id + ": " + title, id);
         phase5.audit(request, "FEEDBACK_SUBMIT", "community_feedback", id, null);
+        if (translations != null) translations.saved(id);
         return id;
     }
 
@@ -246,9 +253,102 @@ public class FeedbackService {
         logHistory(id, str(row.get("status")), str(row.get("status")),
                 "Publication " + decision.toLowerCase(Locale.ROOT) + (note.isBlank() ? "" : ": " + note),
                 req, note.isBlank() ? "en" : lang(req), "PUBLICATION");
+        if ("APPROVED".equals(decision) && Boolean.TRUE.equals(body.get("approveMapDetails"))) {
+            if (mapMapper.sharingMap(id) == 0 || !"MAP_DETAILS_REQUEST".equals(mapMapper.detailState(id))) {
+                throw new CustomException("400", "Map detail sharing requires resident consent");
+            }
+            Map<String, Object> source = mapper.translationSource(id);
+            logHistory(id, str(row.get("status")), str(row.get("status")), str(source.get("staffReply")),
+                    req, str(source.get("replyLang")), "MAP_DETAILS_APPROVE");
+        }
         phase5.resident(((Number) row.get("userId")).intValue(), "Public sharing review",
                 "Case #" + id + " sharing: " + decision, id);
         phase5.audit(req, "FEEDBACK_PUBLICATION", "community_feedback", id, decision);
+    }
+
+    // Existing users can explicitly opt in (or withdraw) without resubmitting the case.
+    @Transactional
+    public void requestMapDetails(int id, Map<String, Object> body, HttpServletRequest req) {
+        Map<String, Object> row = requireOwnedFeedback(id, req);
+        int version = requireCurrentVersion(row, body.get("version"));
+        boolean consent = Boolean.TRUE.equals(body.get("consent"));
+        if (!(body.get("consent") instanceof Boolean) || mapMapper.sharingMap(id) == 0
+                || (consent && "REJECTED".equals(row.get("publicationStatus")))) {
+            throw new CustomException("400", "Map detail sharing is not available for this case");
+        }
+        String current = mapMapper.detailState(id);
+        if (consent && Set.of("MAP_DETAILS_REQUEST", "MAP_DETAILS_APPROVE").contains(current)) return;
+        if (mapper.touchVersion(id, version) != 1) conflict();
+        String status = str(row.get("status"));
+        logHistory(id, status, status, "", req, "en", consent ? "MAP_DETAILS_REQUEST" : "MAP_DETAILS_HIDE");
+        phase5.audit(req, consent ? "MAP_DETAILS_REQUEST" : "MAP_DETAILS_HIDE", "community_feedback", id, null);
+        if (consent) phase5.notifyAdministrators("Public map details", "Case #" + id + " requests detailed map sharing", id);
+    }
+
+    @Transactional
+    public void approveMapDetails(int id, Map<String, Object> body, HttpServletRequest req) {
+        requireRole(req, "ADMIN", "Administrator permission required");
+        Map<String, Object> row = requireFeedback(id);
+        int version = requireCurrentVersion(row, body.get("version"));
+        String state = mapMapper.detailState(id);
+        boolean approve = Boolean.TRUE.equals(body.get("approve"));
+        if (!(body.get("approve") instanceof Boolean) || mapMapper.sharingMap(id) == 0
+                || !"APPROVED".equals(row.get("publicationStatus"))
+                || (approve && !Set.of("MAP_DETAILS_REQUEST", "MAP_DETAILS_APPROVE").contains(state))) {
+            throw new CustomException("400", "Map detail sharing requires resident consent and an approved pin");
+        }
+        if (mapper.touchVersion(id, version) != 1) conflict();
+        String status = str(row.get("status"));
+        // Copy ONLY the explicitly reviewed official response, never private follow-up history.
+        Map<String, Object> source = mapper.translationSource(id);
+        String publicReply = approve ? str(source.get("staffReply")) : "";
+        logHistory(id, status, status, publicReply, req,
+                approve ? str(source.get("replyLang")) : "en", approve ? "MAP_DETAILS_APPROVE" : "MAP_DETAILS_HIDE");
+        phase5.audit(req, approve ? "MAP_DETAILS_APPROVE" : "MAP_DETAILS_HIDE", "community_feedback", id, null);
+    }
+
+    // Explicitly review any number of original staff/admin replies, including
+    // already-existing responses. Only case-bound history IDs can be published.
+    @Transactional
+    public void publishMapReplies(int id, Map<String, Object> body, HttpServletRequest req) {
+        requireRole(req, "ADMIN", "Administrator permission required");
+        Map<String, Object> row = requireFeedback(id);
+        int version = requireCurrentVersion(row, body.get("version"));
+        if (!"APPROVED".equals(row.get("publicationStatus")) || mapMapper.sharingMap(id) == 0
+                || !"MAP_DETAILS_APPROVE".equals(mapMapper.detailState(id))) {
+            throw new CustomException("403", "Map response publication requires an approved detailed pin and administrator access");
+        }
+        if (!(body.get("publish") instanceof Boolean publish)
+                || !(body.get("replyIds") instanceof List<?> raw) || raw.isEmpty() || raw.size() > 1000) {
+            throw new CustomException("400", "Select valid official responses");
+        }
+        Set<Long> ids = new LinkedHashSet<>();
+        try {
+            for (Object value : raw) {
+                long replyId = Long.parseLong(str(value));
+                if (replyId <= 0 || !ids.add(replyId)) throw new NumberFormatException();
+            }
+        } catch (NumberFormatException e) {
+            throw new CustomException("400", "Select valid official responses");
+        }
+        List<Map<String, Object>> events = mapMapper.publicReplyEvents(id);
+        Set<Long> eligible = new HashSet<>();
+        if (publish) {
+            for (Map<String, Object> event : events)
+                if (PublicMapReplyHistory.isOfficialReply(event)) eligible.add(((Number) event.get("id")).longValue());
+        } else {
+            for (Map<String, Object> event : PublicMapReplyHistory.build(events))
+                eligible.add(((Number) event.get("id")).longValue());
+        }
+        if (!eligible.containsAll(ids)) throw new CustomException("400", "Select valid official responses");
+        if (mapper.touchVersion(id, version) != 1) conflict();
+        String status = str(row.get("status"));
+        for (Long target : ids) {
+            logHistory(id, status, status, String.valueOf(target), req, "en",
+                    publish ? "MAP_REPLY_PUBLISH" : "MAP_REPLY_HIDE");
+        }
+        phase5.audit(req, publish ? "MAP_REPLY_PUBLISH" : "MAP_REPLY_HIDE", "community_feedback", id,
+                "Responses: " + ids.size());
     }
 
     @Transactional
@@ -276,7 +376,14 @@ public class FeedbackService {
         localeMapper.reply(id, lang(req));
         String action = "PENDING_APPROVAL".equals(target) ? "REQUEST_APPROVAL" :
                 "PENDING_APPROVAL".equals(current) ? ("RESOLVED".equals(target) ? "APPROVE" : "REJECT") : "STATUS";
-        logHistory(id, current, target, reply, req, lang(req), action);
+        int responseHistoryId = logHistory(id, current, target, reply, req, lang(req), action);
+        if (Boolean.TRUE.equals(body.get("publishMapReply"))) {
+            if (!"ADMIN".equals(role) || !"APPROVED".equals(old.get("publicationStatus"))
+                    || mapMapper.sharingMap(id) == 0 || !"MAP_DETAILS_APPROVE".equals(mapMapper.detailState(id))) {
+                throw new CustomException("403", "Map response publication requires an approved detailed pin and administrator access");
+            }
+            logHistory(id, target, target, String.valueOf(responseHistoryId), req, "en", "MAP_REPLY_PUBLISH");
+        }
         phase5.resident(((Number) old.get("userId")).intValue(), "Case update",
                 "Case #" + id + " status: " + target, id);
         if ("PENDING_APPROVAL".equals(current) && "IN_PROGRESS".equals(target) &&
@@ -287,6 +394,11 @@ public class FeedbackService {
         if ("PENDING_APPROVAL".equals(target)) {
             phase5.notifyAdministrators("Approval required",
                     "Case #" + id + " is awaiting administrator approval", id);
+        }
+        if ("STAFF".equals(role) && !"PENDING_APPROVAL".equals(target)
+                && "APPROVED".equals(old.get("publicationStatus"))
+                && "MAP_DETAILS_APPROVE".equals(mapMapper.detailState(id))) {
+            phase5.notifyAdministrators("Public response review", "Case #" + id + " has a staff response awaiting public review", id);
         }
         phase5.audit(req, "FEEDBACK_STATUS", "community_feedback", id, current + " -> " + target);
     }
@@ -422,6 +534,8 @@ public class FeedbackService {
         mapper.log(event);
         int historyId = ((Number) event.get("id")).intValue();
         localeMapper.history(historyId, locale);
+        if (translations != null && Set.of("REPLY","STATUS","REQUEST_APPROVAL","APPROVE","REJECT").contains(action))
+            translations.saved(id);
         return historyId;
     }
 

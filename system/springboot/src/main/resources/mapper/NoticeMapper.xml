@@ -6,7 +6,7 @@
     <select id="selectAll" resultType="com.example.entity.Notice">
         select * from `notice`
         <where>
-            <if test="title != null"> and title like concat('%', #{title}, '%')</if>
+            <if test="title != null"> and (title like concat('%', #{title}, '%') or exists (select 1 from localized_content lc where lc.resource_type='notice' and lc.resource_id=notice.id and lc.field_name='title' and lc.value_text like concat('%', #{title}, '%')))</if>
         </where>
         order by id desc
     </select>

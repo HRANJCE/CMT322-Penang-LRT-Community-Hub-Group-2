@@ -24,6 +24,7 @@ public class CommunityEventService {
 
     @Resource
     private CommunityEventMapper mapper;
+    @Resource private EventTranslationService translations;
 
     public Map<String, Object> listPublic(String keyword, int pageNum, int pageSize) {
         return list("PUBLISHED", keyword, pageNum, pageSize);
@@ -58,6 +59,7 @@ public class CommunityEventService {
         mapper.create(row);
         int id = ((Number) row.get("id")).intValue();
         verifySavedRegistration(id, row);
+        if (translations != null) translations.saved(id);
         return id;
     }
 
@@ -75,6 +77,7 @@ public class CommunityEventService {
         row.put("id", id);
         mapper.update(row);
         verifySavedRegistration(id, row);
+        if (translations != null) translations.saved(id);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
