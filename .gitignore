@@ -51,3 +51,6 @@ SETUP_GITHUB.txt
 # Local deployment build output
 /artifacts/
 /release/
+
+# Local patch manifest
+/base_manifest.json
